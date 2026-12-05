@@ -12,14 +12,14 @@ describe('POST /api/auth/login', () => {
     const res = await request(app).post('/api/auth/login').send(DEMO_CREDENTIALS.Planner);
     expect(res.status).toBe(200);
     expect(typeof res.body.token).toBe('string');
-    expect(res.body.user).toMatchObject({ email: 'planner@demo.local', role: 'Planner', locationId: null });
+    expect(res.body.user).toMatchObject({ email: 'sandeep@demo.local', role: 'Planner', locationId: null });
     expect(res.body.user).not.toHaveProperty('passwordHash');
   });
 
   it('accepts the email in any letter case', async () => {
     const res = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'PLANNER@demo.local', password: 'Planner@123' });
+      .send({ email: 'SANDEEP@demo.local', password: 'Sandeep@123' });
     expect(res.status).toBe(200);
   });
 
@@ -32,7 +32,7 @@ describe('POST /api/auth/login', () => {
   it('rejects a wrong password with a generic 401', async () => {
     const res = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'planner@demo.local', password: 'wrong' });
+      .send({ email: 'sandeep@demo.local', password: 'wrong' });
     expect(res.status).toBe(401);
     expect(res.body.error).toEqual({ code: 'UNAUTHORIZED', message: 'Invalid email or password' });
   });

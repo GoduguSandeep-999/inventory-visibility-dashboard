@@ -335,7 +335,9 @@ async function main(): Promise<void> {
     await prisma.user.create({
       data: {
         name: user.name,
-        email: user.email,
+        // Stored in lowercase because login lowercases what people type (authService.ts),
+        // so "Sandeep@demo.local" in seed-data.ts still matches "sandeep@demo.local" at sign-in.
+        email: user.email.trim().toLowerCase(),
         passwordHash: await bcrypt.hash(user.password, 10),
         role: user.role,
         locationId: location?.id ?? null,

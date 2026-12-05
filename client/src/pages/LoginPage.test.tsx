@@ -42,7 +42,7 @@ describe('LoginPage', () => {
       ),
     );
     renderLogin();
-    await userEvent.type(screen.getByLabelText('Email'), 'planner@demo.local');
+    await userEvent.type(screen.getByLabelText('Email'), 'sandeep@demo.local');
     await userEvent.type(screen.getByLabelText('Password'), 'wrong');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
@@ -52,14 +52,14 @@ describe('LoginPage', () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({
         token: 'abc',
-        user: { id: 1, name: 'Priya Sharma', email: 'planner@demo.local', role: 'Planner', locationId: null },
+        user: { id: 1, name: 'Sandeep Reddy', email: 'sandeep@demo.local', role: 'Planner', locationId: null },
       }),
     );
     vi.stubGlobal('fetch', fetchMock);
     renderLogin();
 
     await userEvent.click(screen.getByRole('button', { name: /Inventory Planner/ }));
-    expect(screen.getByLabelText('Email')).toHaveValue('planner@demo.local');
+    expect(screen.getByLabelText('Email')).toHaveValue('sandeep@demo.local');
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Dashboard home')).toBeInTheDocument();

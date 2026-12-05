@@ -11,9 +11,9 @@ import type { AuthUser } from '../src/types/auth';
 export const app = createApp();
 
 export const DEMO_CREDENTIALS: Record<Role, { email: string; password: string }> = {
-  Planner: { email: 'planner@demo.local', password: 'Planner@123' },
-  Manager: { email: 'manager@demo.local', password: 'Manager@123' },
-  OpsHead: { email: 'opshead@demo.local', password: 'OpsHead@123' },
+  Planner: { email: 'sandeep@demo.local', password: 'Sandeep@123' },
+  Manager: { email: 'naruto@demo.local', password: 'Naruto@123' },
+  OpsHead: { email: 'hinata@demo.local', password: 'Hinata@123' },
 };
 
 const sessions = new Map<Role, { token: string; user: AuthUser }>();

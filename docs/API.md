@@ -59,14 +59,14 @@ All examples below are **real responses** from the seeded demo data, shortened w
 POST /api/auth/login
 Content-Type: application/json
 
-{ "email": "planner@demo.local", "password": "Planner@123" }
+{ "email": "sandeep@demo.local", "password": "Sandeep@123" }
 ```
 
 `200 OK`
 ```json
 {
   "token": "eyJhbGciOiJIUzI1NiIs…",
-  "user": { "id": 1, "name": "Priya Sharma", "email": "planner@demo.local", "role": "Planner", "locationId": null }
+  "user": { "id": 1, "name": "Sandeep Reddy", "email": "sandeep@demo.local", "role": "Planner", "locationId": null }
 }
 ```
 
@@ -77,7 +77,7 @@ Wrong email **or** password → `401` (the same message either way, so emails ca
 
 ### GET /auth/me
 
-`200 OK` → `{ "user": { "id": 1, "name": "Priya Sharma", "email": "planner@demo.local", "role": "Planner", "locationId": null } }`
+`200 OK` → `{ "user": { "id": 1, "name": "Sandeep Reddy", "email": "sandeep@demo.local", "role": "Planner", "locationId": null } }`
 
 No token → `401 { "error": { "code": "UNAUTHORIZED", "message": "Please log in to continue" } }`
 

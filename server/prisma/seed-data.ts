@@ -145,7 +145,7 @@ export interface SeedUser {
 
 /** Demo logins (also listed in the README). Demo-only passwords; never reuse them. */
 export const DEMO_USERS: SeedUser[] = [
-  { name: 'Priya Sharma', email: 'planner@demo.local', password: 'Planner@123', role: 'Planner' },
-  { name: 'Arjun Mehta', email: 'manager@demo.local', password: 'Manager@123', role: 'Manager', locationCode: 'BLR' },
-  { name: 'Kavita Rao', email: 'opshead@demo.local', password: 'OpsHead@123', role: 'OpsHead' },
+  { name: 'Sandeep Reddy', email: 'Sandeep@demo.local', password: 'Sandeep@123', role: 'Planner' },
+  { name: 'Naruto', email: 'Naruto@demo.local', password: 'Naruto@123', role: 'Manager', locationCode: 'BLR' },
+  { name: 'Hinata', email: 'Hinata@demo.local', password: 'Hinata@123', role: 'OpsHead' },
 ];

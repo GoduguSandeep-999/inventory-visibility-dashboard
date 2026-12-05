@@ -85,9 +85,9 @@ see [Troubleshooting](#troubleshooting)).
 
 | Role | Email | Password | Sees |
 |---|---|---|---|
-| Inventory Planner | `planner@demo.local` | `Planner@123` | All locations |
-| Store Manager | `manager@demo.local` | `Manager@123` | Bengaluru Indiranagar Store only |
-| Operations Head | `opshead@demo.local` | `OpsHead@123` | All locations |
+| Inventory Planner | `sandeep@demo.local` | `Sandeep@123` | All locations |
+| Store Manager | `naruto@demo.local` | `Naruto@123` | Bengaluru Indiranagar Store only |
+| Operations Head | `hinata@demo.local` | `Hinata@123` | All locations |
 
 These are demo-only accounts created by the seed script.
 

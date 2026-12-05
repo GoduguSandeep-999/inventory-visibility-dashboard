@@ -22,9 +22,9 @@ import type { Role } from '../lib/types';
 
 /** Demo-only accounts created by the seed script (also listed in the README). */
 const DEMO_ACCOUNTS: { role: Role; email: string; password: string; scope: string }[] = [
-  { role: 'Planner', email: 'planner@demo.local', password: 'Planner@123', scope: 'All locations' },
-  { role: 'Manager', email: 'manager@demo.local', password: 'Manager@123', scope: 'Bengaluru store only' },
-  { role: 'OpsHead', email: 'opshead@demo.local', password: 'OpsHead@123', scope: 'All locations, KPIs' },
+  { role: 'Planner', email: 'sandeep@demo.local', password: 'Sandeep@123', scope: 'All locations' },
+  { role: 'Manager', email: 'naruto@demo.local', password: 'Naruto@123', scope: 'Bengaluru store only' },
+  { role: 'OpsHead', email: 'hinata@demo.local', password: 'Hinata@123', scope: 'All locations, KPIs' },
 ];
 
 const FEATURES = [

@@ -58,7 +58,7 @@ await settle(page);
 await page.screenshot({ path: join(OUT, 'login.png') });
 console.log('saved docs/screenshots/login.png');
 
-await signIn(page, 'planner@demo.local', 'Planner@123');
+await signIn(page, 'sandeep@demo.local', 'Sandeep@123');
 await shot(page, 'dashboard', '/', { fullPage: true });
 await shot(page, 'inventory', '/inventory?status=Low&sort=daysOfCover');
 await shot(page, 'product', '/products/44', { fullPage: true });
@@ -76,7 +76,7 @@ await desktop.close();
 // Mobile, as the Store Manager (locked to one store)
 const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
 const phone = await mobile.newPage();
-await signIn(phone, 'manager@demo.local', 'Manager@123');
+await signIn(phone, 'naruto@demo.local', 'Naruto@123');
 await shot(phone, 'mobile-dashboard', '/');
 await phone.getByRole('button', { name: 'Open navigation' }).click();
 await phone.waitForTimeout(400);
