@@ -1,0 +1,32 @@
+/*
+ * index.css
+ * Global styles: loads Tailwind's layers and sets app-wide defaults
+ * (page background, Inter font, base text size, visible keyboard focus).
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-canvas font-sans text-body text-slate-900 antialiased;
+  }
+
+  /* A clear focus ring for keyboard users on every interactive element (accessibility). */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-600 ring-offset-2 ring-offset-white;
+  }
+
+  /* Respect the operating system's "reduce motion" setting: no animations or slide-ins.
+     (Charts check the same setting in chartTheme.tsx.) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

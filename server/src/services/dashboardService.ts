@@ -1,0 +1,217 @@
+/**
+ * services/dashboardService.ts
+ * Data for the Dashboard page: KPI cards (with change vs last period), the 90-day stock value
+ * trend, stock health by category, stock by location, and the top 5 at-risk items.
+ *
+ * HOW PAST VALUES ARE CALCULATED
+ * We only store TODAY's stock, plus every movement. To know the stock on an earlier day we
+ * "rewind": start from today and undo each day's movements, newest first.
+ *     stock at end of yesterday = stock now - (movements that happened today)
+ * The same trick gives the stock 30 days ago, for the "vs last period" comparisons.
+ * Reserved quantities aren't recorded historically, so for past snapshots we assume today's
+ * reservations (capped at the stock then). That's an approximation, noted in the docs.
+ */
+import { prisma } from '../db/prisma';
+import type { StockStatus } from '../domain/constants';
+import { addDays, dayKey, dayKeysEndingToday, startOfDay } from '../utils/dates';
+import { loadInventoryRows, type InventoryRow } from './inventoryService';
+import {
+  average,
+  inventoryTurnover,
+  kpiChange,
+  rankAtRisk,
+  summarizeInventory,
+  type KpiValue,
+} from './kpiCalculations';
+
+export const KPI_PERIOD_DAYS = 30;
+export const TREND_DAYS = 90;
+
+export interface DailyStockPoint {
+  date: string;
+  value: number;
+  units: number;
+}
+
+/**
+ * Closing stock value and units for each of the last `days` days (oldest first).
+ * One query fetches the movements; the rest is the "rewind" loop described above.
+ */
+async function dailyStockSeries(
+  rows: InventoryRow[],
+  locationId: number | undefined,
+  days: number,
+  now: Date,
+): Promise<DailyStockPoint[]> {
+  const keys = dayKeysEndingToday(days, now);
+  const movements = await prisma.stockMovement.findMany({
+    where: {
+      timestamp: { gte: startOfDay(addDays(now, -(days - 1))) },
+      ...(locationId !== undefined ? { locationId } : {}),
+    },
+    select: { productId: true, quantity: true, timestamp: true },
+  });
+
+  const unitCost = new Map(rows.map((r) => [r.productId, r.unitCost]));
+  const valueChange = new Map<string, number>();
+  const unitChange = new Map<string, number>();
+  for (const m of movements) {
+    const key = dayKey(m.timestamp);
+    valueChange.set(key, (valueChange.get(key) ?? 0) + m.quantity * (unitCost.get(m.productId) ?? 0));
+    unitChange.set(key, (unitChange.get(key) ?? 0) + m.quantity);
+  }
+
+  let value = rows.reduce((sum, r) => sum + r.stockValue, 0);
+  let units = rows.reduce((sum, r) => sum + r.quantityOnHand, 0);
+  const points: DailyStockPoint[] = new Array<DailyStockPoint>(days);
+  for (let i = days - 1; i >= 0; i--) {
+    points[i] = { date: keys[i], value: Math.round(value), units };
+    // Undo this day's movements to get the previous day's closing stock.
+    value -= valueChange.get(keys[i]) ?? 0;
+    units -= unitChange.get(keys[i]) ?? 0;
+  }
+  return points;
+}
+
+/** Cost of goods sold: Σ units sold × unit cost, within [from, to). */
+async function costOfGoodsSold(
+  locationId: number | undefined,
+  unitCost: Map<number, number>,
+  from: Date,
+  to: Date,
+): Promise<number> {
+  const groups = await prisma.stockMovement.groupBy({
+    by: ['productId'],
+    where: {
+      type: 'Outbound',
+      timestamp: { gte: from, lt: to },
+      ...(locationId !== undefined ? { locationId } : {}),
+    },
+    _sum: { quantity: true },
+  });
+  return groups.reduce(
+    (sum, g) => sum + -(g._sum.quantity ?? 0) * (unitCost.get(g.productId) ?? 0),
+    0,
+  );
+}
+
+export interface DashboardKpis {
+  asOf: string;
+  periodDays: number;
+  kpis: {
+    totalSkus: KpiValue;
+    totalStockValue: KpiValue;
+    lowStockItems: KpiValue;
+    outOfStockItems: KpiValue;
+    overstockItems: KpiValue;
+    inventoryTurnover: KpiValue;
+  };
+  topAtRisk: InventoryRow[];
+}
+
+export async function getKpis(locationId: number | undefined, now = new Date()): Promise<DashboardKpis> {
+  const rows = await loadInventoryRows({ locationId }, now);
+  const periodStart = addDays(now, -KPI_PERIOD_DAYS);
+  const previousStart = addDays(now, -2 * KPI_PERIOD_DAYS);
+  const unitCost = new Map(rows.map((r) => [r.productId, r.unitCost]));
+
+  // Net movement per item since the period started -> rewind to the stock level back then.
+  const [changesSincePeriodStart, series, cogsNow, cogsBefore] = await Promise.all([
+    prisma.stockMovement.groupBy({
+      by: ['productId', 'locationId'],
+      where: {
+        timestamp: { gte: periodStart },
+        ...(locationId !== undefined ? { locationId } : {}),
+      },
+      _sum: { quantity: true },
+    }),
+    dailyStockSeries(rows, locationId, 2 * KPI_PERIOD_DAYS, now),
+    costOfGoodsSold(locationId, unitCost, periodStart, now),
+    costOfGoodsSold(locationId, unitCost, previousStart, periodStart),
+  ]);
+
+  const netChange = new Map(
+    changesSincePeriodStart.map((g) => [`${g.productId}:${g.locationId}`, g._sum.quantity ?? 0]),
+  );
+  const previousLevels = rows.map((r) => {
+    const onHandThen = Math.max(0, r.quantityOnHand - (netChange.get(`${r.productId}:${r.locationId}`) ?? 0));
+    return {
+      productId: r.productId,
+      unitCost: r.unitCost,
+      quantityOnHand: onHandThen,
+      quantityReserved: Math.min(r.quantityReserved, onHandThen),
+      reorderPoint: r.reorderPoint,
+      maxStock: r.maxStock,
+    };
+  });
+
+  const current = summarizeInventory(rows);
+  const previous = summarizeInventory(previousLevels);
+
+  // series has 60 days: first 30 = previous period, last 30 = current period.
+  const avgValueBefore = average(series.slice(0, KPI_PERIOD_DAYS).map((p) => p.value));
+  const avgValueNow = average(series.slice(KPI_PERIOD_DAYS).map((p) => p.value));
+
+  return {
+    asOf: now.toISOString(),
+    periodDays: KPI_PERIOD_DAYS,
+    kpis: {
+      totalSkus: kpiChange(current.skusInStock, previous.skusInStock),
+      totalStockValue: kpiChange(current.stockValue, previous.stockValue),
+      lowStockItems: kpiChange(current.low, previous.low),
+      outOfStockItems: kpiChange(current.outOfStock, previous.outOfStock),
+      overstockItems: kpiChange(current.overstock, previous.overstock),
+      inventoryTurnover: kpiChange(
+        inventoryTurnover(cogsNow, avgValueNow, KPI_PERIOD_DAYS),
+        inventoryTurnover(cogsBefore, avgValueBefore, KPI_PERIOD_DAYS),
+      ),
+    },
+    topAtRisk: rankAtRisk(rows, 5),
+  };
+}
+
+export type CategoryHealth = { category: string } & Record<StockStatus, number>;
+
+export interface LocationStock {
+  locationId: number;
+  locationName: string;
+  locationType: string;
+  units: number;
+  value: number;
+}
+
+export interface DashboardTrends {
+  stockValueTrend: DailyStockPoint[];
+  healthByCategory: CategoryHealth[];
+  stockByLocation: LocationStock[];
+}
+
+export async function getTrends(locationId: number | undefined, now = new Date()): Promise<DashboardTrends> {
+  const rows = await loadInventoryRows({ locationId }, now);
+  const stockValueTrend = await dailyStockSeries(rows, locationId, TREND_DAYS, now);
+
+  const byCategory = new Map<string, CategoryHealth>();
+  const byLocation = new Map<number, LocationStock>();
+  for (const row of rows) {
+    const cat =
+      byCategory.get(row.category) ??
+      { category: row.category, Healthy: 0, Low: 0, OutOfStock: 0, Overstock: 0 };
+    cat[row.status] += 1;
+    byCategory.set(row.category, cat);
+
+    const loc =
+      byLocation.get(row.locationId) ??
+      { locationId: row.locationId, locationName: row.locationName, locationType: row.locationType, units: 0, value: 0 };
+    loc.units += row.quantityOnHand;
+    loc.value += row.stockValue;
+    byLocation.set(row.locationId, loc);
+  }
+
+  return {
+    stockValueTrend,
+    healthByCategory: [...byCategory.values()].sort((a, b) => a.category.localeCompare(b.category)),
+    stockByLocation: [...byLocation.values()]
+      .map((l) => ({ ...l, value: Math.round(l.value) }))
+      .sort((a, b) => b.value - a.value),
+  };
+}

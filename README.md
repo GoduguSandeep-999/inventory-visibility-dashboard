@@ -1,0 +1,181 @@
+# Inventory Visibility Dashboard
+
+One real-time view of stock across every warehouse and store, so operations teams can spot
+shortages and overstock early and act on them. Includes an **AI Insights** assistant (the GenAI
+feature) that writes plain-English summaries and answers questions using **only** your own
+inventory data, and shows the data behind every answer.
+
+It runs fully offline with a built-in rule-based assistant; add an Anthropic API key to use Claude.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+## Contents
+
+- [Who it's for](#who-its-for)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Demo logins](#demo-logins)
+- [Running tests](#running-tests)
+- [Environment variables](#environment-variables)
+- [Scripts](#scripts)
+- [Project structure](#project-structure)
+- [Troubleshooting](#troubleshooting)
+- [Further documentation](#further-documentation)
+
+## Who it's for
+
+| Role | What they do here | What they can see |
+|---|---|---|
+| **Inventory Planner** | Monitors stock, plans reorders, resolves alerts | All locations |
+| **Store Manager** | Watches their own store, acknowledges alerts | Their own location only |
+| **Operations Head** | Tracks KPIs and trends, resolves alerts | All locations |
+
+## Features
+
+1. **Login**: branded sign-in, clear errors, one-click demo accounts. JWT authentication with role-based access.
+2. **Dashboard**: 6 KPI cards (SKUs in stock, stock value, low / out-of-stock / overstock counts, inventory turnover), each with change vs the last 30 days; 90-day stock value trend; stock health by category; stock by location; **top 5 at-risk items** with quick actions.
+3. **Inventory explorer**: search, filter (location, category, status), sort, paginate, and **export the filtered view to CSV**. Filters live in the URL, so views can be bookmarked and shared.
+4. **Product detail**: stock at each location, **days of cover**, **suggested reorder quantity**, closing-stock and daily in/out charts (30/60/90 days), recent movements.
+5. **Alerts center**: alerts generated automatically from reorder-point / max-stock rules, grouped by severity, with **Acknowledge** and **Resolve** (Resolve is Planner/OpsHead only).
+6. **AI Insights**: a daily inventory summary and an "Ask your inventory" chat. Answers use only data from the API, show the data used ("Based on 12 items…"), and carry a visible "review before acting" label.
+7. **Role-based access**: Managers only ever see their own location, enforced by the API on every request.
+
+Plus: responsive layout (sidebar becomes a drawer on phones), WCAG 2.2 AA checks with axe (0 violations
+on every page), keyboard navigation, skeleton loaders, empty/error states, toasts and code-split pages.
+
+## Screenshots
+
+| | |
+|---|---|
+| **Login**, with demo accounts<br>![Login](docs/screenshots/login.png) | **Inventory explorer**: low stock, soonest to run out first<br>![Inventory](docs/screenshots/inventory.png) |
+| **Alerts center**: grouped by severity<br>![Alerts](docs/screenshots/alerts.png) | **AI Insights**: summary and a grounded answer<br>![AI Insights](docs/screenshots/ai-insights.png) |
+| **Product detail**<br>![Product](docs/screenshots/product.png) | **Mobile** (Store Manager, locked to one store)<br>![Mobile](docs/screenshots/mobile-dashboard.png) ![Menu](docs/screenshots/mobile-menu.png) |
+
+Re-create them any time with `npm run screenshots` while `npm run dev` is running.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router 7, TanStack Query, Recharts, lucide-react |
+| Backend | Node.js 20+, Express 4, TypeScript, Zod (validation) |
+| Database | SQLite with Prisma ORM, seed script with 90 days of simulated history |
+| Auth | JWT (bcrypt-hashed passwords), role-based access control |
+| AI | `AIProvider` interface: offline **mock** provider, or **Claude** via the official Anthropic SDK |
+| Testing | Vitest, Supertest, Testing Library, axe-core |
+
+## Getting started
+
+**Requirements:** Node.js 20 or newer (current LTS recommended) and npm. No database server needed.
+
+```bash
+npm install      # installs client + server; creates server/.env from server/.env.example
+npm run seed     # creates the SQLite database and loads the demo data
+npm run dev      # starts the API (http://localhost:4000) and the web app (http://localhost:5173)
+```
+
+Open **http://localhost:5173** and pick a demo account on the login page.
+
+`npm run seed` can be re-run any time to reset the demo data (stop `npm run dev` first on Windows;
+see [Troubleshooting](#troubleshooting)).
+
+## Demo logins
+
+| Role | Email | Password | Sees |
+|---|---|---|---|
+| Inventory Planner | `planner@demo.local` | `Planner@123` | All locations |
+| Store Manager | `manager@demo.local` | `Manager@123` | Bengaluru Indiranagar Store only |
+| Operations Head | `opshead@demo.local` | `OpsHead@123` | All locations |
+
+These are demo-only accounts created by the seed script.
+
+**Demo data:** 6 locations (2 warehouses, 4 stores), 60 products in 5 categories, ~35,000 stock
+movements over 90 days, and ~100 active alerts. The seed is deterministic: every run produces the
+same numbers. Browse the raw tables with `npm run db:studio -w server`.
+
+## Running tests
+
+```bash
+npm test             # all tests: server (Vitest + Supertest) then client (Vitest + Testing Library)
+npm run typecheck    # TypeScript checks for both projects
+```
+
+- **Server (122 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
+  scoping, CSV escaping, every API route, and the AI feature (question interpretation, grounding,
+  prompt building, the Claude provider with a fake network, LLM-failure fallback). API tests run
+  against a separate `server/prisma/test.db` that is rebuilt and seeded before each run, so your
+  dev data is never touched.
+- **Client (44 tests):** components, formatting, URL filters, login, dashboard, alerts and AI pages,
+  plus automated **axe** accessibility checks.
+
+## Environment variables
+
+All variables live in `server/.env` (created from [`server/.env.example`](server/.env.example), which documents each one).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `API_PORT` | `4000` | Port the API listens on (the Vite dev server proxies `/api` to it) |
+| `NODE_ENV` | `development` | `development`, `test` or `production` |
+| `DATABASE_URL` | `file:./dev.db` | SQLite file, relative to `server/prisma/` |
+| `JWT_SECRET` | *(set in .env)* | Secret used to sign login tokens. **At least 16 characters**; use a long random value in production |
+| `JWT_EXPIRES_IN` | `8h` | How long a login lasts |
+| `CORS_ORIGIN` | `http://localhost:5173` | Browser origin allowed to call the API |
+| `AI_PROVIDER` | `mock` | `mock` (offline) or `llm` (Claude) |
+| `ANTHROPIC_API_KEY` | *(empty)* | Needed only for `AI_PROVIDER=llm`. Keep it secret |
+| `LLM_MODEL` | `claude-opus-5-5` | Claude model used when `AI_PROVIDER=llm` |
+| `AI_REQUESTS_PER_MINUTE` | `20` | Per-user limit on AI requests |
+
+The server validates these at startup and refuses to start with a clear message if one is invalid.
+
+## Scripts
+
+| Command (from the root) | What it does |
+|---|---|
+| `npm run dev` | Runs API + web app with live reload |
+| `npm run seed` | Resets the database and loads demo data |
+| `npm test` | Runs all tests |
+| `npm run typecheck` | Type-checks both projects |
+| `npm run build` | Production build of both projects |
+| `npm run screenshots` | Re-captures the README screenshots (needs `npm run dev` running and Edge or Chrome installed) |
+| `npm run db:studio -w server` | Opens Prisma Studio to browse the database |
+
+## Project structure
+
+```
+/
+├─ client/                React web app (see docs/ARCHITECTURE.md for every folder)
+│  └─ src/
+│     ├─ api/             TanStack Query hooks, one file per feature
+│     ├─ auth/            login state and route guard
+│     ├─ components/      design system (ui/), charts, layout
+│     ├─ pages/           one folder or file per page
+│     └─ lib/             API client, types, formatting
+├─ server/                Express API
+│  ├─ prisma/             schema, migrations, seed
+│  ├─ src/
+│  │  ├─ routes/          thin HTTP layer (validate → scope → service → JSON)
+│  │  ├─ services/        all business logic, incl. services/ai/
+│  │  └─ middleware/      auth, roles, rate limit, error format
+│  └─ tests/              unit + API tests
+├─ docs/                  architecture, API, AI feature, review checklist, screenshots
+└─ scripts/               setup and screenshot helpers
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `EPERM: operation not permitted, rename ... query_engine-windows.dll.node` during `npm install` or `npm run seed` | Windows locks Prisma's engine and the database file while the server runs. Stop `npm run dev`, run the command, start again. |
+| `Port 5173/4000 is already in use` | Another copy is running. Stop it, or change `API_PORT` (and the proxy in `client/vite.config.ts`). |
+| The app loads but shows "API not reachable" / data errors | Make sure the database exists: `npm run seed`. |
+| `Invalid environment configuration` at startup | Fix the variable named in the message in `server/.env` (see `server/.env.example`). |
+| AI badge says "Offline assistant" although you set `AI_PROVIDER=llm` | `ANTHROPIC_API_KEY` is empty; the AI page shows a note explaining this. Add the key and restart. |
+
+## Further documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagram, folder guide, request flow, key design decisions
+- [docs/API.md](docs/API.md): every endpoint with example requests and responses
+- [docs/AI_FEATURE.md](docs/AI_FEATURE.md): how the GenAI feature works, the prompt, grounding, limitations, switching mock ↔ Claude
+- [docs/REVIEW_CHECKLIST.md](docs/REVIEW_CHECKLIST.md): requirement-by-requirement final review

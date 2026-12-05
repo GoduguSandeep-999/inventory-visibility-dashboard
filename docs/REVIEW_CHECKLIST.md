@@ -1,0 +1,113 @@
+# Final review checklist
+
+A requirement-by-requirement check of the project brief, with **how each item was verified**.
+Last full verification: **5 December 2026**, on a fresh copy of the project (no `node_modules`,
+no `.env`, no database).
+
+Legend: ✅ done and verified · ⚠️ done, with a noted limitation
+
+## "Done means"
+
+| Requirement | Status | How it was verified |
+|---|---|---|
+| `npm install` then `npm run dev` from the root starts both client and server | ✅ | Fresh copy: install (0 vulnerabilities, `server/.env` created automatically), then `npm run dev` → API `:4000` and web `:5173` both respond, proxy works, login works |
+| `npm run seed` loads demo data | ✅ | Fresh copy: 6 locations, 60 products, 360 items, 34,896 movements, 99 active alerts (deterministic) |
+| `npm test` passes | ✅ | Fresh copy: **166 tests** (122 server + 44 client), 0 failures; typecheck clean; production build clean |
+| All 7 feature areas work with seeded data for all 3 roles | ✅ | Browser checks as Planner and Manager on every page; OpsHead verified through login, inventory and AI on the fresh copy; role rules covered by API tests |
+| UI polished and consistent on desktop and mobile | ✅ | Checked at 1280–1440, 1100, 768 (tablet) and 375 (phone): no sideways page scroll anywhere |
+| Architecture explainable from the docs alone | ✅ | `docs/ARCHITECTURE.md` (diagrams, folders, request flow, decisions), `API.md`, `AI_FEATURE.md` |
+
+## 1. Project context and roles
+
+| Requirement | Status | Notes |
+|---|---|---|
+| Inventory Planner: monitor stock, plan reorders | ✅ | All locations; suggested reorder quantities; resolve alerts |
+| Store Manager: own location only | ✅ | Enforced server-side (`resolveLocationScope`); `403` for other locations; UI switcher locked |
+| Operations Head: KPIs and trends across locations | ✅ | Dashboard with 30-day comparisons; resolve alerts |
+| AI assistant feature (GenAI training project) | ✅ | AI Insights page; mock + Claude providers |
+
+## 2. Tech stack
+
+| Requirement | Status | Notes |
+|---|---|---|
+| React 18 + TypeScript + Vite, Tailwind, React Router, TanStack Query, Recharts, lucide-react | ✅ | React Router 7 (v6 had a security advisory; same API style) |
+| Node.js 20 + Express + TypeScript, Zod | ✅ | Works on Node 20+; built and tested on the current LTS |
+| SQLite + Prisma + seed script | ✅ | Prisma 5 |
+| JWT login with roles (Planner, Manager, OpsHead) | ✅ | bcrypt hashes; HS256; expiry |
+| AI service behind an interface: MockAIProvider (offline) + LLMProvider (API key in .env) | ✅ | `AIProvider` interface; runs fully on mock with no key |
+| Vitest (both) + Supertest | ✅ | Plus Testing Library and axe-core |
+| Monorepo `/client` + `/server`, one root README | ✅ | npm workspaces |
+
+## 3. Data model and seed
+
+| Requirement | Status | Notes |
+|---|---|---|
+| Location, Product, InventoryItem, StockMovement, Alert, User with the listed fields | ✅ | Plus `Alert.updatedAt/resolvedAt`; enum-like fields stored as validated strings (SQLite has no enums) |
+| 6 locations, 5 categories, ~60 products | ✅ | 2 warehouses + 4 stores; 12 products per category |
+| 90 days of stock movements | ✅ | Simulated trading: sales, reorders, transfers, adjustments |
+| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 261 / 39 / 14 / 46 |
+| One demo login per role, credentials in README | ✅ | |
+
+## 4. Features
+
+| Requirement | Status | Notes |
+|---|---|---|
+| **Login**: branded, error messages, demo-credentials hint | ✅ | One-click demo accounts; show/hide password |
+| **Dashboard**: 6 KPI cards with change vs last period | ✅ | Counts show absolute change, money shows % |
+| Charts: 90-day value trend, health by category (stacked), stock by location | ✅ | Palette checked with a colour-blindness validator |
+| Top 5 at-risk items with quick actions | ✅ | "Copy reorder line", "Details" |
+| **Inventory**: search, filter (location, category, status), sort, paginate | ✅ | Filters kept in the URL |
+| Status badges Healthy / Low / Out of Stock / Overstock | ✅ | Icon + text, never colour alone |
+| CSV export of the filtered view | ✅ | All pages of the filtered view; CSV-injection safe |
+| **Product detail**: stock per location, 90-day movement chart, recent movements | ✅ | Two charts (no dual axis); 30/60/90-day toggle |
+| Days of cover and suggested reorder quantity | ✅ | With an on-page "how is this calculated" explainer |
+| **Alerts**: list by severity, Acknowledge / Resolve | ✅ | Resolve asks for confirmation |
+| Alerts generated automatically from reorderPoint / maxStock rules | ✅ | On startup + every 5 minutes; auto-resolve; 24h cooldown after manual resolve |
+| **AI**: daily summary in plain English | ✅ | |
+| "Ask your inventory" chat with the example questions | ✅ | 5 example chips |
+| AI answers only from our API's data; shows data used ("Based on 12 items…") | ✅ | Grounding by construction; tests check every named product is in `basedOn` |
+| Visible label: review AI output before acting | ✅ | Page banner + label under every answer |
+| **Roles**: Managers see only their location; only Planner/OpsHead resolve | ✅ | Server-enforced and tested |
+
+## 5. API
+
+| Requirement | Status | Notes |
+|---|---|---|
+| All listed endpoints under `/api` | ✅ | Plus `GET /auth/me`, `/categories`, `/ai/status`, `/health` |
+| Zod validation on all input | ✅ | |
+| Consistent error format `{ error: { code, message } }` and correct status codes | ✅ | 400/401/403/404/409/429/500 |
+| Auth middleware + role checks on every route except login | ✅ | Applied by mount order: new routes are protected automatically |
+
+## 6. Design
+
+| Requirement | Status | Notes |
+|---|---|---|
+| Enterprise SaaS style; collapsible sidebar; top bar with title, search, location switcher, user menu; 12-column grid | ✅ | |
+| Colours: slate background, white cards, deep blue primary, status colours for meaning only | ✅ | |
+| Inter; 24/18/14 px hierarchy; tabular figures | ✅ | |
+| Cards (shadow, 12px radius), 8px spacing, skeletons, empty states, toasts | ✅ | |
+| Responsive; sidebar becomes a drawer | ✅ | Drawer traps focus, closes on Escape |
+| WCAG AA, keyboard navigation, ARIA labels, visible focus, status never colour-only | ✅ | axe: **0 violations** on every page and checked interaction state; axe also runs in `npm test` |
+| Charts: labelled axes, tooltips, legends, ₹ / units formatting | ✅ | |
+| Reusable components (KpiCard, StatusBadge, DataTable, ChartCard, PageHeader, EmptyState, …) | ✅ | Catalogue at `/styleguide` |
+
+## 7. Code quality and docs
+
+| Requirement | Status | Notes |
+|---|---|---|
+| Typed, no `any`, meaningful names | ✅ | `strict` TypeScript in both projects |
+| Every file starts with a comment block | ✅ | |
+| Inline comments on non-obvious logic | ✅ | Alert rules, days of cover, role filtering, AI prompt building, history "rewind" |
+| Business logic in `/server/src/services` | ✅ | |
+| README, ARCHITECTURE, API, AI_FEATURE docs | ✅ | With real API responses and screenshots |
+| `.env.example` with every variable documented | ✅ | |
+| Tests for KPI calculations, alert rules, role filtering, main API routes | ✅ | Plus AI, CSV, UI and accessibility |
+
+## Known limitations (by design for a training project)
+
+- ⚠️ Login token stored in `localStorage` (production apps usually use httpOnly cookies).
+- ⚠️ AI rate limiter is in-memory (fine for one server; use Redis or similar for several).
+- ⚠️ The AI's question interpreter uses keyword rules; unusual phrasing falls back to an overview. Chat questions are independent (no follow-up memory). See `AI_FEATURE.md` § Limitations.
+- ⚠️ The real Claude integration is tested through the official SDK with a fake network; a live call needs your API key.
+- ⚠️ Inventory filtering happens in memory (fast for hundreds of rows; large datasets would need SQL-side filtering).
+- ⚠️ On Windows, stop `npm run dev` before `npm install` or `npm run seed` (Prisma file lock).

@@ -1,0 +1,77 @@
+/**
+ * pages/LoginPage.test.tsx
+ * The login flow: validation, server errors, demo-account fill, and redirect after success.
+ * fetch is faked, so no server is needed.
+ */
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Route, Routes } from 'react-router';
+import { jsonResponse, renderWithProviders } from '../test/render';
+import { LoginPage } from './LoginPage';
+
+function renderLogin() {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<p>Dashboard home</p>} />
+    </Routes>,
+    { route: '/login' },
+  );
+}
+
+describe('LoginPage', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks for missing fields without calling the server', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    renderLogin();
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(screen.getByText('Enter your email address')).toBeInTheDocument();
+    expect(screen.getByText('Enter your password')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('shows the server’s error message in an alert', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Invalid email or password' } }, 401),
+      ),
+    );
+    renderLogin();
+    await userEvent.type(screen.getByLabelText('Email'), 'planner@demo.local');
+    await userEvent.type(screen.getByLabelText('Password'), 'wrong');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
+  });
+
+  it('fills the form from a demo account and signs in', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        token: 'abc',
+        user: { id: 1, name: 'Priya Sharma', email: 'planner@demo.local', role: 'Planner', locationId: null },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderLogin();
+
+    await userEvent.click(screen.getByRole('button', { name: /Inventory Planner/ }));
+    expect(screen.getByLabelText('Email')).toHaveValue('planner@demo.local');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Dashboard home')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/login', expect.objectContaining({ method: 'POST' }));
+    expect(window.localStorage.getItem('ivd.session')).toContain('"token":"abc"');
+  });
+
+  it('toggles password visibility', async () => {
+    renderLogin();
+    const password = screen.getByLabelText('Password');
+    expect(password).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password).toHaveAttribute('type', 'text');
+  });
+});

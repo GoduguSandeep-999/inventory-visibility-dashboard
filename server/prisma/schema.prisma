@@ -1,0 +1,122 @@
+// ─────────────────────────────────────────────────────────────
+// schema.prisma
+// The database design for the Inventory Visibility Dashboard.
+// Prisma reads this file to (1) create/upgrade the SQLite tables through migrations
+// and (2) generate a fully typed client (`@prisma/client`) used by the server code.
+//
+// Note on "enum-like" fields (type, severity, status, role):
+// SQLite has no ENUM column type, so these are stored as strings. The allowed values
+// are defined once in src/domain/constants.ts and enforced by Zod and the services.
+// ─────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A physical place that holds stock.
+model Location {
+  id     Int    @id @default(autoincrement())
+  name   String
+  type   String // "Warehouse" | "Store"
+  city   String
+  region String // "North" | "South" | "East" | "West"
+
+  inventory InventoryItem[]
+  movements StockMovement[]
+  users     User[]
+}
+
+/// Something we sell. Money is stored in rupees (INR) as Float. Fine for a demo;
+/// a production system would store integer paise to avoid rounding issues.
+model Product {
+  id        Int    @id @default(autoincrement())
+  sku       String @unique
+  name      String
+  category  String
+  unitCost  Float // what we pay the supplier (used for stock value)
+  unitPrice Float // what the customer pays
+  supplier  String
+
+  inventory InventoryItem[]
+  movements StockMovement[]
+
+  @@index([category])
+}
+
+/// How much of ONE product is at ONE location right now, plus its stock rules.
+model InventoryItem {
+  id               Int      @id @default(autoincrement())
+  productId        Int
+  locationId       Int
+  quantityOnHand   Int // physically on the shelf
+  quantityReserved Int // promised to open orders, so not available to sell
+  reorderPoint     Int // at or below this AVAILABLE quantity we should reorder ("Low")
+  maxStock         Int // above this ON-HAND quantity we hold too much ("Overstock")
+  lastUpdated      DateTime @default(now())
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  alerts   Alert[]
+
+  // A product appears at most once per location.
+  @@unique([productId, locationId])
+  @@index([locationId])
+}
+
+/// Every change to stock. `quantity` is SIGNED: it is the change at this location
+/// (+ stock arrived, - stock left). A transfer is stored as two rows sharing one
+/// reference: negative at the source, positive at the destination.
+/// Because of this, starting from today's quantityOnHand and undoing movements
+/// backwards in time rebuilds the stock level on any past day. That is how the
+/// 90-day trend charts are calculated.
+model StockMovement {
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  locationId Int
+  type       String // "Inbound" | "Outbound" | "Transfer" | "Adjustment"
+  quantity   Int
+  timestamp  DateTime
+  reference  String // e.g. PO-000123, SO-20261105-BLR, TRF-000045, ADJ-000012
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([productId, timestamp])
+  @@index([locationId, timestamp])
+  @@index([timestamp])
+}
+
+/// A stock problem that someone should look at. Created automatically by the
+/// alert rules in src/services/stockRules.ts (see alertService.syncAlerts).
+model Alert {
+  id              Int       @id @default(autoincrement())
+  inventoryItemId Int
+  type            String // "LowStock" | "OutOfStock" | "Overstock"
+  severity        String // "High" | "Medium" | "Low"
+  status          String    @default("Open") // "Open" | "Acknowledged" | "Resolved"
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  resolvedAt      DateTime?
+
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+
+  @@index([status, severity])
+  @@index([inventoryItemId])
+}
+
+/// Someone who can log in. Managers are tied to one location; others see everything.
+model User {
+  id           Int     @id @default(autoincrement())
+  name         String
+  email        String  @unique
+  passwordHash String // bcrypt hash, never the plain password
+  role         String // "Planner" | "Manager" | "OpsHead"
+  locationId   Int? // required for Managers, empty for Planner/OpsHead
+
+  location Location? @relation(fields: [locationId], references: [id])
+}

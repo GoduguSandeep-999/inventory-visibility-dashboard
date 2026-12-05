@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment (secrets). The documented template is server/.env.example
+.env
+.env.local
+
+# SQLite database files (re-create with `npm run seed`)
+*.db
+*.db-journal
+
+# Local tool settings (machine-specific)
+.claude/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
