@@ -302,12 +302,12 @@ async function iconData(Icon, hex, px = 256) {
   stepBadge(s, 5);
   terminal(s, 0.6, 1.45, 7.6, 3.4, [
     ['npm.cmd run dev', 'cmd'],
-    ['[server] API ready at http://localhost:4000/api (AI: mock)', 'ok'],
-    ['[client] VITE ready', 'ok'],
+    ['[client] VITE ready in 3361 ms', 'out'],
     ['[client]   Local:   http://localhost:5173/', 'out'],
-    ['[client]   Network: http://192.168.1.20:5173/', 'out'],
+    ['[client]   Network: http://192.168.1.20:5173/  Wi-Fi', 'out'],
+    ['[server] API ready at http://localhost:4000/api (AI: mock)', 'ok'],
   ]);
-  text(s, 'Output shortened. Your Network address will differ.', { x: 0.6, y: 4.95, w: 7.6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
+  text(s, 'Output shortened. Your Network address will differ, and you may see one line per network adapter.', { x: 0.6, y: 4.95, w: 7.6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const parts = [
     ['[server]  API on port 4000', 'Checks sign-ins and roles, reads the database, runs the alert check every 5 minutes.'],
     ['[client]  web app on port 5173', 'The pages you open in the browser. It passes /api calls on to the server.'],
@@ -318,7 +318,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: 8.75, y: y + 0.15, w: 3.85, h: 0.4, fontSize: 15, bold: true, color: i === 0 ? C.accent2 : C.accent3, fontFace: MONO });
     text(s, desc, { x: 8.75, y: y + 0.6, w: 3.85, h: 0.95, fontSize: 13.5 });
   }
-  await tip(s, 'tip', 'Keep this window open while you use the app. Code changes reload by themselves.', 0.6, 5.45, 7.6, 0.75);
+  await tip(s, 'tip', 'Wait for the green "API ready" line (10 to 20 seconds) before signing in. Keep this window open while you use the app.', 0.6, 5.45, 7.6, 0.75);
   card(s, 8.5, 5.0, 4.25, 1.8, { fill: 'FBE9E7', line: H.accent5, noShadow: true, name: 'Stop card' });
   await glyph(s, I.stop, H.accent5, 8.75, 5.2, 0.4, 'Stop');
   text(s, 'To stop the app', { x: 9.3, y: 5.2, w: 3.3, h: 0.4, fontSize: 15, bold: true, color: H.accent5, valign: 'middle' });
@@ -332,7 +332,7 @@ async function iconData(Icon, hex, px = 256) {
   await shot(s, 'login.png', { left: 0, top: 0, width: 1440, height: 900 }, 0.6, 1.5, 6.4, 'Login page');
   card(s, 7.3, 1.45, 5.45, 0.8, { fill: H.dk2, noLine: true, noShadow: true, name: 'URL bar' });
   text(s, [{ text: 'Open  ', options: { color: ICE } }, { text: 'http://localhost:5173', options: { bold: true, fontFace: MONO, color: 'FFFFFF' } }], { x: 7.55, y: 1.45, w: 5.1, h: 0.8, fontSize: 18, valign: 'middle' });
-  text(s, 'Then click a demo account button, or type the email and password:', { x: 7.3, y: 2.45, w: 5.45, h: 0.5, fontSize: 14 });
+  text(s, 'Click a demo account to fill in the form, then click Sign in. Or type:', { x: 7.3, y: 2.45, w: 5.45, h: 0.5, fontSize: 14 });
   const accounts = [
     ['Inventory Planner', 'sandeep@demo.local', 'Sandeep@123', 'all locations; can resolve alerts'],
     ['Store Manager', 'naruto@demo.local', 'Naruto@123', 'Bengaluru Indiranagar Store only'],
@@ -379,7 +379,7 @@ async function iconData(Icon, hex, px = 256) {
   const phoneSteps = [
     'Keep npm.cmd run dev running on this computer.',
     'Put the phone on the same Wi-Fi network as this computer.',
-    'Find this computer\'s address: the "Network:" line from step 5, or run ipconfig and read IPv4 Address.',
+    'Find this computer\'s address: the "Network:" line marked Wi-Fi in step 5, or run ipconfig and read IPv4 Address.',
     'On the phone, open http://<that address>:5173, for example http://192.168.1.20:5173.',
     'If Windows asks to allow Node.js on the network, click Allow (private networks).',
   ];
@@ -472,7 +472,7 @@ async function iconData(Icon, hex, px = 256) {
     ['"node" or "npm.cmd" is not recognized', 'Install Node.js (step 1), then close and re-open PowerShell.'],
     ['EPERM ... query_engine-windows.dll.node', 'The app is running and locks a file. Ctrl + C, run the command, start again.'],
     ['Port 5173 or 4000 is already in use', 'Another copy is running in some window. Stop it, or change API_PORT in server\\.env and the proxy in client\\vite.config.ts.'],
-    ['Page loads, but data errors / API not reachable', 'The database is missing: run npm.cmd run seed, then npm.cmd run dev.'],
+    ['Page loads, but data errors / API not reachable', 'Wait for "API ready" in PowerShell, then refresh. Still failing? Run npm.cmd run seed, then npm.cmd run dev.'],
     ['"Invalid environment configuration"', 'Fix the setting named in the message in server\\.env (see server\\.env.example).'],
     ['Sign-in fails', 'Use the demo buttons, or re-run the seed to restore the demo accounts.'],
     ['Phone cannot open the page', 'Same Wi-Fi? Allowed Node.js in the firewall? Public Wi-Fi may block it (slide 10).'],
