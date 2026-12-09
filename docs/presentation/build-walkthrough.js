@@ -425,7 +425,7 @@ const I = {
     { text: 'Message of the demo: ', options: { bold: true } },
     { text: 'the same app adapts to each role, and every number traces back to real data. Backup: the screenshots on the previous slide.' },
   ], { x: 2.0, y: 5.25, w: 10.5, h: 1.35, fontSize: 16, valign: 'middle' });
-  s.addNotes('DEMO SCRIPT (about 3 minutes). Run the app beforehand: npm.cmd run dev, open http://localhost:5173.\n0:00 Sign in with the Inventory Planner demo button (sandeep@demo.local).\n0:20 Dashboard: point at the KPI cards and their change vs 30 days ago; the top 5 at-risk list; Copy reorder line.\n0:50 Click Toor Dal: days of cover and suggested reorder per location.\n1:20 Inventory: Status = Low, sort by days of cover, Export CSV.\n1:45 Alerts: acknowledge one alert, resolve another with the confirm step.\n2:10 AI Insights: ask "Which items will run out this week?" and expand "Based on N items". Then sign out and sign in as the Store Manager (naruto@demo.local): the location is locked and there is no Resolve button.\nPresent from the laptop itself, not over Wi-Fi to another device.');
+  s.addNotes('DEMO SCRIPT (about 3 minutes). Run the app beforehand: npm.cmd run dev, open http://localhost:5173.\n0:00 Sign in as the Inventory Planner by typing sandeep@demo.local / Sandeep@123 (demo logins are not shown on the page).\n0:20 Dashboard: point at the KPI cards and their change vs 30 days ago; the top 5 at-risk list; Copy reorder line.\n0:50 Click Toor Dal: days of cover and suggested reorder per location.\n1:20 Inventory: Status = Low, sort by days of cover, Export CSV.\n1:45 Alerts: acknowledge one alert, resolve another with the confirm step.\n2:10 AI Insights: ask "Which items will run out this week?" and expand "Based on N items". Then sign out and sign in as the Store Manager (naruto@demo.local): the location is locked and there is no Resolve button.\nPresent from the laptop itself, not over Wi-Fi to another device.');
 
   await divider(3, 'Part three: how it is built. The tools, how the code is organised, and how every request is secured.');
 
@@ -939,7 +939,7 @@ const I = {
     if (i < 2) arrow(s, x + 3.92, 2.9, 0.2, 0, MUTED, `Run arrow ${n}`);
   }
   const runTips = [
-    [I.users, 'Demo sign-in', 'One-click buttons on the login page for the Planner, the Bengaluru Store Manager and the Ops Head'],
+    [I.users, 'Demo sign-in', 'Type a demo login (listed in the README) for the Planner, the Bengaluru Store Manager or the Ops Head'],
     [I.sparkles, 'Turn on Claude', 'Set AI_PROVIDER=llm and ANTHROPIC_API_KEY in server/.env, then restart'],
     [I.terminal, 'On Windows', 'If PowerShell blocks npm, type npm.cmd instead; stop the app before re-seeding'],
   ];
@@ -948,7 +948,7 @@ const I = {
     s.addImage({ data: await icon(ic, HEX.accent1), x: 0.65, y: y + 0.08, w: 0.38, h: 0.38, altText: head, objectName: 'Tip icon' });
     text(s, [{ text: head + ':  ', options: { bold: true } }, { text: desc, options: { color: MUTED } }], { x: 1.2, y, w: 11.5, h: 0.55, fontSize: 15, valign: 'middle' });
   }
-  s.addNotes('Running the project needs Node 20 or later and three commands: npm install, npm run seed, npm run dev. Then open localhost:5173 and use the demo buttons on the login page. To switch on the real Claude writer, add an API key to server/.env. On Windows, if PowerShell refuses to run npm, use npm.cmd; and stop the app before re-seeding, because Windows locks the database file while it is open. I tested this on a fresh machine from scratch.');
+  s.addNotes('Running the project needs Node 20 or later and three commands: npm install, npm run seed, npm run dev. Then open localhost:5173 and sign in with a demo login from the README; they are not shown on the login page. To switch on the real Claude writer, add an API key to server/.env. On Windows, if PowerShell refuses to run npm, use npm.cmd; and stop the app before re-seeding, because Windows locks the database file while it is open. I tested this on a fresh machine from scratch.');
 
   // ================= Documentation =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });

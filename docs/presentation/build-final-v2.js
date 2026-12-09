@@ -457,7 +457,7 @@ async function iconData(Icon, hex, px = 256) {
   s = pres.addSlide({ masterName: 'TITLE_DARK' });
   s.addShape(S.OVAL, { x: 9.6, y: -1.8, w: 5.6, h: 5.6, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle' });
   text(s, 'Thank you. Let me show it live.', { x: 0.8, y: 2.0, w: 11.7, h: 1.2, fontSize: 48, bold: true, color: C.background1, align: 'center', valign: 'middle', fontFace: 'Century Schoolbook' });
-  text(s, 'Demo accounts (one-click buttons on the login page; all data is simulated)', { x: 0.8, y: 4.15, w: 11, h: 0.4, fontSize: 17, bold: true, color: ICE });
+  text(s, 'Demo accounts (type the email and password; all data is simulated)', { x: 0.8, y: 4.15, w: 11, h: 0.4, fontSize: 17, bold: true, color: ICE });
   const demo = [
     ['Planner', 'sandeep@demo.local', 'all locations, can resolve'],
     ['Store Manager', 'naruto@demo.local', 'Bengaluru store only'],

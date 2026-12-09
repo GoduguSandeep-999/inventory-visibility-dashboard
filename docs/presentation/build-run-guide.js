@@ -332,7 +332,7 @@ async function iconData(Icon, hex, px = 256) {
   await shot(s, 'login.png', { left: 0, top: 0, width: 1440, height: 900 }, 0.6, 1.5, 6.4, 'Login page');
   card(s, 7.3, 1.45, 5.45, 0.8, { fill: H.dk2, noLine: true, noShadow: true, name: 'URL bar' });
   text(s, [{ text: 'Open  ', options: { color: ICE } }, { text: 'http://localhost:5173', options: { bold: true, fontFace: MONO, color: 'FFFFFF' } }], { x: 7.55, y: 1.45, w: 5.1, h: 0.8, fontSize: 18, valign: 'middle' });
-  text(s, 'Click a demo account to fill in the form, then click Sign in. Or type:', { x: 7.3, y: 2.45, w: 5.45, h: 0.5, fontSize: 14 });
+  text(s, 'Type one of these demo logins, then click Sign in:', { x: 7.3, y: 2.45, w: 5.45, h: 0.5, fontSize: 14 });
   const accounts = [
     ['Inventory Planner', 'sandeep@demo.local', 'Sandeep@123', 'all locations; can resolve alerts'],
     ['Store Manager', 'naruto@demo.local', 'Naruto@123', 'Bengaluru Indiranagar Store only'],
@@ -346,7 +346,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, [{ text: email, options: { breakLine: true } }, { text: pw }], { x: 10.0, y: y + 0.12, w: 2.65, h: 0.8, fontSize: 12.5, fontFace: MONO, valign: 'middle' });
   }
   text(s, 'Demo-only accounts created by the seed. Sign-in lasts 8 hours.', { x: 7.3, y: 6.45, w: 5.45, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Step six: open http://localhost:5173 in any browser. The login page has a one-click button for each demo account: the planner sees every location and can resolve alerts, the store manager sees only the Bengaluru store, and the operations head sees every location with a focus on KPIs. These are demo-only accounts.');
+  s.addNotes('Step six: open http://localhost:5173 in any browser. Type one of the three demo logins and click Sign in; they are not shown on the page. The planner sees every location and can resolve alerts, the store manager sees only the Bengaluru store, and the operations head sees every location with a focus on KPIs. These are demo-only accounts.');
 
   // ================= 9. Explore =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -474,7 +474,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Port 5173 or 4000 is already in use', 'Another copy is running in some window. Stop it, or change API_PORT in server\\.env and the proxy in client\\vite.config.ts.'],
     ['Page loads, but data errors / API not reachable', 'Wait for "API ready" in PowerShell, then refresh. Still failing? Run npm.cmd run seed, then npm.cmd run dev.'],
     ['"Invalid environment configuration"', 'Fix the setting named in the message in server\\.env (see server\\.env.example).'],
-    ['Sign-in fails', 'Use the demo buttons, or re-run the seed to restore the demo accounts.'],
+    ['Sign-in fails', 'Check the email and password (they are case-sensitive), or re-run the seed to restore the demo accounts.'],
     ['Phone cannot open the page', 'Same Wi-Fi? Allowed Node.js in the firewall? Public Wi-Fi may block it (slide 10).'],
   ];
   const rowH = 0.62;
