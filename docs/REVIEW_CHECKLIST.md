@@ -52,7 +52,7 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 
 | Requirement | Status | Notes |
 |---|---|---|
-| **Login**: branded, error messages, demo-credentials hint | ✅ | One-click demo accounts; show/hide password |
+| **Login**: branded, error messages, demo-credentials hint | ✅ | Show/hide password; demo logins are in the README, not on the page |
 | **Dashboard**: 6 KPI cards with change vs last period | ✅ | Counts show absolute change, money shows % |
 | Charts: 90-day value trend, health by category (stacked), stock by location | ✅ | Palette checked with a colour-blindness validator |
 | Top 5 at-risk items with quick actions | ✅ | "Copy reorder line", "Details" |

@@ -144,7 +144,7 @@ reconciling numbers to earn trust, writing for non-technical users.]
 
 | Time | Action | What to say |
 |---|---|---|
-| 0:00 | Sign in as **Sandeep (Planner)** using the demo account button | "Three roles; I'm the planner." |
+| 0:00 | Sign in as **Sandeep (Planner)** by typing the demo login | "Three roles; I'm the planner." |
 | 0:20 | **Dashboard**: point at the KPI cards and their 30-day changes; the top 5 at-risk list | "14 items out of stock; here are the five most urgent. Copy reorder line puts this straight into a purchase order." |
 | 0:50 | Click **Toor Dal** → **Product page**: days of cover, suggested reorder, stock by location | "It tells me how many days stock will last and how much to order at each location." |
 | 1:20 | **Inventory**: filter Status = Low, sort by days of cover → **Export CSV** | "Any view becomes a report in one click." |

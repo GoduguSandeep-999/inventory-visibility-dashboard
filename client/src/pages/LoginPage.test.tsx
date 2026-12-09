@@ -1,6 +1,6 @@
 /**
  * pages/LoginPage.test.tsx
- * The login flow: validation, server errors, demo-account fill, and redirect after success.
+ * The login flow: validation, server errors, signing in and redirecting, and that no demo logins are shown.
  * fetch is faked, so no server is needed.
  */
 import { screen } from '@testing-library/react';
@@ -48,7 +48,14 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
   });
 
-  it('fills the form from a demo account and signs in', async () => {
+  it('does not show demo accounts or passwords on the page', () => {
+    renderLogin();
+    expect(screen.queryByText('Demo accounts')).not.toBeInTheDocument();
+    expect(screen.queryByText(/demo\.local/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/@123/)).not.toBeInTheDocument();
+  });
+
+  it('signs in with typed details and goes to the dashboard', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({
         token: 'abc',
@@ -58,9 +65,8 @@ describe('LoginPage', () => {
     vi.stubGlobal('fetch', fetchMock);
     renderLogin();
 
-    await userEvent.click(screen.getByRole('button', { name: /Inventory Planner/ }));
-    expect(screen.getByLabelText('Email')).toHaveValue('sandeep@demo.local');
-
+    await userEvent.type(screen.getByLabelText('Email'), 'sandeep@demo.local');
+    await userEvent.type(screen.getByLabelText('Password'), 'Sandeep@123');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Dashboard home')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/login', expect.objectContaining({ method: 'POST' }));

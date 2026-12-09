@@ -34,7 +34,7 @@ It runs fully offline with a built-in rule-based assistant; add an Anthropic API
 
 ## Features
 
-1. **Login**: branded sign-in, clear errors, one-click demo accounts. JWT authentication with role-based access.
+1. **Login**: branded sign-in, clear errors, show/hide password. JWT authentication with role-based access.
 2. **Dashboard**: 6 KPI cards (SKUs in stock, stock value, low / out-of-stock / overstock counts, inventory turnover), each with change vs the last 30 days; 90-day stock value trend; stock health by category; stock by location; **top 5 at-risk items** with quick actions.
 3. **Inventory explorer**: search, filter (location, category, status), sort, paginate, and **export the filtered view to CSV**. Filters live in the URL, so views can be bookmarked and shared.
 4. **Product detail**: stock at each location, **days of cover**, **suggested reorder quantity**, closing-stock and daily in/out charts (30/60/90 days), recent movements.
@@ -76,7 +76,7 @@ npm run seed     # creates the SQLite database and loads the demo data
 npm run dev      # starts the API (http://localhost:4000) and the web app (http://localhost:5173)
 ```
 
-Open **http://localhost:5173** and pick a demo account on the login page.
+Open **http://localhost:5173** and sign in with one of the demo logins below (they are not shown on the login page).
 
 `npm run seed` can be re-run any time to reset the demo data (stop `npm run dev` first on Windows;
 see [Troubleshooting](#troubleshooting)).

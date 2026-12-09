@@ -5,27 +5,18 @@
  *   - Right: the form, with labelled fields, show/hide password, and clear error messages
  *     (the server's message, e.g. "Invalid email or password", appears in an alert box that
  *     screen readers announce).
- *   - A "Demo accounts" box fills the form with one click per role.
  * After signing in, the user goes back to the page they originally asked for (or the dashboard).
  */
 import { AlertCircle, BellRing, Eye, EyeOff, Lock, Mail, Sparkles, Warehouse } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { ROLE_LABELS, useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/layout/Logo';
 import { Button } from '../components/ui/Button';
 import { TextField } from '../components/ui/Fields';
 import { useToast } from '../components/ui/Toast';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { ApiError } from '../lib/api';
-import type { Role } from '../lib/types';
-
-/** Demo-only accounts created by the seed script (also listed in the README). */
-const DEMO_ACCOUNTS: { role: Role; email: string; password: string; scope: string }[] = [
-  { role: 'Planner', email: 'sandeep@demo.local', password: 'Sandeep@123', scope: 'All locations' },
-  { role: 'Manager', email: 'naruto@demo.local', password: 'Naruto@123', scope: 'Bengaluru store only' },
-  { role: 'OpsHead', email: 'hinata@demo.local', password: 'Hinata@123', scope: 'All locations, KPIs' },
-];
 
 const FEATURES = [
   { icon: Warehouse, title: 'One view of every location', text: 'Live stock across warehouses and stores.' },
@@ -74,13 +65,6 @@ export function LoginPage() {
       setFormError(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.');
       setSubmitting(false);
     }
-  };
-
-  const fillDemo = (account: (typeof DEMO_ACCOUNTS)[number]) => {
-    setEmail(account.email);
-    setPassword(account.password);
-    setFieldErrors({});
-    setFormError(null);
   };
 
   return (
@@ -172,32 +156,6 @@ export function LoginPage() {
               {submitting ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
-
-          <section aria-labelledby="demo-accounts" className="mt-8 rounded-card border border-slate-200 bg-white p-4">
-            <h2 id="demo-accounts" className="text-sm font-semibold text-slate-900">
-              Demo accounts
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">Choose a role to fill in the form.</p>
-            <ul className="mt-3 space-y-2">
-              {DEMO_ACCOUNTS.map((account) => (
-                <li key={account.role}>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo(account)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-left hover:border-primary-200 hover:bg-primary-50"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium text-slate-900">{ROLE_LABELS[account.role]}</span>
-                      <span className="block truncate text-xs text-slate-500">
-                        {account.email} · {account.password}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-xs text-slate-500">{account.scope}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
       </main>
     </div>
