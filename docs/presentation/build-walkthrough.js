@@ -221,14 +221,14 @@ const I = {
   [[0.55, 1.0, C.background1], [0.55, 1.55, C.background1], [0.55, 0.75, C.accent2], [0.55, 1.95, C.background1]].forEach(([bw, bh, col], i) => {
     s.addShape(S.ROUNDED_RECTANGLE, { x: 10.2 + i * 0.52, y: 3.45 - bh, w: 0.32, h: bh, rectRadius: 0.08, fill: { color: col }, line: { type: 'none' }, objectName: `Logo bar ${i + 1}` });
   });
-  const titleStats = [['6', 'locations in one view'], ['360', 'stock positions tracked'], ['166', 'automated tests passing'], ['0%', 'variance vs database']];
+  const titleStats = [['6', 'locations in one view'], ['360', 'stock positions tracked'], ['167', 'automated tests passing'], ['0%', 'variance vs database']];
   titleStats.forEach(([big, label], i) => {
     const x = 0.8 + i * 3.0;
     s.addShape(S.ROUNDED_RECTANGLE, { x, y: 5.45, w: 2.75, h: 1.25, rectRadius: 0.12, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: `Stat chip ${i + 1}` });
     text(s, big, { x: x + 0.25, y: 5.58, w: 2.3, h: 0.6, fontSize: 30, bold: true, color: C.background1 });
     text(s, label, { x: x + 0.25, y: 6.18, w: 2.4, h: 0.35, fontSize: 13, color: C.background2 });
   });
-  s.addNotes('Good [morning]. This is a complete walkthrough of my internship project, from the business problem to the code, the data, the AI and how it was tested. I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: six locations in one view, 360 stock positions, 166 automated tests, and dashboard numbers that match the database exactly.');
+  s.addNotes('Good [morning]. This is a complete walkthrough of my internship project, from the business problem to the code, the data, the AI and how it was tested. I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: six locations in one view, 360 stock positions, 167 automated tests, and dashboard numbers that match the database exactly.');
 
   // ================= Agenda =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -854,7 +854,7 @@ const I = {
 
   // ================= Testing =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
-  s.addText('Testing at every layer: 166 automated tests', { placeholder: 'title' });
+  s.addText('Testing at every layer: 167 automated tests', { placeholder: 'title' });
   const suites = [
     [I.server, C.accent1, '122', 'server tests', 'Vitest + Supertest: stock rules, KPI maths, alerts, AI, and every endpoint for every role'],
     [I.monitor, C.accent6, '44', 'client tests', 'Testing Library + axe: pages, components, filters and accessibility'],
@@ -890,7 +890,7 @@ const I = {
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
   s.addText('Proven numbers, tested code', { placeholder: 'title' });
   const qstats = [
-    [I.test, C.accent1, '166/166', 'automated tests passing'],
+    [I.test, C.accent1, '167/167', 'automated tests passing'],
     [I.scale, C.accent3, '17/17', 'reconciliation checks, 0 variance'],
     [I.access, C.accent6, '0', 'accessibility violations (WCAG 2.2 AA)'],
     [I.zap, C.accent2, '−60%', 'smaller first download'],
@@ -917,7 +917,7 @@ const I = {
   card(s, 8.5, 5.25, 4.25, 1.25, { name: 'Fresh install card' });
   s.addImage({ data: await icon(I.rocket, HEX.accent1), x: 8.7, y: 5.47, w: 0.5, h: 0.5, altText: 'Fresh install', objectName: 'Rocket icon' });
   text(s, [{ text: 'Fresh-machine test passed', options: { bold: true, breakLine: true } }, { text: 'install → seed → test → build → run', options: { color: MUTED } }], { x: 9.35, y: 5.35, w: 3.3, h: 1.05, fontSize: 15, valign: 'middle' });
-  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 166 automated tests pass. I compared what the dashboard reports with independent SQL queries on the database: all 17 checks match with zero variance, including the manager-only view. Accessibility checks report zero violations, and the first page loads 60 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
+  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 167 automated tests pass. I compared what the dashboard reports with independent SQL queries on the database: all 17 checks match with zero variance, including the manager-only view. Accessibility checks report zero violations, and the first page loads 60 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
 
   // ================= How to run =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });

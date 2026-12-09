@@ -5,7 +5,7 @@
 | **Document** | QA Test Plan, Reconciliation & Bug Report (Deliverable 6 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Build tested** | Git commit `8398804` (+ docs) · demo dataset from `npm run seed` |
-| **Result** | ✅ **166 / 166 automated tests pass · 17 / 17 reconciliation checks at 0% variance · 0 open P0/P1 bugs** |
+| **Result** | ✅ **167 / 167 automated tests pass · 17 / 17 reconciliation checks at 0% variance · 0 open P0/P1 bugs** |
 
 ---
 
@@ -197,7 +197,7 @@ SELECT reference FROM StockMovement WHERE type = 'Transfer' GROUP BY reference H
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | All automated tests pass (`npm test`) | ✅ 166 / 166 |
+| 1 | All automated tests pass (`npm test`) | ✅ 167 / 167 |
 | 2 | 0 open P0 and P1 bugs | ✅ |
 | 3 | Reconciliation: all checks within variance rules | ✅ 17 / 17, 0 variance |
 | 4 | Each role (Planner, Manager, OpsHead) completes its key tasks unaided in UAT | ☐ Pending UAT session |

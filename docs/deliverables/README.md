@@ -16,6 +16,10 @@ from its actual code, data and test results.
 | 8 | End-User Manual / SOP | [08-user-manual.md](08-user-manual.md) | Warehouse, ops, finance | At UAT / launch |
 | 9 | Final Report & Demo Deck | [09-final-report-and-deck.md](09-final-report-and-deck.md) | Leadership, mentor | Final presentation |
 
+## SDLC document pack (PowerPoint)
+
+The same material as one presentation-ready deck per SDLC phase, with document control, entry and exit criteria and an approval slide: [`docs/ppt-docs/`](../ppt-docs/README.md).
+
 ## Before you submit
 
 - [ ] Replace the placeholders: `[Intern Name]`, `[Mentor Name]`, `[Manager Name]`, `[Date]`, `[support contact]`, dashboard address.

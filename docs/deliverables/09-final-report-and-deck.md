@@ -22,7 +22,7 @@ each role act on them, and includes a **GenAI assistant** that explains the situ
 using only the company's own data.
 
 **Delivered:** 7 feature areas · 3 user roles enforced on the server · 16 API endpoints ·
-**166 automated tests, all passing** · **17/17 data-reconciliation checks at 0% variance** ·
+**167 automated tests, all passing** · **17/17 data-reconciliation checks at 0% variance** ·
 **0 accessibility violations** (WCAG 2.2 AA) · full technical and user documentation.
 
 ## 2. Business problem
@@ -69,7 +69,7 @@ Details: `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`.
 
 | Area | Result |
 |---|---|
-| Automated tests | **166 / 166 pass** (122 server, 44 client): rules, KPIs, every API route, role restrictions, AI grounding, UI |
+| Automated tests | **167 / 167 pass** (122 server, 45 client): rules, KPIs, every API route, role restrictions, AI grounding, UI |
 | Data reconciliation | **17 / 17 checks, 0 variance**: total stock value ₹1,55,56,237, every status count, alert counts and all 6 location values match independent SQL queries |
 | Data integrity | 0 duplicate rows, 0 negative quantities, 589 / 589 transfers balanced |
 | Accessibility | **0 axe violations** on every page and interaction state; checks run in the test suite |
@@ -136,7 +136,7 @@ reconciling numbers to earn trust, writing for non-technical users.]
 | 5 | **Live demo (3 min)** | See the demo flow below | Switch to the browser | Have screenshots ready as backup if the network fails. |
 | 6 | **How it works** | React app → secure API → services → database · Alert sync every 5 min · Pages load on demand | Architecture diagram (Part 1 §4) | One sentence per box; avoid jargon for leadership. |
 | 7 | **GenAI done responsibly** | Server picks the facts; AI only writes · "Based on N items" evidence · Review-before-acting label · Works offline; LLM optional with fallback | Pipeline: Question → Interpret → Fetch facts → Write → Answer + evidence | The key message: the AI cannot invent numbers it was never given. |
-| 8 | **Quality and trust** | 166 tests passing · 17/17 reconciliation checks, 0 variance · 0 accessibility violations · Fresh-machine install verified | Reconciliation table excerpt; test summary | "Trust is the whole point of a dashboard, so I proved the numbers match the database." |
+| 8 | **Quality and trust** | 167 tests passing · 17/17 reconciliation checks, 0 variance · 0 accessibility violations · Fresh-machine install verified | Reconciliation table excerpt; test summary | "Trust is the whole point of a dashboard, so I proved the numbers match the database." |
 | 9 | **Impact and limitations** | One view of 360 stock positions · Reports in seconds · Days of cover + reorder suggestions · Limits: simulated data, not deployed, KPIs pending sign-off | Before/after table; limitations box | Be honest about limits; it builds credibility. |
 | 10 | **Phase 2 and thank you** | ERP/WMS integration · Deployment + audit trail · Full KPI set · Forecasting | Roadmap timeline | Ask for: Finance KPI review, an API key, an ERP data contact. Then take questions. |
 

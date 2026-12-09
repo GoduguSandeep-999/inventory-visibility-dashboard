@@ -180,3 +180,4 @@ The server validates these at startup and refuses to start with a clear message 
 - [docs/AI_FEATURE.md](docs/AI_FEATURE.md): how the GenAI feature works, the prompt, grounding, limitations, switching mock ↔ Claude
 - [docs/REVIEW_CHECKLIST.md](docs/REVIEW_CHECKLIST.md): requirement-by-requirement final review
 - [docs/deliverables/](docs/deliverables/README.md): the 9 intern deliverables (charter, SRS and KPI dictionary, user stories, data dictionary, UI spec, weekly status and risk log, QA and reconciliation, runbook, user manual, final report and deck)
+- [docs/ppt-docs/](docs/ppt-docs/README.md): SDLC document pack in PowerPoint, one professional deck per phase (planning, requirements, design, development, testing, deployment, maintenance, closure) plus an overview

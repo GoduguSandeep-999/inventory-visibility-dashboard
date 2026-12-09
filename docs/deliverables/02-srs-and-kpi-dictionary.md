@@ -83,7 +83,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | NFR-10 | Accessibility | WCAG 2.2 AA | ✅ | axe: 0 violations on every page; part of `npm test` |
 | NFR-11 | Responsiveness | Usable on desktop, tablet and phone | ✅ | Checked at 1440, 1100, 768, 375 px |
 | NFR-12 | Reliability: AI | App works with no AI key; LLM failure falls back to the offline assistant | ✅ | Tested |
-| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 166 automated tests; strict TypeScript |
+| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 167 automated tests; strict TypeScript |
 
 ## 5. KPI Dictionary
 

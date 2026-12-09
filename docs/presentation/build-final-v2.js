@@ -353,7 +353,7 @@ async function iconData(Icon, hex, px = 256) {
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Testing: every rule and every role is checked', { placeholder: 'title' });
   const stats = [
-    ['166 / 166', 'Automated tests passed', '122 server + 44 client'],
+    ['167 / 167', 'Automated tests passed', '122 server + 45 client'],
     ['17 / 17', 'Reconciliation checks', 'dashboard vs SQL, 0 variance'],
     ['0', 'Accessibility violations', 'axe-core, WCAG 2.2 AA'],
     ['10 / 11', 'Bugs fixed', 'the open one is a Wi-Fi setting, not code'],
@@ -384,7 +384,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: x + 1.0, y: 3.98, w: 4.8, h: 0.6, fontSize: 16, bold: true, color: C.text2, valign: 'middle' });
     text(s, items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.3, y: 4.72, w: 5.45, h: 1.95, fontSize: 13, paraSpaceAfter: 6 });
   }
-  s.addNotes('166 automated tests pass: 122 on the server and 44 in the browser app. The reconciliation adds 17 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
+  s.addNotes('167 automated tests pass: 122 on the server and 45 in the browser app. The reconciliation adds 17 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
 
   // ================= 10. How I worked =================
   s = pres.addSlide({ masterName: 'CONTENT' });

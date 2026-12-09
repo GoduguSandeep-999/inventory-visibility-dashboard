@@ -404,7 +404,7 @@ can compare areas and periods.
 | Accessibility (SRS §4) | US-17 | ✅ |
 
 **Result:** 17 of 20 stories are built, and every acceptance criterion of those 17 is checked by at
-least one of the 166 automated tests or by the reconciliation in deliverable 06. The other 3 are
+least one of the 167 automated tests or by the reconciliation in deliverable 06. The other 3 are
 Phase 2 (2 not started, 1 partly built).
 
 ## Sign-off

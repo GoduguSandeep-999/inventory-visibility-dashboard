@@ -1,0 +1,59 @@
+# SDLC Document Pack (PowerPoint)
+
+One professional document per phase of the software development life cycle (SDLC) for the
+**Inventory Visibility Dashboard**, ready for submission and review. All decks share one format:
+
+- a cover with document ID, version, date and author;
+- a **document control** slide (purpose, audience, source and related documents);
+- the phase content (tables, diagrams, charts and screenshots taken from the real project);
+- **entry and exit criteria** for the phase;
+- a **review and approval** slide for sign-off.
+
+An "SDLC phase tracker" in the top-right corner of every slide shows where the document sits in the life cycle.
+
+| # | Phase | Document | File | Slides |
+|---|---|---|---|---|
+| 00 | All | SDLC Document Pack Overview (cover and index) | [00-SDLC-Document-Pack-Overview.pptx](00-SDLC-Document-Pack-Overview.pptx) | 5 |
+| 01 | Planning | Project Charter and Project Plan | [01-Planning-Project-Charter.pptx](01-Planning-Project-Charter.pptx) | 11 |
+| 02 | Requirements | Software Requirements Specification | [02-Requirements-SRS.pptx](02-Requirements-SRS.pptx) | 12 |
+| 03 | Design | System and Solution Design | [03-Design-System-Design.pptx](03-Design-System-Design.pptx) | 14 |
+| 04 | Development | Implementation Report | [04-Development-Implementation-Report.pptx](04-Development-Implementation-Report.pptx) | 13 |
+| 05 | Testing | Test Summary and QA Report | [05-Testing-Test-Summary-Report.pptx](05-Testing-Test-Summary-Report.pptx) | 12 |
+| 06 | Deployment | Deployment and Release Plan | [06-Deployment-Release-Plan.pptx](06-Deployment-Release-Plan.pptx) | 11 |
+| 07 | Maintenance | Operations, Support and Handover | [07-Maintenance-Operations-Support.pptx](07-Maintenance-Operations-Support.pptx) | 11 |
+| 08 | Closure | Project Closure Report | [08-Closure-Project-Closure-Report.pptx](08-Closure-Project-Closure-Report.pptx) | 13 |
+
+## What each document covers
+
+| Document | Main contents |
+|---|---|
+| 01 Planning | Business problem, objectives O1–O7 with targets, scope in / out, deliverables, 8-week timeline, stakeholders (RACI), assumptions and top risks |
+| 02 Requirements | Personas and RBAC matrix, FR-01–FR-19 with status, NFRs with measures, KPI dictionary, stock status rules, 20 user stories, a worked Given / When / Then example, traceability |
+| 03 Design | Architecture diagram, technology stack, data model (ER), integrity rules, 16-endpoint API, security design, GenAI grounding design, UI layout and states, design decisions |
+| 04 Development | Build summary, weekly increments as delivered, repository structure, coding standards, request flow, feature screenshots, configuration, version control |
+| 05 Testing | Results at a glance (with chart of tests per file), strategy, functional, RBAC and edge-case tests, reconciliation (with chart), defect summary, UAT readiness |
+| 06 Deployment | Honest deployment status, target architecture, environments, first-deployment steps, update procedure, go-live checklist, backup and rollback |
+| 07 Maintenance | System at a glance, alert-sync job, monitoring, troubleshooting runbook, user support, limitations backlog, handover checklist |
+| 08 Closure | Executive summary, objectives planned vs achieved, schedule / scope / quality, deliverables register, impact, risk closure, lessons learned, Phase 2 roadmap, open items |
+
+## Sources
+
+Every figure comes from the project's own documents and a live check on 9 Dec 2026:
+`docs/deliverables/01`–`09` and `02a`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`,
+`docs/REVIEW_CHECKLIST.md`, the code, and `npm test` (167 tests: 122 server + 45 client, all passing).
+
+**Before submitting:** fill in the reviewer names shown as `[Mentor name]`, `[Manager name]` and `[Name]`
+on the document control and approval slides.
+
+## Rebuilding the decks
+
+The decks are generated from the scripts in [`_build/`](_build): `sdlc-kit.js` holds the shared theme,
+layouts and slide types; `deck-NN-*.js` holds the content of each document.
+
+```powershell
+# in a folder that has pptxgenjs, sharp, react@18, react-dom@18 and react-icons installed:
+$env:NODE_PATH = "<that folder>\node_modules"
+$env:PPTX_SKILL = "<pptx skill folder>"      # provides scripts/apply_theme.js
+node docs/ppt-docs/_build/build-all.js       # all decks
+node docs/ppt-docs/_build/build-all.js 05    # one deck
+```

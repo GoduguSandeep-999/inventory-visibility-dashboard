@@ -439,13 +439,13 @@ async function iconData(Icon, hex, px = 256) {
   terminal(s, 0.6, 1.45, 6.0, 2.3, [
     ['npm.cmd test', 'cmd'],
     ['server  Tests  122 passed (122)', 'ok'],
-    ['client  Tests  44 passed (44)', 'ok'],
-  ], 'Run all 166 tests');
+    ['client  Tests  45 passed (45)', 'ok'],
+  ], 'Run all 167 tests');
   text(s, 'Tests use their own database, so your demo data is never touched.', { x: 0.6, y: 3.85, w: 6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const cmds = [
     ['npm.cmd run dev', 'Start the API and web app'],
     ['npm.cmd run seed', 'Reset the demo data (stop the app first)'],
-    ['npm.cmd test', 'Run all 166 automated tests'],
+    ['npm.cmd test', 'Run all 167 automated tests'],
     ['npm.cmd run typecheck', 'TypeScript checks for both projects'],
     ['npm.cmd run build', 'Production build of both projects'],
     ['npm.cmd run db:studio -w server', 'Browse the database tables'],
@@ -462,7 +462,7 @@ async function iconData(Icon, hex, px = 256) {
     'Tests need no running app and no internet.',
     'Typecheck and build are for developers changing the code.',
   ], 0.6, 4.4, 6.0, 0.7, 14.5);
-  s.addNotes('To confirm everything works, run npm.cmd test: all 166 tests should pass, 122 on the server and 44 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
+  s.addNotes('To confirm everything works, run npm.cmd test: all 167 tests should pass, 122 on the server and 45 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
 
   // ================= 13. Troubleshooting =================
   s = pres.addSlide({ masterName: 'CONTENT' });
