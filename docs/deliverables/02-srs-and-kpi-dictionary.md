@@ -42,6 +42,9 @@ receives `403 FORBIDDEN`.
 
 ## 3. Functional requirements
 
+The same requirements written as user stories, with acceptance criteria and the tests that check
+them: [02a-user-stories.md](02a-user-stories.md).
+
 | ID | Requirement | Status | Notes |
 |---|---|---|---|
 | FR-01 | Users sign in with email and password; sessions expire (default 8 h) | ✅ | JWT; bcrypt-hashed passwords |

@@ -179,4 +179,4 @@ The server validates these at startup and refuses to start with a clear message 
 - [docs/API.md](docs/API.md): every endpoint with example requests and responses
 - [docs/AI_FEATURE.md](docs/AI_FEATURE.md): how the GenAI feature works, the prompt, grounding, limitations, switching mock ↔ Claude
 - [docs/REVIEW_CHECKLIST.md](docs/REVIEW_CHECKLIST.md): requirement-by-requirement final review
-- [docs/deliverables/](docs/deliverables/README.md): the 9 intern deliverables (charter, SRS and KPI dictionary, data dictionary, UI spec, weekly status and risk log, QA and reconciliation, runbook, user manual, final report and deck)
+- [docs/deliverables/](docs/deliverables/README.md): the 9 intern deliverables (charter, SRS and KPI dictionary, user stories, data dictionary, UI spec, weekly status and risk log, QA and reconciliation, runbook, user manual, final report and deck)
