@@ -1,0 +1,25 @@
+# Intern Deliverables: Inventory Visibility Dashboard
+
+The 9 company deliverables from the *Intern Project Documentation Toolkit*, written for this project
+from its actual code, data and test results.
+
+| # | Deliverable | File | Audience | Submit |
+|---|---|---|---|---|
+| 1 | Project Scope / Charter | [01-project-charter.md](01-project-charter.md) | Manager, stakeholders | Week 1–2 |
+| 2 | SRS / BRD & KPI Dictionary | [02-srs-and-kpi-dictionary.md](02-srs-and-kpi-dictionary.md) | Product, Finance, Ops | Before coding |
+| 3 | Architecture, Data Dictionary & API Spec | [03-data-dictionary-and-sync.md](03-data-dictionary-and-sync.md) + [ARCHITECTURE.md](../ARCHITECTURE.md) + [API.md](../API.md) | Engineering | Before core build |
+| 4 | UI Wireframes & Dashboard Layout Spec | [04-ui-dashboard-spec.md](04-ui-dashboard-spec.md) | Ops, frontend | Before frontend build |
+| 5 | Weekly Status & Risk Log | [05-weekly-status-and-risk-log.md](05-weekly-status-and-risk-log.md) | Manager, mentor | Weekly |
+| 6 | QA Test Plan, Reconciliation & Bug Report | [06-qa-test-plan-and-reconciliation.md](06-qa-test-plan-and-reconciliation.md) | QA, engineering lead | Before release |
+| 7 | Technical Handover Guide & README | [07-handover-runbook.md](07-handover-runbook.md) + [README.md](../../README.md) | Maintainers | Final week |
+| 8 | End-User Manual / SOP | [08-user-manual.md](08-user-manual.md) | Warehouse, ops, finance | At UAT / launch |
+| 9 | Final Report & Demo Deck | [09-final-report-and-deck.md](09-final-report-and-deck.md) | Leadership, mentor | Final presentation |
+
+## Before you submit
+
+- [ ] Replace the placeholders: `[Intern Name]`, `[Mentor Name]`, `[Manager Name]`, `[Date]`, `[support contact]`, dashboard address.
+- [ ] **Timeline:** these documents assume an 8-week internship (Charter §5, Weekly Status). Adjust if yours differs.
+- [ ] **Verify KPI formulas with Finance/Operations** before presenting numbers (`02` §5 and §7).
+- [ ] Re-run the reconciliation and update `06` §3.3 and `09` if you re-seed or present on a later date (some KPIs depend on today's date).
+- [ ] No secrets or real personal data: documents use demo accounts and placeholders only.
+- [ ] Copy the final versions into your company's tools (Confluence, Notion, Drive) as required.

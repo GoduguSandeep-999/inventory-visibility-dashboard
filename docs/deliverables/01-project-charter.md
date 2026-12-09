@@ -1,0 +1,102 @@
+# Project Charter: Inventory Visibility Dashboard
+
+| | |
+|---|---|
+| **Document** | Project Scope / Charter (Deliverable 1 of 9) |
+| **Author** | [Intern Name], Software/Data Engineering Intern |
+| **Mentor / Manager** | [Mentor Name] / [Manager Name] |
+| **Version / Date** | 1.0 / [Date] |
+| **Status** | Draft for sign-off |
+
+> **Timeline assumption:** this charter assumes an **8-week** internship. If yours differs, adjust §5 only.
+
+---
+
+## 1. Business problem statement
+
+Operations teams cannot see stock across all warehouses and stores in one place. Stock data sits in
+separate location-level records and spreadsheets, so:
+
+- **Stockouts are discovered late**: an item runs out before anyone notices it was low, causing lost sales.
+- **Overstock goes unnoticed**: excess units tie up cash and shelf space, and nobody is prompted to stop reordering.
+- **There is no shared view**: planners, store managers and leadership each work from different numbers.
+- **Reporting is manual**: compiling stock status takes hours of spreadsheet work and is out of date as soon as it is sent.
+
+**The Inventory Visibility Dashboard** gives every role one consistent, near-real-time view of stock,
+flags problems automatically, and uses a GenAI assistant to summarise the situation in plain English.
+
+## 2. Objectives and success metrics
+
+| # | Objective | Success metric | Target |
+|---|---|---|---|
+| O1 | One view of stock across all locations | Locations and SKUs visible in one dashboard | 6 / 6 locations, 60 / 60 SKUs (demo data) |
+| O2 | Detect shortages and overstock automatically | Items whose status triggers an alert, checked against the rules | 100% (verified by automated tests) |
+| O3 | Numbers everyone can trust | Dashboard totals vs direct database queries (reconciliation) | 0% variance |
+| O4 | Role-appropriate access | Store Managers see only their own location | Enforced by the API on every request; 0 leaks in tests |
+| O5 | Faster reporting | Time to produce a filtered stock report | Under 1 minute (CSV export of any filtered view) |
+| O6 | Plain-English insight (GenAI) | AI answers that cite only real data | Every answer shows the data used; tests check named items exist in it |
+| O7 | Usable by everyone | Accessibility and responsiveness | WCAG 2.2 AA automated checks: 0 violations; works on desktop, tablet, phone |
+
+## 3. Scope
+
+| In scope | Out of scope (candidates for Phase 2) |
+|---|---|
+| Web dashboard: KPIs, trends, stock by category and location | Live integration with ERP / WMS systems (demo uses a seeded database) |
+| Inventory explorer: search, filter, sort, paginate, CSV export | PDF export |
+| Product detail: stock per location, days of cover, suggested reorder quantity, 90-day history | Backorder tracking, purchase-order creation |
+| Alerts center: automatic low / out-of-stock / overstock alerts; acknowledge and resolve | Email / SMS / Slack alert notifications |
+| AI Insights: daily summary and "Ask your inventory" chat, grounded in app data | Forecasting / demand prediction |
+| Role-based access: Inventory Planner, Store Manager, Operations Head | Single sign-on (SSO), user administration screens |
+| Demo data: 6 locations, 60 products, 90 days of movements | Physical stock counts (needed for an Inventory Accuracy KPI) |
+| Automated tests, accessibility checks, technical and user documentation | Production hosting, monitoring and backups (documented, not set up) |
+
+## 4. Deliverables
+
+| # | Deliverable | Where |
+|---|---|---|
+| 1 | Working application (client + API + database + AI) | Git repository |
+| 2 | Planning documents: this charter, SRS and KPI dictionary | `docs/deliverables/01`, `02` |
+| 3 | Design documents: architecture, data dictionary, API, UI spec | `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/deliverables/03`, `04` |
+| 4 | QA test plan with reconciliation proof | `docs/deliverables/06` |
+| 5 | Handover: README, runbook, user manual | `README.md`, `docs/deliverables/07`, `08` |
+| 6 | Final report and demo presentation | `docs/deliverables/09` |
+
+## 5. Milestone timeline (8 weeks)
+
+| Week | Milestone | Exit criteria |
+|---|---|---|
+| 1 | Kick-off, charter, requirements; project setup | Charter and SRS reviewed; repo runs `npm run dev` and `npm test` |
+| 2 | Database schema and realistic seed data | 360 inventory items and 90 days of movements load with one command |
+| 3 | Backend API, login, role-based access, API tests | All endpoints documented and tested; Managers restricted to their store |
+| 4 | Design system and app shell (login, layout, components) | Reusable components catalogued; works on desktop and mobile |
+| 5 | Dashboard, Inventory explorer, Product detail | Pages working on real data; CSV export |
+| 6 | Alerts center; AI Insights (offline provider) | Alerts generated and actionable; AI answers show their data |
+| 7 | Real LLM provider; polish (accessibility, performance, error states) | 0 accessibility violations; LLM fallback tested |
+| 8 | QA and reconciliation, documentation, handover, final presentation | Reconciliation at 0% variance; all 9 deliverables submitted |
+
+## 6. Stakeholders and roles
+
+| Stakeholder | Role in project | Uses the dashboard as |
+|---|---|---|
+| [Manager Name] | Sponsor; approves scope and final delivery | Operations Head |
+| [Mentor Name] | Technical guidance, code and design reviews | — |
+| Inventory planning team | Requirements, UAT testing, KPI validation | Inventory Planner |
+| Store managers | Requirements for the store view, UAT | Store Manager |
+| Finance | Validates KPI formulas (turnover, stock value) | Report consumer |
+| [Intern Name] | Builds, tests and documents the system | — |
+
+## 7. Assumptions, constraints and risks (summary)
+
+- **Data:** the demo uses a simulated, deterministic dataset. Connecting real ERP/WMS data is Phase 2.
+- **AI:** works offline by default; the real LLM (Claude) needs an API key, has a cost per request, and its answers must be reviewed before acting.
+- **Hosting:** runs locally; a production deployment path is documented but not provisioned.
+- Detailed risks are tracked in the Risk Log (`docs/deliverables/05`).
+
+## 8. Sign-off
+
+| Name | Role | Decision | Signature | Date |
+|---|---|---|---|---|
+| [Manager Name] | Sponsor | ☐ Approved ☐ Changes requested | | |
+| [Mentor Name] | Technical mentor | ☐ Approved ☐ Changes requested | | |
+| [Ops / Planning lead] | Business owner | ☐ Approved ☐ Changes requested | | |
+| [Intern Name] | Author | Submitted | | |
