@@ -71,10 +71,10 @@ async function iconData(Icon, hex, px = 256) {
   pres.layout = 'LAYOUT_WIDE'; // 13.333 x 7.5 in
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   pres.title = 'Inventory Visibility Dashboard: Final presentation';
-  pres.author = '[Your Name]';
+  pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  [Date]';
+  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  9 Dec 2026';
 
   // ---------- layouts ----------
   pres.defineSlideMaster({
@@ -140,8 +140,8 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.OVAL, { x: 11.2, y: 4.6, w: 3.8, h: 3.8, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle 2' });
   s.addText('Inventory Visibility Dashboard', { placeholder: 'title' });
   s.addText('A full-stack MVP that shows every team what is in stock across 6 locations, flags problems automatically, and explains them in plain English', { placeholder: 'body' });
-  text(s, '[Your Name]', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
-  text(s, 'GenAI Internship  ·  Final presentation  ·  [Date]', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
+  text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
+  text(s, 'GenAI Internship  ·  Final presentation  ·  9 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'All stock data is simulated demo data for six fictional locations.', { x: 0.8, y: 6.55, w: 9, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
   s.addNotes('Good [morning]. My project is the Inventory Visibility Dashboard: one place where planners, store managers and the operations head can see stock across six locations, get alerts before a shortage or overstock costs money, and ask questions in plain English. Everything you will see runs on simulated demo data.');
 
