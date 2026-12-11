@@ -67,7 +67,7 @@ module.exports = async function build() {
     ['loc', 'item', 'holds  1 : many'], ['prod', 'item', 'stocked as  1 : many'], ['item', 'alert', 'raises  1 : many'],
     ['loc', 'user', 'manages  0..1 : many'], ['prod', 'mov', 'records  1 : many'],
   ]);
-  text(s, 'Demo volumes: 6 locations · 60 products · 360 inventory items · 34,896 movements (90 days) · 129 alerts · 3 users', { x: 0.6, y: 6.15, w: 12.13, h: 0.4, fontSize: 12.5, color: MUTED, align: 'center' });
+  text(s, 'Demo volumes: 6 locations · 120 products · 720 inventory items · 69,504 movements (90 days) · 226 alerts · 3 users', { x: 0.6, y: 6.15, w: 12.13, h: 0.4, fontSize: 12.5, color: MUTED, align: 'center' });
 
   s = content('Data rules and integrity controls', null, 'Controls that stop bad data getting into the numbers.');
   d.table(s, ['Rule', 'Where it is enforced', 'Why'], [

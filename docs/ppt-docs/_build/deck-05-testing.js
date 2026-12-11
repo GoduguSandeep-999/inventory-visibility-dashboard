@@ -1,4 +1,4 @@
-// SDLC phase 5: Testing. Source: deliverables 06 (QA test plan, reconciliation, bug report); live test run 9 Dec 2026.
+// SDLC phase 5: Testing. Source: deliverables 06 (QA test plan, reconciliation, bug report); live test run 11 Dec 2026.
 const { createDeck, H, MUTED, THEME } = require('./sdlc-kit');
 
 module.exports = async function build() {
@@ -10,27 +10,27 @@ module.exports = async function build() {
   await d.titleSlide({
     title: 'Test Summary and QA Report',
     subtitle: 'Test strategy, test cases, role-based access tests, data reconciliation, defects and acceptance status',
-    notes: 'The testing phase proves the system meets the requirements. Headline: 167 of 167 automated tests pass, 17 of 17 reconciliation checks show zero variance, and there are no open P0 or P1 bugs.',
+    notes: 'The testing phase proves the system meets the requirements. Headline: 182 of 182 automated tests pass, 17 of 17 reconciliation checks show zero variance, and there are no open P0 or P1 bugs.',
   });
 
   await d.docControl({
     purpose: 'Show how the system was tested, what was found and fixed, and whether it meets the acceptance criteria, so that the business can decide to accept the release.',
     audience: 'QA lead, business owner, mentor, sponsor',
-    sources: ['06 QA Test Plan, Reconciliation and Bug Report', 'npm test run on 9 Dec 2026', 'Reconciliation SQL run on 9 Dec 2026'],
+    sources: ['06 QA Test Plan, Reconciliation and Bug Report', 'npm test run on 11 Dec 2026', 'Reconciliation SQL run on 11 Dec 2026'],
     related: ['IVD-SDLC-02 Requirements (acceptance criteria)', 'IVD-SDLC-06 Deployment Plan'],
   });
 
   d.section('Summary');
-  let s = content('Test results at a glance', null, 'All figures re-checked on 9 Dec 2026.');
+  let s = content('Test results at a glance', null, 'All figures re-checked on 11 Dec 2026.');
   d.stats(s, [
-    { value: '167 / 167', label: 'automated tests pass (122 server, 45 client)', color: '2E9E6B' },
+    { value: '182 / 182', label: 'automated tests pass (136 server, 46 client)', color: '2E9E6B' },
     { value: '17 / 17', label: 'reconciliation checks at 0% variance', color: '2E9E6B' },
     { value: '0', label: 'accessibility violations (axe, WCAG 2.2 AA)', color: '2E9E6B' },
     { value: '0', label: 'open P0 / P1 bugs (11 logged, 10 fixed)', color: H.dk2 },
   ], { h: 1.55, valueSize: 32 });
   s.addChart(pres.charts.BAR, [{
-    name: 'Tests', labels: ['stockRules', 'calculations', 'ai (unit)', 'inventory API', 'ai API', 'auth API', 'alerts API', 'dashboard API', 'products API', 'app', 'UI components', 'alerts page', 'a11y (axe)', 'AI page', 'format', 'inventory params', 'login page', 'dashboard page'],
-    values: [20, 20, 20, 13, 12, 10, 10, 7, 6, 4, 8, 7, 7, 6, 5, 5, 5, 2],
+    name: 'Tests', labels: ['ai (unit)', 'stockRules', 'calculations', 'ai API', 'inventory API', 'auth API', 'alerts API', 'dashboard API', 'products API', 'app', 'UI components', 'alerts page', 'a11y (axe)', 'AI page', 'format', 'inventory params', 'login page', 'dashboard page'],
+    values: [29, 20, 20, 17, 13, 10, 10, 7, 6, 4, 8, 7, 7, 7, 5, 5, 5, 2],
   }], {
     x: 0.6, y: 3.4, w: 7.6, h: 3.45, barDir: 'col', chartColors: ['1E2761'], showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 9, dataLabelColor: '1A1F3C',
     catAxisLabelColor: MUTED, catAxisLabelFontSize: 9, catAxisLabelRotate: 315, valAxisHidden: true, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
@@ -52,7 +52,7 @@ module.exports = async function build() {
     ['Data reconciliation', 'SQL vs API', 'Dashboard numbers equal the source data', 'Scripted queries'],
     ['Fresh-machine test', 'Clean copy', 'install, seed, test, build, run from scratch', 'By hand'],
   ], { colW: [2.4, 2.4, 5.5, 1.83], rowH: 0.52, fontSize: 12.5 });
-  d.callout(s, 'Test data: the deterministic seed (6 locations, 60 products, 360 items, 34,896 movements), so every run sees exactly the same numbers.', { y: 6.2, h: 0.55 });
+  d.callout(s, 'Test data: the deterministic seed (6 locations, 120 products, 720 items, 69,504 movements), so every run sees exactly the same numbers.', { y: 6.2, h: 0.55 });
 
   d.section('Test cases');
   s = content('Functional test cases (21 cases, all pass)', null, 'Selected cases shown; the full table with preconditions and steps is in deliverable 06.');
@@ -62,8 +62,8 @@ module.exports = async function build() {
     ['TC-04', 'Expired or forged token', '401; app returns to login with "session expired"', 'Pass'],
     ['TC-05', 'Dashboard KPIs', '6 cards with change vs 30 days; counts equal inventory filters', 'Pass'],
     ['TC-09', 'Filters, sort and paging', 'Only Low items, sorted, correct totals per page', 'Pass'],
-    ['TC-10', 'CSV export', 'Grocery filter gives header + 72 rows; opens in Excel', 'Pass'],
-    ['TC-11', 'Product drill-down', 'Almonds 500g: 6 locations; days of cover 9.7', 'Pass'],
+    ['TC-10', 'CSV export', 'Grocery filter gives header + 120 rows; opens in Excel', 'Pass'],
+    ['TC-11', 'Product drill-down', 'Sugar 1kg: 6 locations; days of cover 8.0', 'Pass'],
     ['TC-14', 'Resolve alert', 'Resolved; resolving again returns 409', 'Pass'],
     ['TC-15', 'Resolved alert not re-raised', 'No new alert for 24 h unless the problem gets worse', 'Pass'],
     ['TC-17', 'AI question grounded', 'Every item named is in the data shown', 'Pass'],
@@ -73,53 +73,53 @@ module.exports = async function build() {
 
   s = content('Role-based access tests (10 cases, all pass)', null, 'These protect the most serious risk: a Store Manager seeing another store\'s data.');
   d.table(s, ['ID', 'Role', 'Attempt', 'Expected', 'Result'], [
-    ['TC-30', 'Manager', 'Open inventory', 'Only own location (60 of 360 items)', 'Pass'],
+    ['TC-30', 'Manager', 'Open inventory', 'Only own location (120 of 720 items)', 'Pass'],
     ['TC-31', 'Manager', 'Request ?locationId=1 (another store)', '403 FORBIDDEN', 'Pass'],
-    ['TC-32', 'Manager', 'Export CSV', 'Only own location rows (60)', 'Pass'],
+    ['TC-32', 'Manager', 'Export CSV', 'Only own location rows (120)', 'Pass'],
     ['TC-33', 'Manager', 'Dashboard and trends', 'Own store figures only', 'Pass'],
     ['TC-34', 'Manager', 'Product page', 'Own location stock only', 'Pass'],
     ['TC-35', 'Manager', 'Resolve an alert', '403; button not shown in the UI', 'Pass'],
     ['TC-36', 'Manager', "Acknowledge another store's alert", '404 (existence not revealed)', 'Pass'],
     ['TC-37', 'Manager', 'Ask the AI about another city', 'Answer uses own store data only', 'Pass'],
-    ['TC-38', 'Planner / OpsHead', 'Inventory and resolve', 'All 360 items; can resolve', 'Pass'],
+    ['TC-38', 'Planner / OpsHead', 'Inventory and resolve', 'All 720 items; can resolve', 'Pass'],
     ['TC-39', 'No token', 'Call any endpoint except login', '401', 'Pass'],
   ], { colW: [0.9, 1.9, 3.9, 4.23, 1.2], rowH: 0.47, fontSize: 12, statusCols: [4] });
 
   s = content('Edge cases and negative tests', null, 'Data-quality and boundary cases requested for this project.');
   d.table(s, ['ID', 'Case', 'Expected behaviour', 'Result'], [
     ['TC-50', 'Negative stock adjustments', 'On hand never below 0 (281 negative adjustments, 0 negative balances)', 'Pass'],
-    ['TC-51', 'Zero-quantity SKUs', 'Out of stock; cover 0 or "No recent sales" (14 items)', 'Pass'],
+    ['TC-51', 'Zero-quantity SKUs', 'Out of stock; cover 0 or "No recent sales" (34 items)', 'Pass'],
     ['TC-52', 'Reserved >= on hand', 'Treated as Out of stock', 'Pass'],
     ['TC-53', 'Boundary values', 'Reorder point = Low; max = Healthy; max + 1 = Overstock', 'Pass'],
     ['TC-54', 'Duplicate records', 'Database refuses a second product + location row', 'Pass'],
     ['TC-55', 'Null supplier dates', 'Not applicable: no supplier date fields; supplier is required', 'N/A'],
     ['TC-56', 'Stale sync job', 'Failure logged and retried; stale-data banner is Phase 2', 'Partial'],
     ['TC-57', 'Invalid input', 'status=Banana, page=0, pageSize=1000, bad JSON: 400', 'Pass'],
-    ['TC-58', 'Transfers balance', '589 transfers, 0 unbalanced', 'Pass'],
+    ['TC-58', 'Transfers balance', '1,154 transfers, 0 unbalanced', 'Pass'],
     ['TC-59', 'CSV formula injection', 'Text starting = + - @ is neutralised', 'Pass'],
   ], { colW: [0.9, 3.0, 7.03, 1.2], rowH: 0.47, fontSize: 12, statusCols: [3] });
 
   d.section('Reconciliation');
   s = content('Reconciliation: dashboard vs independent SQL', null, 'Status rules were re-written in SQL, so a bug in the app logic would show as a variance. Money tolerance: 1 rupee per row and 0.01% of total; counts and units: 0.');
   d.table(s, ['#', 'Check', 'Dashboard', 'SQL', 'Variance'], [
-    ['1', 'Total stock value', 'Rs 1,55,56,237', 'Rs 1,55,56,237', '0'],
-    ['2', 'SKUs in stock', '60', '60', '0'],
-    ['3-6', 'Low / Out of stock / Overstock / Healthy', '39 / 14 / 46 / 261', '39 / 14 / 46 / 261', '0'],
-    ['7', 'Bengaluru stock value (Manager view)', 'Rs 19,93,740', 'Rs 19,93,740', '0'],
-    ['8-10', 'Open / Acknowledged / Resolved alerts', '72 / 27 / 30', '72 / 27 / 30', '0'],
-    ['11', 'Almonds 500g units, all locations', '429', '429', '0'],
+    ['1', 'Total stock value', 'Rs 2,26,66,286', 'Rs 2,26,66,286', '0'],
+    ['2', 'SKUs in stock', '120', '120', '0'],
+    ['3-6', 'Low / Out of stock / Overstock / Healthy', '87 / 34 / 75 / 524', '87 / 34 / 75 / 524', '0'],
+    ['7', 'Bengaluru stock value (Manager view)', 'Rs 29,76,170', 'Rs 29,76,170', '0'],
+    ['8-10', 'Open / Acknowledged / Resolved alerts', '125 / 71 / 30', '125 / 71 / 30', '0'],
+    ['11', 'Almonds 500g units, all locations', '817', '817', '0'],
     ['12-17', 'Value and units for each of 6 locations', 'match', 'match', '0'],
   ], { w: 7.4, colW: [0.7, 2.75, 1.6, 1.6, 0.75], rowH: 0.55, fontSize: 11.5 });
   s.addChart(pres.charts.BAR, [
-    { name: 'Dashboard', labels: ['Mumbai WH', 'Delhi WH', 'Pune', 'Bengaluru', 'Chennai', 'Kolkata'], values: [44.03, 43.62, 22.76, 19.94, 13.22, 11.99] },
-    { name: 'SQL', labels: ['Mumbai WH', 'Delhi WH', 'Pune', 'Bengaluru', 'Chennai', 'Kolkata'], values: [44.03, 43.62, 22.76, 19.94, 13.22, 11.99] },
+    { name: 'Dashboard', labels: ['Mumbai WH', 'Delhi WH', 'Bengaluru', 'Pune', 'Chennai', 'Kolkata'], values: [71.87, 61.93, 29.76, 22.43, 20.56, 20.11] },
+    { name: 'SQL', labels: ['Mumbai WH', 'Delhi WH', 'Bengaluru', 'Pune', 'Chennai', 'Kolkata'], values: [71.87, 61.93, 29.76, 22.43, 20.56, 20.11] },
   ], {
     x: 8.2, y: 1.95, w: 4.53, h: 4.1, barDir: 'bar', barGapWidthPct: 60, chartColors: ['1E2761', T],
     catAxisLabelColor: MUTED, catAxisLabelFontSize: 10, valAxisHidden: true, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
     showValue: true, dataLabelFontSize: 8, dataLabelColor: '1A1F3C', dataLabelFormatCode: '0.0',
     showLegend: true, legendPos: 'b', legendFontSize: 10, showTitle: true, title: 'Stock value by location (Rs lakh)', titleFontSize: 12, titleColor: '1E2761', catAxisOrientation: 'maxMin', ...chartText,
   });
-  d.callout(s, 'Integrity: 0 duplicate rows · 0 negative or over-reserved quantities · 589 / 589 transfers balanced. Conclusion: 17 / 17 checks reconcile with 0 variance.', { y: 6.2, h: 0.6, color: '2E9E6B' });
+  d.callout(s, 'Integrity: 0 duplicate rows · 0 negative or over-reserved quantities · 1,154 / 1,154 transfers balanced. Conclusion: 17 / 17 checks reconcile with 0 variance.', { y: 6.2, h: 0.6, color: '2E9E6B' });
 
   d.section('Defects');
   s = content('Defect summary', null, 'Bugs found during development and testing. Severity: P0 critical, P1 high, P2 medium, P3 low.');
@@ -146,7 +146,7 @@ module.exports = async function build() {
   d.section('Acceptance');
   s = content('UAT exit criteria and readiness', null, 'Two items need business action before final acceptance.');
   d.table(s, ['#', 'Criterion', 'Evidence', 'Status'], [
-    ['1', 'All automated tests pass', 'npm test: 167 / 167', 'Met'],
+    ['1', 'All automated tests pass', 'npm test: 182 / 182', 'Met'],
     ['2', '0 open P0 and P1 bugs', 'Defect log above', 'Met'],
     ['3', 'Reconciliation within variance rules', '17 / 17 at 0 variance', 'Met'],
     ['4', 'Accessibility: 0 axe violations', 'a11y.test.tsx + browser audit', 'Met'],

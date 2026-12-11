@@ -11,8 +11,8 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Requirement | Status | How it was verified |
 |---|---|---|
 | `npm install` then `npm run dev` from the root starts both client and server | ✅ | Fresh copy: install (0 vulnerabilities, `server/.env` created automatically), then `npm run dev` → API `:4000` and web `:5173` both respond, proxy works, login works |
-| `npm run seed` loads demo data | ✅ | Fresh copy: 6 locations, 60 products, 360 items, 34,896 movements, 99 active alerts (deterministic) |
-| `npm test` passes | ✅ | Fresh copy: **167 tests** (122 server + 45 client), 0 failures; typecheck clean; production build clean |
+| `npm run seed` loads demo data | ✅ | Fresh copy: 6 locations, 120 products, 720 items, 69,504 movements, 196 active alerts (deterministic) |
+| `npm test` passes | ✅ | Fresh copy: **182 tests** (136 server + 46 client), 0 failures; typecheck clean; production build clean |
 | All 7 feature areas work with seeded data for all 3 roles | ✅ | Browser checks as Planner and Manager on every page; OpsHead verified through login, inventory and AI on the fresh copy; role rules covered by API tests |
 | UI polished and consistent on desktop and mobile | ✅ | Checked at 1280–1440, 1100, 768 (tablet) and 375 (phone): no sideways page scroll anywhere |
 | Architecture explainable from the docs alone | ✅ | `docs/ARCHITECTURE.md` (diagrams, folders, request flow, decisions), `API.md`, `AI_FEATURE.md` |
@@ -43,9 +43,9 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Requirement | Status | Notes |
 |---|---|---|
 | Location, Product, InventoryItem, StockMovement, Alert, User with the listed fields | ✅ | Plus `Alert.updatedAt/resolvedAt`; enum-like fields stored as validated strings (SQLite has no enums) |
-| 6 locations, 5 categories, ~60 products | ✅ | 2 warehouses + 4 stores; 12 products per category |
+| 6 locations, 5 categories, ~60 products | ✅ | 2 warehouses + 4 stores; exceeded: 6 categories × 20 = 120 products |
 | 90 days of stock movements | ✅ | Simulated trading: sales, reorders, transfers, adjustments |
-| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 261 / 39 / 14 / 46 |
+| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 524 / 87 / 34 / 75 |
 | One demo login per role, credentials in README | ✅ | |
 
 ## 4. Features

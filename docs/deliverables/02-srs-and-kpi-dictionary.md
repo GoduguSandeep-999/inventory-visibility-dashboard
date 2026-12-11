@@ -48,7 +48,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | ID | Requirement | Status | Notes |
 |---|---|---|---|
 | FR-01 | Users sign in with email and password; sessions expire (default 8 h) | ✅ | JWT; bcrypt-hashed passwords |
-| FR-02 | **Multi-location stock tracking**: on hand, reserved, available per product per location | ✅ | 6 locations × 60 products |
+| FR-02 | **Multi-location stock tracking**: on hand, reserved, available per product per location | ✅ | 6 locations × 120 products |
 | FR-03 | Stock status per item: Healthy, Low, Out of stock, Overstock (rules in §6) | ✅ | Calculated, never stored |
 | FR-04 | Dashboard with 6 KPI cards, each with change vs previous 30 days | ✅ | |
 | FR-05 | Charts: 90-day stock value trend, health by category, stock by location | ✅ | |
@@ -83,7 +83,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | NFR-10 | Accessibility | WCAG 2.2 AA | ✅ | axe: 0 violations on every page; part of `npm test` |
 | NFR-11 | Responsiveness | Usable on desktop, tablet and phone | ✅ | Checked at 1440, 1100, 768, 375 px |
 | NFR-12 | Reliability: AI | App works with no AI key; LLM failure falls back to the offline assistant | ✅ | Tested |
-| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 167 automated tests; strict TypeScript |
+| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 182 automated tests; strict TypeScript |
 
 ## 5. KPI Dictionary
 
@@ -106,15 +106,15 @@ Data sources (database tables/fields) are described in the Data Dictionary (`03`
 | **Inventory Accuracy** | Items where system quantity = physically counted quantity ÷ items counted × 100 | Requires cycle-count records | — | Target ≥ 98% | ⏭ No physical-count data in this phase |
 | **Slow-moving Stock Aging** | Days since the item's last Outbound movement, grouped 0–30 / 31–60 / 61–90 / 90+ days | `StockMovement.timestamp` (Outbound) | — | Review items with no sales > 60 days | ⏭ Data available; report not built |
 
-**Worked example (Days of Cover):** Almonds 500g, all locations: 420 available ÷ 43.4 units sold per
-day = **9.7 days**. Suggested reorder 705 units = the sum of each location at or below its reorder point.
+**Worked example (Days of Cover):** Sugar 1kg, all locations: 1,188 available ÷ 148.4 units sold per
+day = **8.0 days**. Suggested reorder 2,895 units = the sum of each location at or below its reorder point.
 
 ## 6. Business rules
 
 1. **Status priority:** Out of stock → Low → Overstock → Healthy (the first rule that matches wins).
 2. **Alerts:** at most one active alert per item. A problem that changes type (Low → Out of stock) closes the old alert and opens a new one; a cleared problem is resolved automatically.
 3. **Cooldown:** after a person resolves an alert, the same problem on that item isn't raised again for 24 hours.
-4. **Money** is in INR at cost price; values are shown in Indian format (₹1,23,456 / ₹1.56 Cr).
+4. **Money** is in INR at cost price; values are shown in Indian format (₹1,23,456 / ₹2.27 Cr).
 
 ## 7. Sign-off
 

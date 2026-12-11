@@ -31,7 +31,7 @@ module.exports = async function build() {
 
   s = content('Objectives and success metrics', null, 'Each objective has a measurable target. The closure report checks every one of these.');
   d.table(s, ['#', 'Objective', 'Success metric', 'Target'], [
-    ['O1', 'One view of stock across all locations', 'Locations and SKUs visible in one dashboard', '6 / 6 locations, 60 / 60 SKUs'],
+    ['O1', 'One view of stock across all locations', 'Locations and SKUs visible in one dashboard', '6 / 6 locations, 120 / 120 SKUs'],
     ['O2', 'Detect shortages and overstock automatically', 'Items whose status triggers an alert, checked against the rules', '100% (automated tests)'],
     ['O3', 'Numbers everyone can trust', 'Dashboard totals vs direct database queries', '0% variance'],
     ['O4', 'Role-appropriate access', 'Store Managers see only their own location', 'Enforced by the API; 0 leaks in tests'],
@@ -77,7 +77,7 @@ module.exports = async function build() {
   s = content('Milestone timeline (8 weeks)', null, 'Each week ends with a milestone and a clear exit check. Week 8 is reserved for QA, handover and the presentation.');
   const weeks = [
     ['Kick-off and requirements', 'Charter and SRS reviewed; repo runs dev and test'],
-    ['Database and seed data', '360 items and 90 days of movements load in one command'],
+    ['Database and seed data', '720 items and 90 days of movements load in one command'],
     ['API, login, roles', 'All endpoints documented and tested'],
     ['Design system and app shell', 'Reusable components; desktop and mobile'],
     ['Dashboard, Inventory, Product', 'Pages on real data; CSV export'],

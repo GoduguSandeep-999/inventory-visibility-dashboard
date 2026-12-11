@@ -50,7 +50,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 | `id` | Integer | PK, auto-increment | Product identifier |
 | `sku` | Text | **Unique** | Stock-keeping unit code, e.g. `GRO-008` |
 | `name` | Text | Required | Product name |
-| `category` | Text | Required, indexed | One of 5 categories, e.g. `Grocery` |
+| `category` | Text | Required, indexed | One of 6 categories, e.g. `Grocery` |
 | `unitCost` | Real (₹) | Required | Purchase cost per unit; used for stock value and COGS |
 | `unitPrice` | Real (₹) | Required | Selling price per unit; used for "sales at risk" |
 | `supplier` | Text | Required | Supplier name |
@@ -113,9 +113,9 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 |---|---|
 | Location | 6 |
 | Product | 60 |
-| InventoryItem | 360 |
-| StockMovement | 34,896 (90 days) |
-| Alert | 129 (99 active, 30 resolved history) |
+| InventoryItem | 720 |
+| StockMovement | 69,504 (90 days) |
+| Alert | 226 (196 active, 30 resolved history) |
 | User | 3 |
 
 ## 3. Data sync strategy

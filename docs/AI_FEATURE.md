@@ -26,7 +26,7 @@ flowchart TD
     Q["User question<br/>'Where do we have excess stock in electronics?'"]
     I["1. INTERPRET (rules)<br/>questionInterpreter.ts<br/>intent = overstock · category = Electronics"]
     S["Location scope<br/>resolveLocationScope(user)<br/>(Managers: own store only)"]
-    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 8 overstocked electronics rows<br/>→ metric: ₹6,82,100 above max"]
+    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 8 overstocked electronics rows<br/>→ metric: ₹7,40,540 above max"]
     W{"3. WRITE<br/>aiService.ts"}
     M["MockAIProvider<br/>templates using the facts"]
     L["LLMProvider<br/>Claude + system prompt + facts"]
@@ -63,8 +63,27 @@ data is fetched**, so it must be predictable, testable, free and available offli
 | `reorder` | "reorder", "what should we order", "replenish" | Items with a suggested order qty + total units and cost |
 | `lowStock` | "low", "below reorder point", "shortage" | Low-stock items (fewest days of cover first) |
 | `stockValue` | "value", "worth", "most expensive" | Highest-value items + total and per-category value |
+| `product` | a product name, full or partial ("how are almonds doing?") | That product at every location + totals, sales rate, reorder |
+| `topSellers` | "best-selling", "fast-moving", "most popular" | Items with sales, highest daily sales value first |
+| `slowMoving` | "slow-moving", "not selling", "dead stock" | No sales in 30 days or > 60 days of cover (slowest first) + value tied up |
+| `alerts` | "alerts", "high severity", "urgent" | Items with an active alert, highest severity first + counts by severity |
+| `locationBreakdown` | "which store/location…", "by location", "compare stores" | Per-location value and status counts, worst first |
+| `categoryBreakdown` | "which category…", "by category" | Per-category value and status counts, worst first |
 | `overview` | "summary", "how are we doing", or anything else about inventory | Items needing attention (most urgent first) |
+| `help` | "what can you do?", "hi", "help" | A fixed list of what can be asked; never sent to the LLM |
 | `offTopic` | no inventory words at all ("capital of France") | Nothing: a polite decline, never sent to the LLM |
+
+**Synonyms:** categories are also recognised by everyday words ("drinks", "snacks", "gadgets",
+"clothes", "groceries", "toiletries"). Category and city words never count as product words.
+
+**Follow-up questions:** the chat sends the previous question as `previousQuestion`. A short question
+that starts like a follow-up ("what about Pune?", "and electronics?", "only warehouses") keeps the
+previous intent, time window and any filters it does not replace. The answer is flagged `followUp: true`.
+
+**Suggested follow-ups:** `suggestions.ts` adds up to three next questions to every answer, built from
+the answer's own facts (e.g. "How is Sugar 1kg doing?", "What about Mumbai?") and phrased so the
+interpreter understands them. Each response also carries `understoodAs` (e.g. "Low stock · Grocery ·
+Pune Koregaon Park Store"), shown above the answer so users can see how the question was read.
 
 It also extracts:
 
@@ -91,7 +110,7 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
   "totalMatching": 8,
   "metrics": [
     { "label": "Matching items", "value": "8" },
-    { "label": "Value above max stock (at cost)", "value": "₹6,82,100" }
+    { "label": "Value above max stock (at cost)", "value": "₹7,40,540" }
   ],
   "items": [
     { "sku": "ELE-003", "productName": "27\" LED Monitor", "locationName": "Pune Koregaon Park Store",
@@ -105,7 +124,7 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
 
 - At most **25 items** are included (the most relevant first). `totalMatching` records the full
   count, so answers can say "showing the top 5 of 55".
-- **Money is pre-formatted** (₹6,82,100, ₹1.56 Cr) in metrics, so the writer copies numbers rather than computing them.
+- **Money is pre-formatted** (₹7,40,540, ₹2.27 Cr) in metrics, so the writer copies numbers rather than computing them.
 - For a Store Manager, the scope is fixed to their store, and a note says so. Naming another city
   in the question doesn't change which data is fetched.
 - The **daily summary** uses the dashboard KPIs (with 30-day comparisons), alert counts, the top 5
@@ -243,7 +262,8 @@ and the AI page shows a note explaining why.
 | File | Role |
 |---|---|
 | `server/src/services/ai/types.ts` | `AIProvider` interface, `InsightContext`, response type, disclaimer |
-| `server/src/services/ai/questionInterpreter.ts` | Step 1: rules → intent, window, filters |
+| `server/src/services/ai/questionInterpreter.ts` | Step 1: rules → intent, window, filters, products, follow-ups |
+| `server/src/services/ai/suggestions.ts` | Suggested follow-up questions for each answer |
 | `server/src/services/ai/insightContext.ts` | Step 2: facts for questions and summaries |
 | `server/src/services/ai/mockProvider.ts` | Offline writer |
 | `server/src/services/ai/promptBuilder.ts` | System prompt + user message |

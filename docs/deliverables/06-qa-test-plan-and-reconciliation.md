@@ -5,7 +5,7 @@
 | **Document** | QA Test Plan, Reconciliation & Bug Report (Deliverable 6 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Build tested** | Git commit `8398804` (+ docs) · demo dataset from `npm run seed` |
-| **Result** | ✅ **167 / 167 automated tests pass · 17 / 17 reconciliation checks at 0% variance · 0 open P0/P1 bugs** |
+| **Result** | ✅ **182 / 182 automated tests pass · 17 / 17 reconciliation checks at 0% variance · 0 open P0/P1 bugs** |
 
 ---
 
@@ -20,7 +20,7 @@
 | Manual / exploratory | Browser at 1440, 1100, 768 and 375 px | Visual layout, responsiveness, end-to-end flows per role | Section 2 "Manual" rows |
 | Data reconciliation | SQL on the database vs API results | Dashboard numbers equal the source data | Section 3 |
 
-Test data: the deterministic seed (6 locations, 60 products, 360 items, 34,896 movements). API tests
+Test data: the deterministic seed (6 locations, 120 products, 720 items, 69,504 movements). API tests
 run against `server/prisma/test.db`, rebuilt before every run, never the dev database.
 
 ## 2. Test case table
@@ -41,8 +41,8 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-07 | Top 5 at-risk | Planner | Open Dashboard | ≤ 5 items, out of stock first, then lowest days of cover | `dashboard.api.test`, `calculations.test` | ✅ Pass |
 | TC-08 | SKU search | Planner | Search "rice" / "gro-001" | 6 rows each (one per location), case-insensitive | `inventory.api.test`, Manual | ✅ Pass |
 | TC-09 | Filters + sort + paging | Planner | status=Low, sort by days of cover; page 2 | Only Low items; sorted; 10 per page, correct totals | `inventory.api.test`, `inventoryParams.test` | ✅ Pass |
-| TC-10 | CSV export | Planner | Filter Grocery → Export CSV | File with header + 72 rows; opens in Excel | `inventory.api.test`, Manual | ✅ Pass |
-| TC-11 | Product drill-down | Planner | Open Almonds 500g | 6 locations; totals = sum of rows; days of cover 9.7; history ends at current stock | `products.api.test`, Manual | ✅ Pass |
+| TC-10 | CSV export | Planner | Filter Grocery → Export CSV | File with header + 120 rows; opens in Excel | `inventory.api.test`, Manual | ✅ Pass |
+| TC-11 | Product drill-down | Planner | Open Sugar 1kg | 6 locations; totals = sum of rows; days of cover 8.0; history ends at current stock | `products.api.test`, Manual | ✅ Pass |
 | TC-12 | Alerts generated automatically | Item crosses reorder point / max | Run alert sync | Alert created with correct type and severity; cleared problem auto-resolved | `stockRules.test` | ✅ Pass |
 | TC-13 | Acknowledge alert | Open alert | Acknowledge | Status Acknowledged; counts and sidebar badge update | `alerts.api.test`, `alerts.test`, Manual | ✅ Pass |
 | TC-14 | Resolve alert | Planner, open alert | Resolve → Confirm | Status Resolved; resolving again → 409 | `alerts.api.test`, `alerts.test`, Manual | ✅ Pass |
@@ -58,7 +58,7 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 
 | ID | Scenario | Role | Expected result | Covered by | Result |
 |---|---|---|---|---|---|
-| TC-30 | Inventory scope | Manager | Sees only own location (60 of 360 items) | `inventory.api.test` | ✅ Pass |
+| TC-30 | Inventory scope | Manager | Sees only own location (120 of 720 items) | `inventory.api.test` | ✅ Pass |
 | TC-31 | Request another location | Manager | `?locationId=1` → 403 FORBIDDEN | `inventory.api.test`, `calculations.test` | ✅ Pass |
 | TC-32 | Export scope | Manager | CSV contains only own location (60 rows) | `inventory.api.test` | ✅ Pass |
 | TC-33 | Dashboard / trends scope | Manager | KPIs and charts for own store only | `dashboard.api.test` | ✅ Pass |
@@ -66,7 +66,7 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-35 | Resolve not allowed | Manager | Resolve → 403; button not shown in UI | `alerts.api.test`, `alerts.test` | ✅ Pass |
 | TC-36 | Other store's alert | Manager | Acknowledge another store's alert → 404 (existence not revealed) | `alerts.api.test` | ✅ Pass |
 | TC-37 | AI scope | Manager | AI uses own store data even if another city is named | `ai.api.test` | ✅ Pass |
-| TC-38 | Full access | Planner, OpsHead | All 360 items; can resolve | `inventory.api.test`, `alerts.api.test` | ✅ Pass |
+| TC-38 | Full access | Planner, OpsHead | All 720 items; can resolve | `inventory.api.test`, `alerts.api.test` | ✅ Pass |
 | TC-39 | No token | — | Every endpoint except login → 401 | `app.test`, `auth.api.test` | ✅ Pass |
 
 ### 2.3 Edge cases
@@ -81,7 +81,7 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-55 | **Null supplier dates** | N/A: the model has no supplier date fields; `supplier` is required (never null) | Schema review | N/A |
 | TC-56 | **Stale sync job** | Alert sync failure is logged and retried next cycle; the transaction leaves alerts unchanged | Code review; a stale-data banner for source syncs is Phase 2 | 🟡 Partial |
 | TC-57 | Invalid input | `status=Banana`, `page=0`, `pageSize=1000`, bad JSON, `question=""` → 400 with a clear message | `inventory.api.test`, `app.test`, `ai.api.test` | ✅ Pass |
-| TC-58 | Transfers balance | Each transfer's − and + rows sum to 0 | Reconciliation: 589 transfers, 0 unbalanced | ✅ Pass |
+| TC-58 | Transfers balance | Each transfer's − and + rows sum to 0 | Reconciliation: 1,154 transfers, 0 unbalanced | ✅ Pass |
 | TC-59 | Formula / CSV injection | Text starting `= + - @` is neutralised in CSV | `calculations.test` | ✅ Pass |
 
 ## 3. Data reconciliation
@@ -123,35 +123,35 @@ SELECT reference FROM StockMovement WHERE type = 'Transfer' GROUP BY reference H
 | Money totals | ≤ **₹1 per row** and ≤ **0.01%** of the total | Rounding to whole rupees in charts |
 | Future ERP comparisons (Phase 2) | ≤ **0.5%** of units per location, explained line by line | Timing differences between sync runs |
 
-### 3.3 Results: run on 9 Dec 2026 (all locations)
+### 3.3 Results: run on 11 Dec 2026 (all locations)
 
 | # | Check | Dashboard / API | SQL | Variance | Result |
 |---|---|---|---|---|---|
-| 1 | Total stock value | ₹1,55,56,237 | ₹1,55,56,237 | 0 | ✅ |
-| 2 | SKUs in stock | 60 | 60 | 0 | ✅ |
-| 3 | Low-stock items | 39 | 39 | 0 | ✅ |
-| 4 | Out-of-stock items | 14 | 14 | 0 | ✅ |
-| 5 | Overstock items | 46 | 46 | 0 | ✅ |
-| 6 | Healthy items | 261 | 261 | 0 | ✅ |
-| 7 | Bengaluru stock value (Manager view) | ₹19,93,740 | ₹19,93,740 | 0 | ✅ |
-| 8 | Open alerts | 72 | 72 | 0 | ✅ |
-| 9 | Acknowledged alerts | 27 | 27 | 0 | ✅ |
+| 1 | Total stock value | ₹2,26,66,286 | ₹2,26,66,286 | 0 | ✅ |
+| 2 | SKUs in stock | 120 | 120 | 0 | ✅ |
+| 3 | Low-stock items | 87 | 87 | 0 | ✅ |
+| 4 | Out-of-stock items | 34 | 34 | 0 | ✅ |
+| 5 | Overstock items | 75 | 75 | 0 | ✅ |
+| 6 | Healthy items | 524 | 524 | 0 | ✅ |
+| 7 | Bengaluru stock value (Manager view) | ₹29,76,170 | ₹29,76,170 | 0 | ✅ |
+| 8 | Open alerts | 125 | 125 | 0 | ✅ |
+| 9 | Acknowledged alerts | 71 | 71 | 0 | ✅ |
 | 10 | Resolved alerts | 30 | 30 | 0 | ✅ |
-| 11 | Almonds 500g (GRO-008), units on hand, all locations | 429 | 429 | 0 | ✅ |
+| 11 | Almonds 500g (GRO-008), units on hand, all locations | 817 | 817 | 0 | ✅ |
 
 **By location** (value at cost / units on hand):
 
 | Location | Dashboard value | SQL value | Dashboard units | SQL units | Variance |
 |---|---|---|---|---|---|
-| Mumbai Central Warehouse | ₹44,03,408 | ₹44,03,408 | 14,115 | 14,115 | 0 |
-| Delhi North Warehouse | ₹43,61,920 | ₹43,61,920 | 12,337 | 12,337 | 0 |
-| Pune Koregaon Park Store | ₹22,76,368 | ₹22,76,368 | 5,794 | 5,794 | 0 |
-| Bengaluru Indiranagar Store | ₹19,93,740 | ₹19,93,740 | 6,197 | 6,197 | 0 |
-| Chennai T. Nagar Store | ₹13,22,048 | ₹13,22,048 | 4,594 | 4,594 | 0 |
-| Kolkata Park Street Store | ₹11,98,753 | ₹11,98,753 | 3,849 | 3,849 | 0 |
+| Mumbai Central Warehouse | ₹71,87,372 | ₹71,87,372 | 34,785 | 34,785 | 0 |
+| Delhi North Warehouse | ₹61,93,314 | ₹61,93,314 | 24,218 | 24,218 | 0 |
+| Bengaluru Indiranagar Store | ₹29,76,170 | ₹29,76,170 | 14,983 | 14,983 | 0 |
+| Pune Koregaon Park Store | ₹22,42,908 | ₹22,42,908 | 10,328 | 10,328 | 0 |
+| Chennai T. Nagar Store | ₹20,55,848 | ₹20,55,848 | 9,199 | 9,199 | 0 |
+| Kolkata Park Street Store | ₹20,10,674 | ₹20,10,674 | 8,815 | 8,815 | 0 |
 
-**Integrity:** 0 duplicate item rows · 0 negative or over-reserved quantities · 589 transfers, 0 unbalanced ·
-14 zero-quantity items (all correctly shown as Out of stock).
+**Integrity:** 0 duplicate item rows · 0 negative or over-reserved quantities · 1,154 transfers, 0 unbalanced ·
+34 zero-quantity items (all correctly shown as Out of stock).
 
 **Conclusion:** 17 / 17 checks reconcile with **0 variance**.
 
@@ -197,7 +197,7 @@ SELECT reference FROM StockMovement WHERE type = 'Transfer' GROUP BY reference H
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | All automated tests pass (`npm test`) | ✅ 167 / 167 |
+| 1 | All automated tests pass (`npm test`) | ✅ 182 / 182 |
 | 2 | 0 open P0 and P1 bugs | ✅ |
 | 3 | Reconciliation: all checks within variance rules | ✅ 17 / 17, 0 variance |
 | 4 | Each role (Planner, Manager, OpsHead) completes its key tasks unaided in UAT | ☐ Pending UAT session |

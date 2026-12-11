@@ -131,11 +131,17 @@ Good to know:
 ### 3.6 Ask the AI assistant (AI Insights)
 1. Click **AI Insights**.
 2. **Daily inventory summary** (left): a plain-English briefing. Click **Refresh** for a new one.
-3. **Ask your inventory** (right): click an example question or type your own, for example:
+3. **Ask your inventory** (right): click one of the example cards or type your own, for example:
    - "Which items will run out this week?"
    - "Where do we have excess stock in electronics?"
-   - "What should we reorder?"
-4. Under each answer, click **"Based on N items"** to see exactly which data the answer used.
+   - "How are almonds doing?" (one product at every location)
+   - "What are the best-selling items?" / "Which items are slow-moving?"
+   - "Which location has the most problems?" / "What alerts are open?"
+4. **Follow up** in plain words, e.g. "What about Pune?" or "only warehouses": the assistant keeps the
+   earlier question and marks the answer **Follow-up**. Or click one of the **Suggested follow-ups**.
+5. Above each answer, **Understood as** shows how your question was read. Under it, click
+   **"Based on N items"** to see exactly which data the answer used, or **Copy** to copy the answer.
+6. Click **New chat** to start over. Changing the location in the top bar also starts a new chat.
 
 > ⚠️ **Always review AI answers before acting.** They only use data from this dashboard, but check the
 > numbers in "Based on N items" before placing orders or moving stock.

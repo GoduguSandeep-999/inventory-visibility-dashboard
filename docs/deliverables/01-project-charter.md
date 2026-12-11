@@ -29,7 +29,7 @@ flags problems automatically, and uses a GenAI assistant to summarise the situat
 
 | # | Objective | Success metric | Target |
 |---|---|---|---|
-| O1 | One view of stock across all locations | Locations and SKUs visible in one dashboard | 6 / 6 locations, 60 / 60 SKUs (demo data) |
+| O1 | One view of stock across all locations | Locations and SKUs visible in one dashboard | 6 / 6 locations, 120 / 120 SKUs (demo data) |
 | O2 | Detect shortages and overstock automatically | Items whose status triggers an alert, checked against the rules | 100% (verified by automated tests) |
 | O3 | Numbers everyone can trust | Dashboard totals vs direct database queries (reconciliation) | 0% variance |
 | O4 | Role-appropriate access | Store Managers see only their own location | Enforced by the API on every request; 0 leaks in tests |
@@ -47,7 +47,7 @@ flags problems automatically, and uses a GenAI assistant to summarise the situat
 | Alerts center: automatic low / out-of-stock / overstock alerts; acknowledge and resolve | Email / SMS / Slack alert notifications |
 | AI Insights: daily summary and "Ask your inventory" chat, grounded in app data | Forecasting / demand prediction |
 | Role-based access: Inventory Planner, Store Manager, Operations Head | Single sign-on (SSO), user administration screens |
-| Demo data: 6 locations, 60 products, 90 days of movements | Physical stock counts (needed for an Inventory Accuracy KPI) |
+| Demo data: 6 locations, 120 products, 90 days of movements | Physical stock counts (needed for an Inventory Accuracy KPI) |
 | Automated tests, accessibility checks, technical and user documentation | Production hosting, monitoring and backups (documented, not set up) |
 
 ## 4. Deliverables
@@ -66,7 +66,7 @@ flags problems automatically, and uses a GenAI assistant to summarise the situat
 | Week | Milestone | Exit criteria |
 |---|---|---|
 | 1 | Kick-off, charter, requirements; project setup | Charter and SRS reviewed; repo runs `npm run dev` and `npm test` |
-| 2 | Database schema and realistic seed data | 360 inventory items and 90 days of movements load with one command |
+| 2 | Database schema and realistic seed data | 720 inventory items and 90 days of movements load with one command |
 | 3 | Backend API, login, role-based access, API tests | All endpoints documented and tested; Managers restricted to their store |
 | 4 | Design system and app shell (login, layout, components) | Reusable components catalogued; works on desktop and mobile |
 | 5 | Dashboard, Inventory explorer, Product detail | Pages working on real data; CSV export |

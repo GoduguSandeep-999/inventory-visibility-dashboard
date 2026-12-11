@@ -61,7 +61,7 @@ console.log('saved docs/screenshots/login.png');
 await signIn(page, 'sandeep@demo.local', 'Sandeep@123');
 await shot(page, 'dashboard', '/', { fullPage: true });
 await shot(page, 'inventory', '/inventory?status=Low&sort=daysOfCover');
-await shot(page, 'product', '/products/44', { fullPage: true });
+await shot(page, 'product', '/products/67', { fullPage: true });
 await shot(page, 'alerts', '/alerts');
 
 await page.goto(`${BASE}/ai`);

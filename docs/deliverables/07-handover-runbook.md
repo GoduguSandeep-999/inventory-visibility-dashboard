@@ -31,7 +31,7 @@ Architecture details: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) · API: [`doc
 npm.cmd install       # installs everything; creates server\.env from server\.env.example
 npm.cmd run seed      # creates the database with demo data
 npm.cmd run dev       # API http://localhost:4000, web app http://localhost:5173
-npm.cmd test          # 167 automated tests
+npm.cmd test          # 182 automated tests
 ```
 On macOS/Linux use `npm` instead of `npm.cmd`. Full instructions: README "Getting started".
 

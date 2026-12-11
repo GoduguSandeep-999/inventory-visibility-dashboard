@@ -83,12 +83,12 @@ what I can act on and cannot see other stores' data.
 | Must | SRS §2 (RBAC matrix) | ✅ |
 
 **Acceptance criteria**
-1. **Given** I am a Store Manager, **when** I open any page, **then** I see only my store's items (60 items, not 360) and the location filter is locked.
+1. **Given** I am a Store Manager, **when** I open any page, **then** I see only my store's items (120 items, not 720) and the location filter is locked.
 2. **Given** I am a Store Manager, **when** I ask the server for another location, **then** I get "403 Forbidden", even if I change the address by hand.
 3. **Given** I am a Planner or the Ops Head, **then** I see all 6 locations and can pick one.
 4. **Given** I am not signed in, **when** any data is requested, **then** the server answers "401" before doing anything else.
 
-**Tests:** `inventory.api.test.ts › Manager sees only their own location (60 items), without asking`, `› Manager asking for another location gets 403`, `› Planner sees all 360 items across all locations`, `› OpsHead also sees everything` · `calculations.test.ts › forces Managers to their own location`, `› blocks Managers from other locations` · `app.test.ts › API routes require a token (401 before anything else)`
+**Tests:** `inventory.api.test.ts › Manager sees only their own location (120 items), without asking`, `› Manager asking for another location gets 403`, `› Planner sees all 720 items across all locations`, `› OpsHead also sees everything` · `calculations.test.ts › forces Managers to their own location`, `› blocks Managers from other locations` · `app.test.ts › API routes require a token (401 before anything else)`
 
 ---
 
@@ -106,7 +106,7 @@ what I can act on and cannot see other stores' data.
 1. **Given** I open the dashboard, **then** I see SKUs in stock, total stock value, low-stock items, out-of-stock items, overstock items and inventory turnover.
 2. **Given** a KPI, **then** it shows its change versus 30 days ago: a % for money, an absolute number for counts.
 3. **Given** a KPI where a fall is good (for example low-stock items), **when** it rises, **then** the change is shown in red.
-4. **Given** the dashboard counts, **then** they match the inventory list exactly (for example 39 low-stock items on both).
+4. **Given** the dashboard counts, **then** they match the inventory list exactly (for example 87 low-stock items on both).
 5. **Given** I am a Store Manager, **then** the KPIs cover my store only.
 
 **Tests:** `dashboard.api.test.ts › returns every KPI with value, previous and change`, `› status counts match the inventory API`, `› scopes Managers to their location` · `DashboardPage.test.tsx › shows KPI values, using absolute change for counts and % for money` · `components.test.tsx › colours an increase red when down is good`
@@ -121,10 +121,10 @@ see the direction over time and where problems sit.
 
 **Acceptance criteria**
 1. **Given** I open the dashboard, **then** I see a 90-day stock value trend that ends at today's stock value.
-2. **Given** the health-by-category chart, **then** it covers all 360 items across the 5 categories.
+2. **Given** the health-by-category chart, **then** it covers all 720 items across the 6 categories.
 3. **Given** the stock-by-location chart, **then** a Planner sees 6 locations and a Store Manager sees 1.
 
-**Tests:** `dashboard.api.test.ts › returns 90 daily points ending at the current stock value`, `› health by category covers all 360 items across 5 categories`, `› stock by location: 6 for Planner, 1 for Manager`
+**Tests:** `dashboard.api.test.ts › returns 90 daily points ending at the current stock value`, `› health by category covers all 720 items across 6 categories`, `› stock by location: 6 for Planner, 1 for Manager`
 
 ### US-05 See the items most at risk
 **As an** Inventory Planner, **I want** a list of the 5 items most at risk, **so that** I know
@@ -157,7 +157,7 @@ can find an item without scrolling.
 1. **Given** I type part of a product name or SKU, in any letter case, **when** I search, **then** only matching items are listed.
 2. **Given** I am a Store Manager, **then** search results cover my store only.
 
-**Tests:** `inventory.api.test.ts › searches product name or SKU, case-insensitively`, `› Manager sees only their own location (60 items), without asking`
+**Tests:** `inventory.api.test.ts › searches product name or SKU, case-insensitively`, `› Manager sees only their own location (120 items), without asking`
 
 ### US-07 Filter, sort and page through stock
 **As an** Inventory Planner, **I want** to filter by location, category and status, sort any
@@ -190,7 +190,7 @@ spreadsheet.
 2. **Given** an item, **then** days of cover = available ÷ average units sold per day over the last 30 days; if nothing has sold, it says "no recent sales" instead of a number.
 3. **Given** available stock is at or below the reorder point, **then** the suggested reorder refills it to max stock, rounded down to packs of 5; otherwise it is 0.
 4. **Given** the movement history, **then** I can view 30, 60 or 90 days, and the last point equals today's stock.
-5. **Worked example:** Almonds 500g shows 420 available, 9.7 days of cover (43.4 units a day) and a suggested reorder of 705 units.
+5. **Worked example:** Sugar 1kg shows 1,188 available, 8.0 days of cover (148.4 units a day) and a suggested reorder of 2,895 units.
 
 **Tests:** `products.api.test.ts › returns the product with stock at all 6 locations for a Planner`, `› shows a Manager only their own location`, `› returns 90 daily points whose last stock level equals current stock`, `› supports a shorter window` · `calculations.test.ts › = available ÷ average daily outbound`, `› is null (unlimited) when nothing is selling`, `› is 0 while stock is above the reorder point`, `› refills to max stock, rounded down to packs of 5`, `› accounts for reserved stock (uses available)` · Worked example: reconciliation in [06 §3.3](06-qa-test-plan-and-reconciliation.md)
 
@@ -404,7 +404,7 @@ can compare areas and periods.
 | Accessibility (SRS §4) | US-17 | ✅ |
 
 **Result:** 17 of 20 stories are built, and every acceptance criterion of those 17 is checked by at
-least one of the 167 automated tests or by the reconciliation in deliverable 06. The other 3 are
+least one of the 182 automated tests or by the reconciliation in deliverable 06. The other 3 are
 Phase 2 (2 not started, 1 partly built).
 
 ## Sign-off

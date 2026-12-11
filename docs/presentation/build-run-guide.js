@@ -56,7 +56,7 @@ async function iconData(Icon, hex, px = 256) {
   pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = 'Inventory Visibility Dashboard  ·  How to run the app  ·  9 Dec 2026';
+  const FOOT = 'Inventory Visibility Dashboard  ·  How to run the app  ·  11 Dec 2026';
 
   pres.defineSlideMaster({
     title: 'TITLE_DARK',
@@ -154,7 +154,7 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('How to run the app, step by step', { placeholder: 'title' });
   s.addText('Inventory Visibility Dashboard: from an empty Windows computer to a signed-in dashboard in about 10 minutes', { placeholder: 'body' });
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
-  text(s, 'GenAI Internship  ·  Run guide  ·  9 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
+  text(s, 'GenAI Internship  ·  Run guide  ·  11 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'Commands are for Windows PowerShell. On macOS or Linux, type npm instead of npm.cmd.', { x: 0.8, y: 6.55, w: 10, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
   s.addNotes('This guide walks through running the Inventory Visibility Dashboard on a Windows computer: six steps from installing Node.js to signing in, then optional extras such as opening it on a phone, switching on Claude, and running the tests.');
 
@@ -281,7 +281,7 @@ async function iconData(Icon, hex, px = 256) {
     ['locations 6 · products 60 · users 3 ...', 'out'],
   ]);
   text(s, 'Output shortened.', { x: 0.6, y: 4.13, w: 7, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  const seedStats = [['6', 'locations', '2 warehouses, 4 stores'], ['60', 'products', 'in 5 categories'], ['34,896', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
+  const seedStats = [['6', 'locations', '2 warehouses, 4 stores'], ['120', 'products', 'in 6 categories'], ['69,504', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
   for (const [i, [big, head, sub]] of seedStats.entries()) {
     const x = 7.9 + (i % 2) * 2.48;
     const y = 1.45 + Math.floor(i / 2) * 1.5;
@@ -354,7 +354,7 @@ async function iconData(Icon, hex, px = 256) {
   const tour = [
     ['dashboard.png', { left: 0, top: 0, width: 1440, height: 900 }, '1. Dashboard', '6 KPIs, the 90-day trend and the top 5 at-risk items.'],
     ['inventory.png', { left: 0, top: 0, width: 1440, height: 900 }, '2. Inventory', 'Filter to Low stock, sort, then Export CSV.'],
-    ['product.png', { left: 0, top: 0, width: 1440, height: 900 }, '3. Product', 'Open Almonds 500g: days of cover and suggested reorder.'],
+    ['product.png', { left: 0, top: 0, width: 1440, height: 900 }, '3. Product', 'Open Sugar 1kg: days of cover and suggested reorder.'],
     ['alerts.png', { left: 0, top: 0, width: 1440, height: 900 }, '4. Alerts', 'Acknowledge an alert, then resolve it (Planner).'],
     ['ai-insights.png', { left: 0, top: 0, width: 1440, height: 900 }, '5. AI Insights', 'Ask "Which items will run out this week?"'],
   ];
@@ -371,7 +371,7 @@ async function iconData(Icon, hex, px = 256) {
     { text: 'sign out (top-right menu) and sign in as naruto@demo.local. The location filter is locked to Bengaluru, and every number changes to that store only.' },
   ], { x: 1.8, y: 4.65, w: 10.75, h: 1.35, fontSize: 15, valign: 'middle' });
   text(s, 'Screenshots of the running app with demo data. Full walkthrough: docs/deliverables/08-user-manual.md', { x: 0.6, y: 6.3, w: 12, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Once you are in, this five-minute tour shows every feature: the dashboard, the inventory list with filters and CSV export, the product page for Almonds 500g, acknowledging and resolving an alert, and a question to AI Insights. Then sign in as the store manager to see the data locked to one store.');
+  s.addNotes('Once you are in, this five-minute tour shows every feature: the dashboard, the inventory list with filters and CSV export, the product page for Sugar 1kg, acknowledging and resolving an alert, and a question to AI Insights. Then sign in as the store manager to see the data locked to one store.');
 
   // ================= 10. Phone / other device =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -438,14 +438,14 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('Check it: tests and other useful commands', { placeholder: 'title' });
   terminal(s, 0.6, 1.45, 6.0, 2.3, [
     ['npm.cmd test', 'cmd'],
-    ['server  Tests  122 passed (122)', 'ok'],
+    ['server  Tests  136 passed (136)', 'ok'],
     ['client  Tests  45 passed (45)', 'ok'],
-  ], 'Run all 167 tests');
+  ], 'Run all 182 tests');
   text(s, 'Tests use their own database, so your demo data is never touched.', { x: 0.6, y: 3.85, w: 6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const cmds = [
     ['npm.cmd run dev', 'Start the API and web app'],
     ['npm.cmd run seed', 'Reset the demo data (stop the app first)'],
-    ['npm.cmd test', 'Run all 167 automated tests'],
+    ['npm.cmd test', 'Run all 182 automated tests'],
     ['npm.cmd run typecheck', 'TypeScript checks for both projects'],
     ['npm.cmd run build', 'Production build of both projects'],
     ['npm.cmd run db:studio -w server', 'Browse the database tables'],
@@ -462,7 +462,7 @@ async function iconData(Icon, hex, px = 256) {
     'Tests need no running app and no internet.',
     'Typecheck and build are for developers changing the code.',
   ], 0.6, 4.4, 6.0, 0.7, 14.5);
-  s.addNotes('To confirm everything works, run npm.cmd test: all 167 tests should pass, 122 on the server and 45 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
+  s.addNotes('To confirm everything works, run npm.cmd test: all 182 tests should pass, 136 on the server and 46 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
 
   // ================= 13. Troubleshooting =================
   s = pres.addSlide({ masterName: 'CONTENT' });

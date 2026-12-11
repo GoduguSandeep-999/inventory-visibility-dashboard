@@ -91,7 +91,7 @@ see [Troubleshooting](#troubleshooting)).
 
 These are demo-only accounts created by the seed script.
 
-**Demo data:** 6 locations (2 warehouses, 4 stores), 60 products in 5 categories, ~35,000 stock
+**Demo data:** 6 locations (2 warehouses, 4 stores), 120 products in 6 categories, ~70,000 stock
 movements over 90 days, and ~100 active alerts. The seed is deterministic: every run produces the
 same numbers. Browse the raw tables with `npm run db:studio -w server`.
 
@@ -102,12 +102,12 @@ npm test             # all tests: server (Vitest + Supertest) then client (Vites
 npm run typecheck    # TypeScript checks for both projects
 ```
 
-- **Server (122 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
+- **Server (136 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
   scoping, CSV escaping, every API route, and the AI feature (question interpretation, grounding,
   prompt building, the Claude provider with a fake network, LLM-failure fallback). API tests run
   against a separate `server/prisma/test.db` that is rebuilt and seeded before each run, so your
   dev data is never touched.
-- **Client (44 tests):** components, formatting, URL filters, login, dashboard, alerts and AI pages,
+- **Client (46 tests):** components, formatting, URL filters, login, dashboard, alerts and AI pages,
   plus automated **axe** accessibility checks.
 
 ## Environment variables

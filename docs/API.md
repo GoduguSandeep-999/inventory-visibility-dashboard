@@ -100,11 +100,11 @@ GET /api/dashboard/kpis
   "periodDays": 30,
   "kpis": {
     "totalSkus":         { "value": 60,       "previous": 60,       "change": 0,       "changePercent": 0 },
-    "totalStockValue":   { "value": 15556237, "previous": 12998841, "change": 2557396, "changePercent": 19.7 },
+    "totalStockValue":   { "value": 22666286, "previous": 19564600, "change": 3101686, "changePercent": 15.9 },
     "lowStockItems":     { "value": 39,       "previous": 65,       "change": -26,     "changePercent": -40 },
     "outOfStockItems":   { "value": 14,       "previous": 1,        "change": 13,      "changePercent": 1300 },
     "overstockItems":    { "value": 46,       "previous": 16,       "change": 30,      "changePercent": 187.5 },
-    "inventoryTurnover": { "value": 20.6,     "previous": 27.3,     "change": -6.7,    "changePercent": -24.5 }
+    "inventoryTurnover": { "value": 20.4,     "previous": 27.5,     "change": -7.1,    "changePercent": -25.8 }
   },
   "topAtRisk": [
     {
@@ -132,11 +132,11 @@ Query: `locationId?`.
 {
   "stockValueTrend": [
     { "date": "2026-12-04", "value": 13284842, "units": 39946 },
-    { "date": "2026-12-05", "value": 15556237, "units": 46886 }
+    { "date": "2026-12-11", "value": 22666286, "units": 46886 }
   ],
   "healthByCategory": [
-    { "category": "Apparel",     "Healthy": 56, "Low": 2, "OutOfStock": 0, "Overstock": 14 },
-    { "category": "Electronics", "Healthy": 49, "Low": 9, "OutOfStock": 6, "Overstock": 8 }
+    { "category": "Apparel",            "Healthy": 74, "Low": 23, "OutOfStock": 7, "Overstock": 16 },
+    { "category": "Beverages & Snacks", "Healthy": 95, "Low": 11, "OutOfStock": 4, "Overstock": 10 }
   ],
   "stockByLocation": [
     { "locationId": 1, "locationName": "Mumbai Central Warehouse", "locationType": "Warehouse", "units": 14115, "value": 4403408 },
@@ -286,7 +286,7 @@ GET /api/alerts?status=Open&severity=High
 `200 OK` (alerts shortened)
 ```json
 {
-  "summary": { "open": 72, "acknowledged": 27, "resolved": 30, "high": 27, "medium": 45, "low": 27 },
+  "summary": { "open": 125, "acknowledged": 71, "resolved": 30, "high": 59, "medium": 106, "low": 31 },
   "alerts": [
     {
       "id": 37, "type": "LowStock", "severity": "High", "status": "Open",
@@ -380,7 +380,15 @@ Content-Type: application/json
 `200 OK` (`basedOn` shortened)
 ```json
 {
-  "answer": "Inventory summary for All locations on 2026-12-05:\n- Stock value is ₹1.56 Cr (+19.7% vs 30 days ago) across 60 SKUs in stock.\n- Out of stock: 14 (30 days ago: 1). Low stock: 39 (30 days ago: 65). Overstock: 46 (30 days ago: 16).\n- Alerts: 72 open, 27 acknowledged, 27 of them high severity.\n- Inventory turnover is 20.6 times a year (previous period: 27.3).\n- Most urgent: Toor Dal 1kg at Chennai T. Nagar Store (0 days of cover); …\n- Biggest overstock: 27\" LED Monitor at Pune Koregaon Park Store (₹2,87,500 above max); …\n- Electronics has the most items needing attention (23).\nSuggested focus: reorder the out-of-stock and low items above first, then review overstocked items before placing new orders for them.",
+  "answer": "Inventory summary for All locations on 2026-12-11:
+- Stock value is ₹2.27 Cr (+15.9% vs 30 days ago) across 120 SKUs in stock.
+- Out of stock: 34 (30 days ago: 7). Low stock: 87 (30 days ago: 172). Overstock: 75 (30 days ago: 31).
+- Alerts: 125 open, 71 acknowledged, 59 of them high severity.
+- Inventory turnover is 20.4 times a year (previous period: 27.5).
+- Most urgent: Sugar 1kg at Mumbai Central Warehouse (0 days of cover); …
+- Biggest overstock: Mechanical Keyboard at Delhi North Warehouse (₹2,70,600 above max); …
+- Apparel has the most items needing attention (46).
+Suggested focus: reorder the out-of-stock and low items above first, then review overstocked items before placing new orders for them.",
   "provider": "mock",
   "model": null,
   "usedFallback": false,
@@ -391,8 +399,8 @@ Content-Type: application/json
     "itemCount": 10,
     "totalMatching": 10,
     "metrics": [
-      { "label": "Total stock value (at cost)", "value": "₹1.56 Cr" },
-      { "label": "Stock value change vs 30 days ago", "value": "+19.7%" },
+      { "label": "Total stock value (at cost)", "value": "₹2.27 Cr" },
+      { "label": "Stock value change vs 30 days ago", "value": "+15.9%" },
       { "label": "SKUs in stock", "value": "60" },
       "…"
     ],
@@ -408,7 +416,9 @@ Content-Type: application/json
 
 ### POST /ai/ask
 
-Body: `{ "question": string (3–500 chars), "locationId"?: number }`.
+Body: `{ "question": string (3–500 chars), "locationId"?: number, "previousQuestion"?: string }`.
+Send `previousQuestion` (the question asked just before) so follow-ups such as "what about Pune?" keep
+the earlier question's type and filters.
 
 ```http
 POST /api/ai/ask
@@ -420,7 +430,7 @@ Content-Type: application/json
 `200 OK` (answer and items shortened)
 ```json
 {
-  "answer": "8 items are overstocked, with ₹6,82,100 held above max stock. Largest excess first:\n- 27\" LED Monitor at Pune Koregaon Park Store: 41 on hand vs max 16 (25 units, ₹2,87,500 above max)\n- USB-C Charger 65W at Delhi North Warehouse: 284 on hand vs max 194 (90 units, ₹81,000 above max)\n- …\nConsider pausing reorders for these items or transferring surplus to locations that are running low.\nShowing the top 5 of 8. The full list is in the data used below.",
+  "answer": "8 items are overstocked, with ₹7,40,540 held above max stock. Largest excess first:\n- Mechanical Keyboard at Delhi North Warehouse: 221 on hand vs max 98 (123 units, ₹2,70,600 above max)\n- 27\" LED Monitor at Kolkata Park Street Store: 24 on hand vs max 13 (11 units, ₹1,26,500 above max)\n- …\nConsider pausing reorders for these items or transferring surplus to locations that are running low.\nShowing the top 5 of 8. The full list is in the data used below.",
   "provider": "mock",
   "model": null,
   "usedFallback": false,
@@ -432,15 +442,19 @@ Content-Type: application/json
     "totalMatching": 8,
     "metrics": [
       { "label": "Matching items", "value": "8" },
-      { "label": "Value above max stock (at cost)", "value": "₹6,82,100" }
+      { "label": "Value above max stock (at cost)", "value": "₹7,40,540" }
     ],
     "items": [
-      { "productId": 3, "sku": "ELE-003", "productName": "27\" LED Monitor", "category": "Electronics", "locationName": "Pune Koregaon Park Store", "status": "Overstock", "onHand": 41, "available": 39, "reorderPoint": 5, "maxStock": 16, "avgDailySales": 0.27, "daysOfCover": 144.4, "suggestedReorderQty": 0, "stockValue": 471500, "excessUnits": 25, "excessValue": 287500 },
+      { "productId": 2, "sku": "ELE-002", "productName": "Mechanical Keyboard", "category": "Electronics", "locationName": "Delhi North Warehouse", "status": "Overstock", "onHand": 221, "available": 219, "reorderPoint": 25, "maxStock": 98, "avgDailySales": 1.87, "daysOfCover": 117.1, "suggestedReorderQty": 0, "stockValue": 486200, "unitPrice": 3499, "excessUnits": 123, "excessValue": 270600 },
       "…"
     ]
   },
-  "generatedAt": "2026-12-05T06:21:23.877Z",
-  "disclaimer": "AI-generated from your inventory data. Review the numbers before acting on them."
+  "generatedAt": "2026-12-11T15:20:41.877Z",
+  "disclaimer": "AI-generated from your inventory data. Review the numbers before acting on them.",
+  "intent": "overstock",
+  "understoodAs": "Overstock · Electronics",
+  "followUp": false,
+  "suggestions": ["What about Apparel?", "Which items are slow-moving?", "What is our stock worth by category?"]
 }
 ```
 

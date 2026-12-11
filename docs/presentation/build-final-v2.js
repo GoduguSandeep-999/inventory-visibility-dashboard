@@ -74,7 +74,7 @@ async function iconData(Icon, hex, px = 256) {
   pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  9 Dec 2026';
+  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  11 Dec 2026';
 
   // ---------- layouts ----------
   pres.defineSlideMaster({
@@ -141,7 +141,7 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('Inventory Visibility Dashboard', { placeholder: 'title' });
   s.addText('A full-stack MVP that shows every team what is in stock across 6 locations, flags problems automatically, and explains them in plain English', { placeholder: 'body' });
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
-  text(s, 'GenAI Internship  ·  Final presentation  ·  9 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
+  text(s, 'GenAI Internship  ·  Final presentation  ·  11 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'All stock data is simulated demo data for six fictional locations.', { x: 0.8, y: 6.55, w: 9, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
   s.addNotes('Good [morning]. My project is the Inventory Visibility Dashboard: one place where planners, store managers and the operations head can see stock across six locations, get alerts before a shortage or overstock costs money, and ask questions in plain English. Everything you will see runs on simulated demo data.');
 
@@ -181,7 +181,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Alert engine: ', 'low, out-of-stock and overstock, re-checked every 5 minutes'],
     ['Role-based access: ', '3 roles enforced by the server on all 16 API endpoints'],
     ['AI Insights: ', 'daily summary and Q&A built from fetched facts, with fallback'],
-    ['Simulated data: ', '6 locations, 60 products, 90 days, 34,896 movements'],
+    ['Simulated data: ', '6 locations, 120 products, 90 days, 69,504 movements'],
   ];
   for (const [i, [b, rest]] of built.entries()) {
     const y = 2.17 + i * 0.64;
@@ -212,7 +212,7 @@ async function iconData(Icon, hex, px = 256) {
   node(s, 0.9, 2.0, 2.55, 1.25, 'Web app (React)', 'Dashboard · Inventory · Product · Alerts · AI Insights');
   node(s, 3.95, 2.0, 2.55, 1.25, 'Express API  /api', 'JWT sign-in · Zod validation · role scope · 16 endpoints');
   node(s, 7.0, 2.0, 2.7, 1.25, 'Services (the rules)', 'stock rules · KPIs · inventory · alerts · AI', { fill: 'EEEFFB' });
-  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '6 tables · 360 stock positions · 34,896 movements', { fill: 'FBF1E4', line: 'D9B37A' });
+  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '6 tables · 720 stock positions · 69,504 movements', { fill: 'FBF1E4', line: 'D9B37A' });
   arrow(s, 3.45, 2.62, 3.95, 2.62, { name: 'Web to API' });
   arrow(s, 6.5, 2.62, 7.0, 2.62, { name: 'API to services' });
   arrow(s, 9.7, 2.62, 10.2, 2.62, { name: 'Services to DB' });
@@ -305,17 +305,17 @@ async function iconData(Icon, hex, px = 256) {
 
   // ================= 7. One real item =================
   s = pres.addSlide({ masterName: 'CONTENT' });
-  s.addText('Almonds 500g: one item, alert to decision', { placeholder: 'title' });
+  s.addText('Sugar 1kg: one item, alert to decision', { placeholder: 'title' });
   const prodCrop = path.join(os.tmpdir(), 'ivd-v2-product.png');
   await sharp(`${SHOTS}/product.png`).extract({ left: 0, top: 0, width: 1440, height: 900 }).toFile(prodCrop);
   s.addShape(S.RECTANGLE, { x: 0.56, y: 1.51, w: 8.08, h: 5.13, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
-  s.addImage({ path: prodCrop, x: 0.6, y: 1.55, w: 8.0, h: 5.0, altText: 'Product page for Almonds 500g', objectName: 'Product screenshot' });
+  s.addImage({ path: prodCrop, x: 0.6, y: 1.55, w: 8.0, h: 5.0, altText: 'Product page for Sugar 1kg', objectName: 'Product screenshot' });
   const steps = [
-    ['Flagged', 'Low at Mumbai and Pune; out of stock at Kolkata'],
-    ['Drilled down', '420 available of 429 on hand, across 6 locations'],
-    ['Days of cover', '9.7 days at 43.4 units sold per day'],
-    ['Suggested reorder', '705 units: refill to max, in packs of 5'],
-    ['Stock value', '₹1,63,020 on hand at cost'],
+    ['Flagged', 'Out of stock at Mumbai warehouse; low at Delhi warehouse'],
+    ['Drilled down', '1,188 available of 1,230 on hand, across 6 locations'],
+    ['Days of cover', '8.0 days at 148.4 units sold per day'],
+    ['Suggested reorder', '2,895 units: refill to max, in packs of 5'],
+    ['Stock value', '₹46,740 on hand at cost'],
     ['Act', 'acknowledge the alerts, reorder, then resolve'],
   ];
   s.addShape(S.LINE, { x: 9.27, y: 1.75, w: 0, h: 4.3, line: { color: ICE, width: 3 }, objectName: 'Timeline line' });
@@ -326,7 +326,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, sub, { x: 9.7, y: y + 0.28, w: 3.1, h: 0.5, fontSize: 12, color: C.accent6 });
   });
   text(s, 'Real screenshot of the running app with demo data. The figures match the reconciliation (deliverable 06).', { x: 0.6, y: 6.72, w: 12, h: 0.28, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Here is one real item end to end. Almonds 500g is flagged low at Mumbai and Pune and out of stock at Kolkata. The product page shows 420 units available across six locations, which at 43 units a day is under ten days of cover, and suggests ordering 705 units, refilling each location to its maximum in packs of five. The planner acknowledges the alerts, places the order and resolves them. I will show this live at the end.');
+  s.addNotes('Here is one real item end to end. Sugar 1kg is out of stock at the Mumbai warehouse and low at the Delhi warehouse. The product page shows 1,188 units available across six locations, which at about 148 units a day is 8 days of cover, and suggests ordering 2,895 units, refilling each location to its maximum in packs of five. The planner acknowledges the alerts, places the order and resolves them. I will show this live at the end.');
 
   // ================= 8. Trust =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -336,9 +336,9 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.RECTANGLE, { x: 1.38, y: 1.36, w: 10.58, h: 3.44, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
   s.addImage({ path: dashCrop, x: 1.42, y: 1.4, w: 10.5, h: 3.355, altText: 'Dashboard KPI cards', objectName: 'Dashboard screenshot' });
   const trust = [
-    ['₹1,55,56,237', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
+    ['₹2,26,66,286', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
     ['17 / 17', 'Reconciliation checks with 0 variance: values, counts, alerts and one product', C.text2],
-    ['₹19,93,740', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
+    ['₹29,76,170', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
   ];
   for (const [i, [big, desc, col]] of trust.entries()) {
     const x = 0.6 + i * 4.1;
@@ -353,7 +353,7 @@ async function iconData(Icon, hex, px = 256) {
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Testing: every rule and every role is checked', { placeholder: 'title' });
   const stats = [
-    ['167 / 167', 'Automated tests passed', '122 server + 45 client'],
+    ['182 / 182', 'Automated tests passed', '136 server + 46 client'],
     ['17 / 17', 'Reconciliation checks', 'dashboard vs SQL, 0 variance'],
     ['0', 'Accessibility violations', 'axe-core, WCAG 2.2 AA'],
     ['10 / 11', 'Bugs fixed', 'the open one is a Wi-Fi setting, not code'],
@@ -384,7 +384,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: x + 1.0, y: 3.98, w: 4.8, h: 0.6, fontSize: 16, bold: true, color: C.text2, valign: 'middle' });
     text(s, items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.3, y: 4.72, w: 5.45, h: 1.95, fontSize: 13, paraSpaceAfter: 6 });
   }
-  s.addNotes('167 automated tests pass: 122 on the server and 45 in the browser app. The reconciliation adds 17 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
+  s.addNotes('182 automated tests pass: 136 on the server and 46 in the browser app. The reconciliation adds 17 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
 
   // ================= 10. How I worked =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -462,7 +462,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Planner', 'sandeep@demo.local', 'all locations, can resolve'],
     ['Store Manager', 'naruto@demo.local', 'Bengaluru store only'],
     ['Ops Head', 'hinata@demo.local', 'KPIs and trends'],
-    ['Product', 'Almonds 500g', 'days of cover + reorder'],
+    ['Product', 'Sugar 1kg', 'days of cover + reorder'],
   ];
   for (const [i, [head, mid, sub]] of demo.entries()) {
     const x = 0.8 + i * 2.95;
@@ -474,7 +474,7 @@ async function iconData(Icon, hex, px = 256) {
     ], { x: x + 0.22, y: 4.7, w: 2.4, h: 1.2, valign: 'middle' });
   }
   text(s, 'Questions are welcome after the demo.', { x: 0.8, y: 6.3, w: 9, h: 0.4, fontSize: 17, color: C.background1 });
-  s.addNotes('Thank you. Let me show it live. [Start the app beforehand with npm.cmd run dev and open http://localhost:5173.] Sign in as the Planner, show the dashboard KPIs and the at-risk list, open Almonds 500g, filter the inventory to low stock and export it, acknowledge and resolve an alert, ask AI Insights "Which items will run out this week?", then sign in as the Bengaluru manager to show the locked location. Questions are welcome after the demo.');
+  s.addNotes('Thank you. Let me show it live. [Start the app beforehand with npm.cmd run dev and open http://localhost:5173.] Sign in as the Planner, show the dashboard KPIs and the at-risk list, open Sugar 1kg, filter the inventory to low stock and export it, acknowledge and resolve an alert, ask AI Insights "Which items will run out this week?", then sign in as the Bengaluru manager to show the locked location. Questions are welcome after the demo.');
 
   await pres.writeFile({ fileName: OUT });
   if (!process.env.SKIP_THEME) await applyTheme(OUT, THEME);

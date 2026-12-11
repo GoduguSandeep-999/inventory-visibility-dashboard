@@ -24,14 +24,14 @@ module.exports = async function build() {
   d.stats(s, [
     { value: '7 / 7', label: 'charter objectives met', color: '2E9E6B' },
     { value: '17 / 20', label: 'user stories built (3 agreed Phase 2)' },
-    { value: '167', label: 'automated tests, all passing', color: H.dk2 },
+    { value: '182', label: 'automated tests, all passing', color: H.dk2 },
     { value: '0%', label: 'reconciliation variance (17 checks)', color: '2E9E6B' },
   ], { h: 1.45 });
   text(s, [
     { text: 'Problem. ', options: { bold: true, color: H.dk2 } },
     { text: 'Operations had no single, trusted view of stock across warehouses and stores, so shortages were found late and overstock went unnoticed.', options: { color: H.dk1, breakLine: true } },
     { text: 'Delivered. ', options: { bold: true, color: H.dk2 } },
-    { text: 'A web application covering 6 locations and 60 SKUs with dashboard, inventory explorer, product drill-down, automatic alerts, role-based access and a GenAI assistant that uses only company data.', options: { color: H.dk1, breakLine: true } },
+    { text: 'A web application covering 6 locations and 120 SKUs with dashboard, inventory explorer, product drill-down, automatic alerts, role-based access and a GenAI assistant that uses only company data.', options: { color: H.dk1, breakLine: true } },
     { text: 'Status. ', options: { bold: true, color: H.dk2 } },
     { text: 'Built, tested and documented; production build verified. Waiting on UAT, Finance KPI sign-off and a company server.', options: { color: H.dk1 } },
   ], { x: 0.6, y: 3.35, w: 7.3, h: 3.4, fontSize: 14, paraSpaceAfter: 10 });
@@ -44,8 +44,8 @@ module.exports = async function build() {
   d.section('Results');
   s = content('Objectives: planned vs achieved', null, 'Each charter objective checked against its target.');
   d.table(s, ['#', 'Objective', 'Target', 'Achieved', 'Result'], [
-    ['O1', 'One view across all locations', '6 locations, 60 SKUs', '6 / 6 locations, 60 / 60 SKUs (360 positions)', 'Met'],
-    ['O2', 'Detect problems automatically', '100% by rule', '99 active alerts from rules; rules unit-tested at boundaries', 'Met'],
+    ['O1', 'One view across all locations', '6 locations, 60 SKUs', '6 / 6 locations, 120 / 120 SKUs (720 positions)', 'Met'],
+    ['O2', 'Detect problems automatically', '100% by rule', '196 active alerts from rules; rules unit-tested at boundaries', 'Met'],
     ['O3', 'Numbers everyone can trust', '0% variance', '17 / 17 checks at 0 variance', 'Met'],
     ['O4', 'Role-appropriate access', '0 leaks', '10 RBAC tests pass; enforced on the server', 'Met'],
     ['O5', 'Faster reporting', 'Under 1 minute', 'One-click CSV of any filtered view', 'Met'],
@@ -57,7 +57,7 @@ module.exports = async function build() {
   await d.cards(s, [
     { icon: 'FaCalendarCheck', head: 'Schedule', color: '2E9E6B', body: ['Delivered within the planned 8 weeks', 'Week 8 used as planned for QA, docs and handover', 'Week 7 amber: AI key and Finance review were outside the team'] },
     { icon: 'FaClipboardCheck', head: 'Scope', color: '3E7CD8', body: ['All in-scope features delivered', 'Phase 2 items unchanged from the charter', 'In / out of scope list unchanged at closure'] },
-    { icon: 'FaMedal', head: 'Quality', color: H.dk2, body: ['167 / 167 tests; 0 accessibility violations', '11 bugs logged, 10 fixed, 0 P0 / P1 open', 'Fresh-machine install verified'] },
+    { icon: 'FaMedal', head: 'Quality', color: H.dk2, body: ['182 / 182 tests; 0 accessibility violations', '11 bugs logged, 10 fixed, 0 P0 / P1 open', 'Fresh-machine install verified'] },
   ], { cols: 3, h: 3.0, bodySize: 14.5 });
   d.callout(s, 'Budget: no direct cost in the current setup (local hosting, offline AI by default). Claude usage is optional and metered per request, limited to 20 per user per minute.', { y: 4.85, h: 0.8, size: 13.5 });
 
@@ -78,10 +78,10 @@ module.exports = async function build() {
   d.section('Impact');
   s = content('Impact: shown now, measured after rollout', null, 'Business targets are proposals; baselines are needed from Operations.');
   await d.cards(s, [
-    { icon: 'FaEye', head: 'One view', body: '360 stock positions in one screen, filtered by role.' },
-    { icon: 'FaBell', head: 'Problems surface', body: '99 active alerts raised by rules, ranked by severity.' },
+    { icon: 'FaEye', head: 'One view', body: '720 stock positions in one screen, filtered by role.' },
+    { icon: 'FaBell', head: 'Problems surface', body: '196 active alerts raised by rules, ranked by severity.' },
     { icon: 'FaBolt', head: 'Reports in seconds', body: 'Any filtered view to CSV in one click.' },
-    { icon: 'FaLightbulb', head: 'Faster decisions', body: 'Almonds 500g: 9.7 days of cover, 705 units suggested.' },
+    { icon: 'FaLightbulb', head: 'Faster decisions', body: 'Sugar 1kg: 8 days of cover, 2,895 units suggested.' },
   ], { cols: 4, h: 2.15, bodySize: 12.5, iconSize: 0.48, headSize: 14 });
   d.table(s, ['Business metric', 'How to measure', 'Proposed target'], [
     ['Stockout rate', 'Out-of-stock items / all items (demo today: 3.9%)', '30% lower within 3 months'],

@@ -14,7 +14,9 @@ const SHOTS = `${PROJECT}/docs/screenshots`;
 const OUT_DIR = path.resolve(__dirname, '..');
 
 const AUTHOR = 'Sandeep Godugu';
-const DATE = '9 Dec 2026';
+const DATE = '11 Dec 2026';
+// v1.0 (9 Dec 2026): first issue. v1.1 (11 Dec 2026): figures refreshed for the 120-product catalogue and the enhanced AI assistant.
+const VERSION = '1.1';
 const PRODUCT = 'Inventory Visibility Dashboard';
 
 const THEME = {
@@ -103,7 +105,7 @@ function createDeck({ phase, docId, docTitle }) {
   pres.company = 'Inventory Visibility Dashboard project';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = `${PRODUCT}  ·  ${docId}  ${docTitle}  ·  v1.0  ·  ${DATE}`;
+  const FOOT = `${PRODUCT}  ·  ${docId}  ${docTitle}  ·  v${VERSION}  ·  ${DATE}`;
 
   pres.defineSlideMaster({
     title: 'TITLE_DARK',
@@ -191,7 +193,7 @@ function createDeck({ phase, docId, docTitle }) {
       tracker(s, true, 10.2, 0.6);
       s.addShape(S.LINE, { x: 0.8, y: 5.45, w: 11.7, h: 0, line: { color: '4A5590', width: 1 }, objectName: 'Divider' });
       const meta = [
-        ['Prepared by', AUTHOR], ['Document ID', docId], ['Version', '1.0'], ['Date', DATE],
+        ['Prepared by', AUTHOR], ['Document ID', docId], ['Version', VERSION], ['Date', DATE],
       ];
       meta.forEach(([k, v], i) => {
         text(s, k.toUpperCase(), { x: 0.8 + i * 2.95, y: 5.65, w: 2.8, h: 0.25, fontSize: 10, color: '8F9BC9', charSpacing: 1 });
@@ -208,7 +210,7 @@ function createDeck({ phase, docId, docTitle }) {
       const rows = [
         ['Document ID', docId], ['Title', docTitle], ['Project', PRODUCT],
         ['SDLC phase', P.n ? `${P.n} of 8: ${P.name}` : 'All phases'],
-        ['Version', '1.0 (submitted for review)'], ['Date', DATE], ['Prepared by', AUTHOR],
+        ['Version', `${VERSION} (figures refreshed for the 120-product catalogue)`], ['Date', DATE], ['Prepared by', AUTHOR],
         ['Reviewed by', '[Mentor name], [Manager name]'], ['Audience', audience],
       ];
       s.addTable(rows.map(([k, v], i) => [
@@ -390,7 +392,7 @@ function createDeck({ phase, docId, docTitle }) {
       const body = rows.map(([n, r]) => [n, r, '[ ] Approved    [ ] Changes requested', '', '']);
       api.table(s, ['Name', 'Role', 'Decision', 'Signature', 'Date'], body,
         { y: 2.35, colW: [2.6, 2.8, 3.43, 1.9, 1.4], rowH: 0.62, fontSize: 12 });
-      api.callout(s, `Prepared by ${AUTHOR} on ${DATE}. Comments and change requests are recorded against version 1.0 and answered in version 1.1.`, { y: 6.2 });
+      api.callout(s, `Prepared by ${AUTHOR} on ${DATE}. Comments and change requests are recorded against version ${VERSION} and answered in the next version.`, { y: 6.2 });
       return s;
     },
 

@@ -26,7 +26,7 @@
 │───────────│─────────────────────────────────────────────────────────────────────────│
 │ Dashboard │                                                                         │
 │ Inventory │                      Page content (12-column grid)                      │
-│ Alerts 72 │                                                                         │
+│ Alerts125 │                                                                         │
 │ AI        │                                                                         │
 │───────────│                                                                         │
 │ Collapse  │                                                                         │
@@ -38,7 +38,7 @@
 |---|---|---|---|
 | **Region** | — | Stored on each location | ⏭ Phase 2 (add above Location) |
 | **Location (warehouse / store)** | Top bar, applies to **every page** | "All locations" or one location; Store Managers are locked to their store (lock icon) | ✅ |
-| **Category** | Inventory explorer | All / one of 5 categories | ✅ |
+| **Category** | Inventory explorer | All / one of 6 categories | ✅ |
 | **SKU** | Global search (top bar) and Inventory search | Name or SKU code, as you type | ✅ |
 | **Status** | Inventory explorer, Alerts | Healthy / Low / Out of stock / Overstock | ✅ |
 | **Date range** | Product page (30/60/90 days); dashboard fixed at 90 days / 30-day comparisons | Fixed windows | 🟡 Custom range is Phase 2 |

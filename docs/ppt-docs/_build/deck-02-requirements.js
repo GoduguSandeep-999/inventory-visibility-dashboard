@@ -60,7 +60,7 @@ module.exports = async function build() {
     ['NFR-10', 'Accessibility', 'WCAG 2.2 AA', 'axe: 0 violations, in npm test', 'Built'],
     ['NFR-11', 'Responsiveness', 'Desktop, tablet and phone', '1440, 1100, 768, 375 px', 'Built'],
     ['NFR-12', 'Reliability: AI', 'Works with no key; falls back if LLM fails', 'Tested', 'Built'],
-    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '167 tests; strict TypeScript', 'Built'],
+    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '182 tests; strict TypeScript', 'Built'],
   ], { colW: [0.95, 1.95, 4.2, 3.73, 1.3], rowH: 0.41, fontSize: 11.5, statusCols: [4] });
 
   d.section('KPI dictionary');
