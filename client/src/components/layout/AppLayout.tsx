@@ -65,6 +65,10 @@ export function AppLayout() {
               <Outlet />
             </Suspense>
           </ErrorBoundary>
+          <footer className="mt-10 flex flex-col gap-1 border-t border-slate-200 pt-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} Inventory Visibility Dashboard · Built by Sandeep Godugu</p>
+            <p>Figures at cost in ₹ · AI answers are grounded in this data and should be reviewed before acting</p>
+          </footer>
         </main>
       </div>
     </div>

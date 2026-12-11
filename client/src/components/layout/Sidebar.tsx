@@ -23,13 +23,18 @@ function useOpenAlertCount(): number {
   return data?.summary.open ?? 0;
 }
 
-function SidebarNav({ collapsed = false }: { collapsed?: boolean }) {
+function SidebarNav({ collapsed = false, dark = false }: { collapsed?: boolean; dark?: boolean }) {
   const { pathname } = useLocation();
   const activeItem = findNavItem(pathname);
   const openAlerts = useOpenAlertCount();
 
   return (
     <nav aria-label="Main" className="flex-1 overflow-y-auto p-3">
+      {!collapsed && (
+        <p className={cn('mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider', dark ? 'text-primary-200/60' : 'text-slate-400')}>
+          Main menu
+        </p>
+      )}
       <ul className="space-y-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -42,25 +47,36 @@ function SidebarNav({ collapsed = false }: { collapsed?: boolean }) {
                 title={collapsed ? item.label : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex h-10 items-center gap-3 rounded-lg text-sm font-medium transition-colors',
+                  'relative flex h-10 items-center gap-3 rounded-lg text-sm font-medium transition-colors',
                   collapsed ? 'justify-center px-0' : 'px-3',
-                  isActive
-                    ? 'bg-primary-50 text-primary-900'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                  dark
+                    ? isActive
+                      ? 'bg-white/10 text-white shadow-inner'
+                      : 'text-primary-100/80 hover:bg-white/5 hover:text-white'
+                    : isActive
+                      ? 'bg-primary-50 text-primary-900'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
                 )}
               >
+                {isActive && dark && !collapsed && (
+                  <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-sky-400" aria-hidden="true" />
+                )}
                 <span className="relative">
-                  <Icon className={cn('h-5 w-5 shrink-0', isActive ? 'text-primary' : 'text-slate-500')} aria-hidden="true" />
+                  <Icon
+                    className={cn('h-5 w-5 shrink-0', dark ? (isActive ? 'text-sky-300' : 'text-primary-200/70') : isActive ? 'text-primary' : 'text-slate-500')}
+                    aria-hidden="true"
+                  />
                   {/* Collapsed sidebar: a small dot on the icon instead of the full count pill. */}
                   {item.to === '/alerts' && openAlerts > 0 && collapsed && (
-                    <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-600 ring-2 ring-white" aria-hidden="true" />
+                    <span className={cn('absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2', dark ? 'ring-[#0B1739]' : 'ring-white')} aria-hidden="true" />
                   )}
                 </span>
                 <span className={collapsed ? 'sr-only' : undefined}>{item.label}</span>
                 {item.to === '/alerts' && openAlerts > 0 && (
                   <span
                     className={cn(
-                      'ml-auto rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-800 ring-1 ring-inset ring-red-600/20',
+                      'ml-auto rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                      dark ? 'bg-red-500 text-white' : 'bg-red-50 text-red-800 ring-1 ring-inset ring-red-600/20',
                       collapsed && 'sr-only',
                     )}
                   >
@@ -88,22 +104,31 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200 bg-white transition-[width] duration-200 lg:flex',
+        'fixed inset-y-0 left-0 z-40 hidden flex-col bg-gradient-to-b from-[#0B1739] via-[#10224F] to-[#0B1739] transition-[width] duration-200 lg:flex',
         collapsed ? 'w-[72px]' : 'w-60',
       )}
     >
-      <div className={cn('flex h-16 items-center border-b border-slate-200', collapsed ? 'justify-center' : 'px-5')}>
-        <Logo collapsed={collapsed} />
+      <div className={cn('flex h-16 items-center border-b border-white/10', collapsed ? 'justify-center' : 'px-5')}>
+        <Logo collapsed={collapsed} inverted />
       </div>
-      <SidebarNav collapsed={collapsed} />
-      <div className="border-t border-slate-200 p-3">
+      <SidebarNav collapsed={collapsed} dark />
+      {!collapsed && (
+        <div className="mx-3 mb-3 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-primary-100/80">
+          <p className="flex items-center gap-1.5 font-semibold text-white">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+            Live inventory
+          </p>
+          <p className="mt-1 leading-5">Stock levels, alerts and AI answers update as stock moves.</p>
+        </div>
+      )}
+      <div className="border-t border-white/10 p-3">
         <button
           type="button"
           onClick={onToggle}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className={cn(
-            'flex h-10 w-full items-center gap-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+            'flex h-10 w-full items-center gap-3 rounded-lg text-sm font-medium text-primary-100/80 hover:bg-white/5 hover:text-white',
             collapsed ? 'justify-center' : 'px-3',
           )}
         >

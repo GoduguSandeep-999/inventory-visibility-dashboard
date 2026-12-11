@@ -35,11 +35,25 @@ function plainDescription(ctx: InsightContext): string {
 
 const coverText = (i: GroundingItem) =>
   `${formatNum(i.available)} available, selling about ${formatNum(i.avgDailySales)}/day (${formatCover(i.daysOfCover)} of cover)`;
+const statusText = (i: GroundingItem) =>
+  i.status === 'OutOfStock' ? 'out of stock' : i.status === 'Low' ? 'low stock' : i.status === 'Overstock' ? 'overstock' : 'healthy';
 const reorderText = (i: GroundingItem) => (i.suggestedReorderQty > 0 ? `; suggested order ${formatNum(i.suggestedReorderQty)} units` : '');
 
 export function writeMockAnswer(ctx: InsightContext): string {
   if (ctx.intent === 'offTopic') {
     return 'I can only answer questions about your inventory data: stock levels, shortages, overstock, reorders and stock value. Try one of the example questions below.';
+  }
+  if (ctx.intent === 'help') {
+    return [
+      `I answer questions about the inventory you can see (${ctx.scope}), using only the live data. You can ask about:`,
+      '- Shortages: what is out of stock, low, or will run out in the next N days',
+      '- Reorders: what to order and how much it will cost',
+      '- Overstock and slow movers: where cash is tied up in excess stock',
+      '- Best sellers: which items sell the most',
+      '- A product: "How are almonds doing?" shows it at every location',
+      '- Alerts, and comparisons by location or by category',
+      `Add a city, a category (${metric(ctx, 'Categories') ?? 'any category'}) or "warehouses"/"stores" to narrow it down, and ask follow-ups like "what about Pune?".`,
+    ].join('\n');
   }
   if (ctx.totalMatching === 0) {
     return `Good news: I found no ${plainDescription(ctx)} for ${ctx.scope}.`;
@@ -88,6 +102,52 @@ export function writeMockAnswer(ctx: InsightContext): string {
         'Highest-value items:',
         bullets(ctx.items, (i) => `${formatINR(i.stockValue)} (${formatNum(i.onHand)} units)`),
       ].filter(Boolean).join('\n');
+    }
+    case 'product': {
+      const names = [...new Set(ctx.items.map((i) => i.productName))];
+      if (names.length > 1) {
+        return [
+          `I found ${plural(names.length, 'product')} matching your question: ${names.join(', ')}. Stock by location:`,
+          ctx.items.slice(0, 8).map((i) => `- ${i.productName} at ${i.locationName}: ${statusText(i)}, ${coverText(i)}`).join('\n'),
+          ctx.totalMatching > 8 ? `Showing 8 of ${formatNum(ctx.totalMatching)} locations. Ask about one product by its full name for more detail.` : '',
+        ].filter(Boolean).join('\n');
+      }
+      const low = Number(metric(ctx, 'Locations low or out of stock') ?? 0);
+      const over = Number(metric(ctx, 'Locations overstocked') ?? 0);
+      return [
+        `${names[0]}: ${metric(ctx, 'Total available to sell') ?? '?'} available across ${plural(n, 'location')}, selling about ${metric(ctx, 'Average daily sales (all listed locations)') ?? '?'}. ${low > 0 ? `${plural(low, 'location')} ${low === 1 ? 'is' : 'are'} low or out of stock` : 'No location is low or out of stock'}${over > 0 ? `, ${formatNum(over)} overstocked` : ''}.`,
+        ctx.items.map((i) => `- ${i.locationName}: ${statusText(i)}, ${coverText(i)}${reorderText(i)}`).join('\n'),
+        low > 0 && over > 0 ? 'Consider transferring stock from the overstocked locations to the ones running low before ordering more.' : '',
+      ].filter(Boolean).join('\n');
+    }
+    case 'topSellers':
+      return [
+        `The best-selling items for ${ctx.scope} by daily sales value (about ${metric(ctx, 'Estimated sales per day (all matching items, at price)') ?? '?'} a day in total across ${plural(n, 'item')}):`,
+        bullets(ctx.items, (i) => `about ${formatNum(i.avgDailySales)} units/day at ${formatINR(i.unitPrice)}, ${statusText(i)} (${formatCover(i.daysOfCover)} of cover)`),
+        'Keep these well stocked: a stock-out here costs the most sales.',
+      ].join('\n');
+    case 'slowMoving':
+      return [
+        `${plural(n, 'item')} ${n === 1 ? 'is' : 'are'} slow-moving, holding ${metric(ctx, 'Stock value in slow movers (at cost)') ?? '?'} of stock (${metric(ctx, 'Items with no sales in 30 days') ?? '0'} with no sales in 30 days). Slowest first:`,
+        bullets(ctx.items, (i) => `${formatNum(i.onHand)} on hand, ${i.daysOfCover === null ? 'no sales in 30 days' : `${formatCover(i.daysOfCover)} of cover`}, ${formatINR(i.stockValue)} at cost`),
+        'Consider pausing reorders, running a promotion, or moving this stock to busier locations.' + moreNote(ctx),
+      ].join('\n');
+    case 'alerts':
+      return [
+        `${plural(n, 'active alert')}: ${metric(ctx, 'High-severity alerts') ?? '0'} high, ${metric(ctx, 'Medium-severity alerts') ?? '0'} medium and ${metric(ctx, 'Low-severity alerts') ?? '0'} low severity (${metric(ctx, 'Open alerts') ?? '0'} still open).${metric(ctx, 'Location with most active alerts') ? ` Most alerts: ${metric(ctx, 'Location with most active alerts')}.` : ''} Most severe:`,
+        bullets(ctx.items, (i) => `${i.alertSeverity ?? ''} ${statusText(i)} alert (${i.alertStatus ?? 'Open'}), ${formatNum(i.available)} available`.trim()),
+        'Open the Alerts page to acknowledge or resolve them.' + moreNote(ctx),
+      ].join('\n');
+    case 'locationBreakdown':
+    case 'categoryBreakdown': {
+      const kind = ctx.intent === 'locationBreakdown' ? 'Location' : 'Category';
+      const worst = metric(ctx, `${kind} with most items needing attention`);
+      const groups = ctx.metrics.filter((m) => m.value.includes(' stock · '));
+      return [
+        worst ? `${worst.replace(/ \((\d+) items\)$/, '')} needs the most attention, with ${worst.replace(/^.* \((\d+) items\)$/, '$1')} items out of stock, low or overstocked.` : `Every ${kind.toLowerCase()} is healthy.`,
+        `By ${kind.toLowerCase()}:`,
+        groups.map((g) => `- ${g.label}: ${g.value}`).join('\n'),
+      ].join('\n');
     }
     default: {
       const counts = { OutOfStock: 0, Low: 0, Overstock: 0, Healthy: 0 };

@@ -100,6 +100,53 @@ describe('POST /api/ai/ask', () => {
   });
 });
 
+describe('POST /api/ai/ask: richer questions', () => {
+  it('looks up a product by a partial name across every location', async () => {
+    const res = await post('Planner', '/api/ai/ask', { question: 'How are almonds doing?' });
+    expect(res.body.intent).toBe('product');
+    expect(res.body.understoodAs).toMatch(/Product lookup · Almonds 500g/);
+    const items = res.body.basedOn.items as BasedOnItem[];
+    expect(items).toHaveLength(6);
+    expect(items.every((i) => i.productName === 'Almonds 500g')).toBe(true);
+    expect(res.body.answer).toMatch(/^Almonds 500g: /);
+  });
+
+  it('keeps context for a follow-up question', async () => {
+    const res = await post('Planner', '/api/ai/ask', { question: 'What about Pune?', previousQuestion: 'What is low in drinks?' });
+    expect(res.body).toMatchObject({ intent: 'lowStock', followUp: true });
+    const items = res.body.basedOn.items as (BasedOnItem & { category: string })[];
+    expect(items.every((i) => i.category === 'Beverages & Snacks' && i.locationName === 'Pune Koregaon Park Store' && i.status === 'Low')).toBe(true);
+  });
+
+  it('compares locations, and lists active alerts by severity', async () => {
+    const byLocation = await post('Planner', '/api/ai/ask', { question: 'Which location has the most problems?' });
+    expect(byLocation.body.intent).toBe('locationBreakdown');
+    expect(byLocation.body.basedOn.metrics.filter((m: { value: string }) => m.value.includes(' stock · '))).toHaveLength(6);
+
+    const alerts = await post('Planner', '/api/ai/ask', { question: 'What alerts are open?' });
+    expect(alerts.body.intent).toBe('alerts');
+    const severities = (alerts.body.basedOn.items as { alertSeverity: string }[]).map((i) => i.alertSeverity);
+    const rank = { High: 0, Medium: 1, Low: 2 } as Record<string, number>;
+    expect(severities).toEqual([...severities].sort((a, b) => rank[a] - rank[b]));
+  });
+
+  it('suggests answerable follow-up questions', async () => {
+    const res = await post('Planner', '/api/ai/ask', { question: 'What is out of stock right now?' });
+    const suggestions = res.body.suggestions as string[];
+    expect(suggestions.length).toBeGreaterThan(0);
+    for (const question of suggestions) {
+      const next = await post('Planner', '/api/ai/ask', { question });
+      expect(next.body.intent).not.toBe('offTopic');
+    }
+  });
+
+  it('answers "what can you do?" without calling the AI provider', async () => {
+    const res = await post('Planner', '/api/ai/ask', { question: 'What can you do?' });
+    expect(res.body).toMatchObject({ intent: 'help', provider: 'mock' });
+    expect(res.body.answer).toMatch(/Beverages & Snacks/);
+  });
+});
+
 describe('LLM failure fallback', () => {
   afterEach(() => setProviderForTests(null));
 

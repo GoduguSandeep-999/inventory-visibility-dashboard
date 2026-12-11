@@ -57,8 +57,8 @@ export function getAIStatus(): { provider: 'mock' | 'llm'; model: string | null;
 
 async function run(context: InsightContext, task: 'summary' | 'ask'): Promise<AIInsightResponse> {
   const { provider, warning } = getState();
-  // Off-topic questions never reach the LLM: a fixed polite reply, no cost, no risk.
-  const chosen = context.intent === 'offTopic' ? mockProvider : provider;
+  // Off-topic and help questions never reach the LLM: a fixed reply, no cost, no risk.
+  const chosen = context.intent === 'offTopic' || context.intent === 'help' ? mockProvider : provider;
 
   let answer: string;
   let used: AIProvider = chosen;
@@ -88,6 +88,10 @@ async function run(context: InsightContext, task: 'summary' | 'ask'): Promise<AI
     },
     generatedAt: new Date().toISOString(),
     disclaimer: AI_DISCLAIMER,
+    intent: context.intent,
+    understoodAs: context.kind === 'ask' ? (context.understoodAs ?? null) : null,
+    followUp: context.followUp ?? false,
+    suggestions: context.suggestions ?? [],
   };
 }
 
@@ -95,6 +99,10 @@ export async function dailySummary(scopeLocationId: number | undefined): Promise
   return run(await buildSummaryContext(scopeLocationId), 'summary');
 }
 
-export async function askInventory(question: string, scopeLocationId: number | undefined): Promise<AIInsightResponse> {
-  return run(await buildQuestionContext(question, scopeLocationId), 'ask');
+export async function askInventory(
+  question: string,
+  scopeLocationId: number | undefined,
+  previousQuestion?: string,
+): Promise<AIInsightResponse> {
+  return run(await buildQuestionContext(question, scopeLocationId, previousQuestion), 'ask');
 }

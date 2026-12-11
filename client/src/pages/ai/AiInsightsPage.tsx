@@ -7,7 +7,26 @@
  * A permanent banner reminds users that AI output must be reviewed. All answers follow the
  * location chosen in the top bar (Managers: always their own store).
  */
-import { AlertTriangle, Bot, RefreshCw, Send, ShieldAlert, Sparkles, Trash2, User } from 'lucide-react';
+import {
+  AlertTriangle,
+  Bot,
+  Check,
+  Copy,
+  CornerDownRight,
+  MapPin,
+  PackageX,
+  RefreshCw,
+  Send,
+  ShieldAlert,
+  ShoppingCart,
+  Sparkles,
+  Timer,
+  Trash2,
+  TrendingUp,
+  User,
+  Warehouse,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useAIStatus, useAskInventory, useDailySummary } from '../../api/ai';
 import { Button } from '../../components/ui/Button';
@@ -23,12 +42,14 @@ import { useLocationScope } from '../../state/LocationScope';
 import { AnswerText } from './AnswerText';
 import { DataUsed } from './DataUsed';
 
-export const EXAMPLE_QUESTIONS = [
-  'Which items will run out this week?',
-  'Where do we have excess stock in electronics?',
-  'What is out of stock right now?',
-  'What should we reorder?',
-  'What is our stock worth by category?',
+/** Starter questions, each covering a different kind of question the assistant understands. */
+export const EXAMPLE_QUESTIONS: { question: string; icon: LucideIcon; hint: string }[] = [
+  { question: 'Which items will run out this week?', icon: Timer, hint: 'Shortages' },
+  { question: 'What is out of stock right now?', icon: PackageX, hint: 'Stock-outs' },
+  { question: 'What should we reorder?', icon: ShoppingCart, hint: 'Reorders' },
+  { question: 'Where do we have excess stock in electronics?', icon: Warehouse, hint: 'Overstock' },
+  { question: 'What are the best-selling items?', icon: TrendingUp, hint: 'Best sellers' },
+  { question: 'Which location has the most problems?', icon: MapPin, hint: 'Compare locations' },
 ];
 
 function providerLabel(response: Pick<AIInsightResponse, 'provider' | 'model'>): string {
@@ -119,12 +140,53 @@ interface ChatMessage {
   error?: boolean;
 }
 
+/** Copies an answer as plain text; shows "Copied" for a moment. */
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  return (
+    <button
+      type="button"
+      onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true), () => undefined)}
+      className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+      aria-label={copied ? 'Answer copied' : 'Copy answer'}
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  );
+}
+
+/** Three pulsing dots while the assistant is working. */
+function TypingIndicator() {
+  return (
+    <div className="flex gap-3" aria-busy="true">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-700 text-white shadow-sm">
+        <Bot className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <span className="flex gap-1" aria-hidden="true">
+          {[0, 150, 300].map((delay) => (
+            <span key={delay} className="h-2 w-2 animate-bounce rounded-full bg-primary/60" style={{ animationDelay: `${delay}ms` }} />
+          ))}
+        </span>
+        <span className="text-sm text-slate-600">Looking at your inventory…</span>
+      </div>
+    </div>
+  );
+}
+
 function ChatPanel({ locationId, scopeLabel }: { locationId?: number; scopeLabel: string }) {
   const ask = useAskInventory();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const nextId = useRef(1);
   const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
 
   // Keep the newest message in view.
@@ -133,13 +195,22 @@ function ChatPanel({ locationId, scopeLabel }: { locationId?: number; scopeLabel
     if (log) log.scrollTop = log.scrollHeight;
   }, [messages, ask.isPending]);
 
+  // A new location starts a new conversation: follow-ups shouldn't mix two scopes.
+  useEffect(() => setMessages([]), [locationId]);
+
+  // The last question that got a real answer, sent along so follow-ups keep their context.
+  const previousQuestion = [...messages]
+    .reverse()
+    .find((m, i, arr) => m.role === 'user' && arr[i - 1]?.response !== undefined)?.text;
+  const lastAnswer = [...messages].reverse().find((m) => m.role === 'assistant');
+
   const send = (question: string) => {
     const text = question.trim();
     if (text.length < 3 || ask.isPending) return;
     setMessages((m) => [...m, { id: nextId.current++, role: 'user', text }]);
     setDraft('');
     ask.mutate(
-      { question: text, locationId },
+      { question: text, locationId, previousQuestion },
       {
         onSuccess: (response) =>
           setMessages((m) => [...m, { id: nextId.current++, role: 'assistant', text: response.answer, response }]),
@@ -153,6 +224,7 @@ function ChatPanel({ locationId, scopeLabel }: { locationId?: number; scopeLabel
               text: error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
             },
           ]),
+        onSettled: () => inputRef.current?.focus(),
       },
     );
   };
@@ -162,19 +234,26 @@ function ChatPanel({ locationId, scopeLabel }: { locationId?: number; scopeLabel
     send(draft);
   };
 
+  const suggestions = lastAnswer?.response?.suggestions ?? [];
+
   return (
-    <Card className="flex min-h-[32rem] flex-col">
-      <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5 pb-4">
-        <div>
-          <h2 className="flex items-center gap-2 text-section text-slate-900">
-            <Bot className="h-5 w-5 text-primary" aria-hidden="true" />
-            Ask your inventory
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-600">Answers use live data for {scopeLabel}.</p>
+    <Card className="flex min-h-[36rem] flex-col overflow-hidden">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-primary-50/70 to-white p-5 pb-4">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-700 text-white shadow-sm">
+            <Bot className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-section text-slate-900">Ask your inventory</h2>
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-600">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              Live data for {scopeLabel}
+            </p>
+          </div>
         </div>
         {messages.length > 0 && (
           <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setMessages([])} disabled={ask.isPending}>
-            Clear
+            New chat
           </Button>
         )}
       </div>
@@ -184,88 +263,138 @@ function ChatPanel({ locationId, scopeLabel }: { locationId?: number; scopeLabel
         role="log"
         aria-live="polite"
         aria-label="Conversation with the inventory assistant"
-        className="flex-1 space-y-4 overflow-y-auto p-5"
-        style={{ maxHeight: '36rem' }}
+        className="flex-1 space-y-5 overflow-y-auto bg-slate-50/50 p-5"
+        style={{ maxHeight: '40rem' }}
       >
         {messages.length === 0 && (
-          <div className="py-6 text-center">
-            <p className="font-medium text-slate-900">Ask anything about your stock</p>
-            <p className="mt-1 text-sm text-slate-600">Try one of these:</p>
+          <div className="py-4">
+            <div className="text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary">
+                <Sparkles className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <p className="mt-3 font-semibold text-slate-900">What would you like to know?</p>
+              <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
+                Ask about shortages, reorders, overstock, best sellers, alerts or any product, and follow up with
+                “what about Pune?” or “only warehouses”.
+              </p>
+            </div>
+            <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="Example questions">
+              {EXAMPLE_QUESTIONS.map(({ question, icon: Icon, hint }) => (
+                <li key={question}>
+                  <button
+                    type="button"
+                    disabled={ask.isPending}
+                    onClick={() => send(question)}
+                    className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md disabled:opacity-60"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary group-hover:bg-primary group-hover:text-white" aria-hidden="true">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-slate-900">{question}</span>
+                      <span className="block text-xs text-slate-500" aria-hidden="true">{hint}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
         {messages.map((m) =>
           m.role === 'user' ? (
-            <div key={m.id} className="flex justify-end gap-2">
-              <p className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary px-4 py-2 text-sm text-white">
+            <div key={m.id} className="flex justify-end gap-3">
+              <p className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-sm text-white shadow-sm">
                 <span className="sr-only">You asked: </span>
                 {m.text}
               </p>
-              <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600">
                 <User className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
           ) : (
-            <div key={m.id} className="flex gap-2">
-              <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary">
+            <div key={m.id} className="flex gap-3">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-700 text-white shadow-sm">
                 <Bot className="h-4 w-4" aria-hidden="true" />
               </span>
               <div
                 className={cn(
-                  'min-w-0 max-w-[92%] flex-1 space-y-3 rounded-2xl rounded-tl-sm border px-4 py-3',
+                  'min-w-0 max-w-[92%] flex-1 space-y-3 rounded-2xl rounded-tl-sm border px-4 py-3 shadow-sm',
                   m.error ? 'border-red-200 bg-red-50' : 'border-slate-200 bg-white',
                 )}
               >
                 <span className="sr-only">Assistant: </span>
+                {m.response?.understoodAs && (
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                    {m.response.followUp && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 font-medium text-violet-800 ring-1 ring-inset ring-violet-600/20">
+                        <CornerDownRight className="h-3 w-3" aria-hidden="true" />
+                        Follow-up
+                      </span>
+                    )}
+                    <span>
+                      Understood as <span className="font-medium text-slate-700">{m.response.understoodAs}</span>
+                    </span>
+                  </p>
+                )}
                 {m.error ? <p className="text-sm text-red-800">{m.text}</p> : <AnswerText text={m.text} />}
-                {m.response && <AnswerMeta response={m.response} />}
+                {m.response && (
+                  <>
+                    <AnswerMeta response={m.response} />
+                    <div className="-mb-1 flex justify-end">
+                      <CopyButton text={m.text} />
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           ),
         )}
 
-        {ask.isPending && (
-          <div className="flex gap-2" aria-busy="true">
-            <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary">
-              <Bot className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-              Looking at your inventory…
-            </p>
-          </div>
-        )}
+        {ask.isPending && <TypingIndicator />}
       </div>
 
-      <div className="border-t border-slate-200 p-4">
-        <div className="mb-3 flex flex-wrap gap-2" aria-label="Example questions">
-          {EXAMPLE_QUESTIONS.map((q) => (
-            <button
-              key={q}
-              type="button"
-              disabled={ask.isPending}
-              onClick={() => send(q)}
-              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs text-slate-700 hover:border-primary-200 hover:bg-primary-50 disabled:opacity-60"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
+      <div className="border-t border-slate-200 bg-white p-4">
+        {suggestions.length > 0 && !ask.isPending && (
+          <div className="mb-3">
+            <p className="mb-1.5 text-xs font-medium text-slate-500" id={`${inputId}-suggest`}>
+              Suggested follow-ups
+            </p>
+            <div className="flex flex-wrap gap-2" role="group" aria-labelledby={`${inputId}-suggest`}>
+              {suggestions.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => send(q)}
+                  className="rounded-full border border-primary-200 bg-primary-50/60 px-3 py-1 text-xs font-medium text-primary-900 hover:bg-primary-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <form onSubmit={onSubmit} className="flex gap-2">
           <label htmlFor={inputId} className="sr-only">
             Ask a question about your inventory
           </label>
           <input
+            ref={inputRef}
             id={inputId}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             maxLength={500}
-            placeholder="e.g. What is low in the Pune store?"
-            className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm placeholder:text-slate-400"
+            autoComplete="off"
+            placeholder={messages.length > 0 ? 'Ask a follow-up, e.g. “What about Chennai?”' : 'e.g. How are almonds doing in Pune?'}
+            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm placeholder:text-slate-400 focus:bg-white"
           />
-          <Button type="submit" icon={Send} loading={ask.isPending} disabled={draft.trim().length < 3}>
+          <Button type="submit" icon={Send} loading={ask.isPending} disabled={draft.trim().length < 3} className="h-11">
             Ask
           </Button>
         </form>
+        <p className="mt-2 text-[11px] text-slate-500">
+          {draft.length > 400 ? `${500 - draft.length} characters left · ` : ''}Answers use only this dashboard’s data and can be checked under “Show data”.
+        </p>
       </div>
     </Card>
   );

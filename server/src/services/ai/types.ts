@@ -18,7 +18,14 @@ export type InsightIntent =
   | 'overstock'
   | 'reorder'
   | 'stockValue'
+  | 'product'
+  | 'topSellers'
+  | 'slowMoving'
+  | 'alerts'
+  | 'locationBreakdown'
+  | 'categoryBreakdown'
   | 'overview'
+  | 'help'
   | 'offTopic';
 
 /** One inventory row, trimmed to the fields the AI needs. */
@@ -38,9 +45,14 @@ export interface GroundingItem {
   daysOfCover: number | null;
   suggestedReorderQty: number;
   stockValue: number;
+  /** Selling price per unit, in INR. */
+  unitPrice: number;
   /** Overstock only: units above max stock, and their value at cost. */
   excessUnits?: number;
   excessValue?: number;
+  /** Alert questions only: the item's active alert. */
+  alertSeverity?: 'High' | 'Medium' | 'Low';
+  alertStatus?: 'Open' | 'Acknowledged' | 'Resolved';
 }
 
 /** A headline number, e.g. { label: 'Out-of-stock items', value: '14' }. */
@@ -65,6 +77,12 @@ export interface InsightContext {
   items: GroundingItem[];
   /** Extra facts worth stating (e.g. "Managers can only see their own store"). */
   notes: string[];
+  /** True when this question continued the previous one ("what about Pune?"). */
+  followUp?: boolean;
+  /** Short label for what the question was understood as, e.g. "Low stock · Grocery · Pune". */
+  understoodAs?: string;
+  /** Suggested next questions (ask only). */
+  suggestions?: string[];
 }
 
 /** Every AI provider (mock or real LLM) implements this. */
@@ -93,6 +111,12 @@ export interface AIInsightResponse {
   };
   generatedAt: string;
   disclaimer: string;
+  /** What the question was understood as (ask only), so people can see how it was read. */
+  intent: InsightIntent;
+  understoodAs: string | null;
+  followUp: boolean;
+  /** Next questions worth asking, built from the same data (always answerable). */
+  suggestions: string[];
 }
 
 export const AI_DISCLAIMER =

@@ -72,7 +72,7 @@ export function LoginPage() {
       {/* Brand panel */}
       <section
         aria-label="About the product"
-        className="relative hidden overflow-hidden bg-primary p-12 text-white lg:flex lg:flex-col lg:justify-between"
+        className="relative hidden overflow-hidden bg-gradient-to-br from-[#0B1739] via-[#14306E] to-primary p-12 text-white lg:flex lg:flex-col lg:justify-between"
       >
         <div
           aria-hidden="true"

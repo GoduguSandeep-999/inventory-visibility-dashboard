@@ -5,7 +5,8 @@
  *   - useDailySummary: the summary for the current location. Cached for 15 minutes so moving
  *     between pages doesn't re-generate it (with a real LLM, every generation costs money);
  *     the Refresh button re-generates on demand.
- *   - useAskInventory: sends one question; the page keeps the conversation history.
+ *   - useAskInventory: sends one question (plus the previous one, so follow-ups like "what about
+ *     Pune?" keep their context); the page keeps the conversation history.
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
@@ -30,7 +31,7 @@ export function useDailySummary(locationId?: number) {
 
 export function useAskInventory() {
   return useMutation({
-    mutationFn: ({ question, locationId }: { question: string; locationId?: number }) =>
-      apiFetch<AIInsightResponse>('/ai/ask', { method: 'POST', body: { question, locationId } }),
+    mutationFn: ({ question, locationId, previousQuestion }: { question: string; locationId?: number; previousQuestion?: string }) =>
+      apiFetch<AIInsightResponse>('/ai/ask', { method: 'POST', body: { question, locationId, previousQuestion } }),
   });
 }

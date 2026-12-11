@@ -217,8 +217,11 @@ export interface GroundingItem {
   daysOfCover: number | null;
   suggestedReorderQty: number;
   stockValue: number;
+  unitPrice?: number;
   excessUnits?: number;
   excessValue?: number;
+  alertSeverity?: 'High' | 'Medium' | 'Low';
+  alertStatus?: 'Open' | 'Acknowledged' | 'Resolved';
 }
 
 export interface InsightMetric {
@@ -242,6 +245,12 @@ export interface AIInsightResponse {
   };
   generatedAt: string;
   disclaimer: string;
+  /** How the question was read, e.g. "Low stock · Grocery · Pune Koregaon Park Store" (ask only). */
+  understoodAs?: string | null;
+  /** True when the question continued the previous one ("what about Pune?"). */
+  followUp?: boolean;
+  /** Suggested next questions, always answerable from the data. */
+  suggestions?: string[];
 }
 
 export interface AIStatus {

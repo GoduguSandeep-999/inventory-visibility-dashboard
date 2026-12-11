@@ -37,6 +37,7 @@ function factsJson(ctx: InsightContext): string {
       dataDescription: ctx.description,
       totalMatching: ctx.totalMatching,
       metrics: ctx.metrics,
+      understoodAs: ctx.understoodAs,
       notes: ctx.notes,
       items: ctx.items,
       fieldGuide: {
@@ -45,6 +46,8 @@ function factsJson(ctx: InsightContext): string {
         suggestedReorderQty: 'units to order to refill to maxStock (0 = no reorder needed)',
         stockValue: 'on hand x unit cost, in INR',
         excessUnits: 'overstock only: units above maxStock',
+        unitPrice: 'selling price per unit, in INR',
+        alertSeverity: 'alert questions only: severity of the active alert on this item',
       },
     },
     null,

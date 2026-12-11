@@ -12,7 +12,6 @@ import { ChevronDown, Lock, LogOut, MapPin, Menu, Search } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ROLE_LABELS, useAuth, useCurrentUser } from '../../auth/AuthContext';
-import { cn } from '../../lib/cn';
 import { useLocationScope } from '../../state/LocationScope';
 import { findNavItem } from './navigation';
 
@@ -152,7 +151,7 @@ function UserMenu() {
         aria-controls={open ? menuId : undefined}
         className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-slate-100"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-600 text-xs font-semibold text-white ring-2 ring-primary-100">
           {initials(user.name)}
         </span>
         <span className="hidden whitespace-nowrap text-left leading-tight xl:block">
@@ -201,10 +200,11 @@ function UserMenu() {
 
 export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { pathname } = useLocation();
-  const section = findNavItem(pathname)?.label ?? 'Inventory Visibility';
+  const section = findNavItem(pathname)?.label ?? 'Page';
+  const today = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 shadow-[0_1px_0_0_rgb(15_23_42/0.04)] backdrop-blur sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={onOpenMenu}
@@ -213,7 +213,12 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
-      <p className={cn('hidden min-w-0 truncate text-section text-slate-900 sm:block')}>{section}</p>
+      <div className="hidden min-w-0 leading-tight sm:block">
+        <p className="truncate text-xs font-medium text-slate-500">
+          Inventory Visibility <span aria-hidden="true">/</span> <span className="text-slate-900">{section}</span>
+        </p>
+        <p className="truncate text-xs text-slate-400">{today}</p>
+      </div>
       <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
         <GlobalSearch />
         <LocationSwitcher />

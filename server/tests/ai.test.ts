@@ -16,16 +16,18 @@ import { AIProviderError, LLMProvider } from '../src/services/ai/llmProvider';
 import { writeMockAnswer, writeMockSummary } from '../src/services/ai/mockProvider';
 import { buildQuestionMessage, SYSTEM_PROMPT } from '../src/services/ai/promptBuilder';
 import { interpretQuestion, type Interpretation } from '../src/services/ai/questionInterpreter';
+import { suggestFollowUps } from '../src/services/ai/suggestions';
 import type { InsightContext } from '../src/services/ai/types';
 import type { InventoryRow } from '../src/services/inventoryService';
 
 const KNOWN = {
-  categories: ['Electronics', 'Grocery', 'Home & Kitchen'],
+  categories: ['Electronics', 'Grocery', 'Home & Kitchen', 'Beverages & Snacks'],
   locations: [
     { id: 1, name: 'Mumbai Central Warehouse', city: 'Mumbai', type: 'Warehouse' as const },
     { id: 4, name: 'Chennai T. Nagar Store', city: 'Chennai', type: 'Store' as const },
+    { id: 5, name: 'Pune Koregaon Park Store', city: 'Pune', type: 'Store' as const },
   ],
-  productNames: ['Wireless Mouse', 'Toor Dal 1kg'],
+  productNames: ['Wireless Mouse', 'Toor Dal 1kg', 'Almonds 500g', 'Instant Coffee 100g', 'Cold Coffee 200ml', 'Energy Drink 250ml'],
 };
 
 describe('interpretQuestion', () => {
@@ -59,6 +61,40 @@ describe('interpretQuestion', () => {
     expect(interpretQuestion('What is the capital of France?', KNOWN).intent).toBe('offTopic');
     expect(interpretQuestion('What is the value of pi?', KNOWN).intent).toBe('offTopic');
     expect(interpretQuestion('Tell me about our inventory', KNOWN).intent).toBe('overview');
+  });
+});
+
+describe('interpretQuestion: richer questions', () => {
+  it('finds products by a partial or plural name', () => {
+    expect(interpretQuestion('How are almonds doing?', KNOWN)).toMatchObject({ intent: 'product', productNames: ['Almonds 500g'] });
+    expect(interpretQuestion('coffee stock levels', KNOWN).productNames).toEqual(['Instant Coffee 100g', 'Cold Coffee 200ml']);
+    expect(interpretQuestion('Is toor dal running out?', KNOWN)).toMatchObject({ intent: 'runOutSoon', productNames: ['Toor Dal 1kg'] });
+  });
+
+  it('reads category synonyms without mistaking them for products', () => {
+    const q = interpretQuestion('What is low in drinks?', KNOWN);
+    expect(q).toMatchObject({ intent: 'lowStock', category: 'Beverages & Snacks', productNames: [] });
+    expect(interpretQuestion('overstock in gadgets', KNOWN).category).toBe('Electronics');
+  });
+
+  it('recognises the new question types', () => {
+    expect(interpretQuestion('What are the best-selling items?', KNOWN).intent).toBe('topSellers');
+    expect(interpretQuestion('Which items are slow-moving?', KNOWN).intent).toBe('slowMoving');
+    expect(interpretQuestion('What alerts are open?', KNOWN).intent).toBe('alerts');
+    expect(interpretQuestion('Which location has the most problems?', KNOWN)).toMatchObject({ intent: 'locationBreakdown', locationType: undefined });
+    expect(interpretQuestion('Which category has the most problems?', KNOWN).intent).toBe('categoryBreakdown');
+    expect(interpretQuestion('What can you do?', KNOWN).intent).toBe('help');
+    expect(interpretQuestion('hello', KNOWN).intent).toBe('help');
+  });
+
+  it('carries context into follow-up questions', () => {
+    const prev = 'What is out of stock in Chennai?';
+    expect(interpretQuestion('What about Pune?', KNOWN, prev)).toMatchObject({ intent: 'outOfStock', location: { id: 5 }, followUp: true });
+    expect(interpretQuestion('and electronics?', KNOWN, prev)).toMatchObject({ intent: 'outOfStock', category: 'Electronics', location: { id: 4 }, followUp: true });
+    expect(interpretQuestion('only warehouses', KNOWN, 'Which items will run out in 3 days?')).toMatchObject({ intent: 'runOutSoon', horizonDays: 3, locationType: 'Warehouse' });
+    // A complete new question is not treated as a follow-up.
+    expect(interpretQuestion('What should we reorder?', KNOWN, prev)).toMatchObject({ intent: 'reorder', location: undefined });
+    expect(interpretQuestion('What about Pune?', KNOWN, 'What is the weather in Paris?').followUp).toBeUndefined();
   });
 });
 
@@ -97,6 +133,47 @@ describe('selectRowsForIntent', () => {
   it('overview lists only items needing attention, most urgent first', () => {
     const { selected } = selectRowsForIntent(rows, interp({ intent: 'overview' }));
     expect(selected.map((r) => r.productName)).toEqual(['B', 'A', 'D']);
+  });
+});
+
+describe('selectRowsForIntent: new intents', () => {
+  const rows = [
+    row({ id: 1, productName: 'A', locationName: 'X', category: 'Grocery', avgDailyOutbound: 10, unitPrice: 10 }),
+    row({ id: 2, productName: 'B', locationName: 'Y', category: 'Apparel', avgDailyOutbound: 1, unitPrice: 500, status: 'OutOfStock', daysOfCover: 0 }),
+    row({ id: 3, productName: 'C', locationName: 'Y', category: 'Apparel', avgDailyOutbound: 0, daysOfCover: null, quantityOnHand: 40 }),
+    row({ id: 4, productName: 'D', locationName: 'X', category: 'Grocery', daysOfCover: 90, status: 'Overstock' }),
+  ];
+
+  it('topSellers ranks by daily sales value and skips items with no sales', () => {
+    const { selected } = selectRowsForIntent(rows, interp({ intent: 'topSellers' }));
+    expect(selected.map((r) => r.productName)).toEqual(['B', 'A', 'D']);
+  });
+
+  it('slowMoving finds no-sale and long-cover items, slowest first', () => {
+    const { selected } = selectRowsForIntent(rows, interp({ intent: 'slowMoving' }));
+    expect(selected.map((r) => r.productName)).toEqual(['C', 'D']);
+  });
+
+  it('locationBreakdown puts the location with stock-outs first', () => {
+    const { metrics } = selectRowsForIntent(rows, interp({ intent: 'locationBreakdown' }));
+    expect(metrics[0]).toEqual({ label: 'Location with most items needing attention', value: 'Y (1 items)' });
+    expect(metrics.slice(1).map((m) => m.label)).toEqual(['Y', 'X']);
+  });
+});
+
+describe('suggestFollowUps', () => {
+  it('suggests questions about the same answer, without repeating the question', () => {
+    const ctx = context({ intent: 'outOfStock', question: 'What is out of stock right now?' });
+    const out = suggestFollowUps(ctx, interp({ intent: 'outOfStock' }), { locations: KNOWN.locations, categories: KNOWN.categories });
+    expect(out).toHaveLength(3);
+    expect(out).toContain('How is Toor Dal 1kg doing?');
+    expect(out).not.toContain('What is out of stock right now?');
+  });
+
+  it('offers another location when the question named one', () => {
+    const ctx = context({ intent: 'lowStock' });
+    const out = suggestFollowUps(ctx, interp({ intent: 'lowStock', location: KNOWN.locations[1] }), { locations: KNOWN.locations, categories: KNOWN.categories });
+    expect(out[0]).toBe('What about Mumbai?');
   });
 });
 

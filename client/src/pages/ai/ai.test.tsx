@@ -55,7 +55,15 @@ describe('AiInsightsPage', () => {
       if (url.startsWith('/api/ai/summary')) return Promise.resolve(jsonResponse(insight('Inventory summary for All locations:\n- 14 items are out of stock.')));
       if (url.startsWith('/api/ai/ask')) {
         const { question } = JSON.parse(String(init?.body)) as { question: string };
-        return Promise.resolve(jsonResponse(insight(`Answer to: ${question}\n- Toor Dal 1kg at Chennai T. Nagar Store: 0 available`)));
+        return Promise.resolve(
+          jsonResponse(
+            insight(`Answer to: ${question}\n- Toor Dal 1kg at Chennai T. Nagar Store: 0 available`, {
+              understoodAs: 'Out of stock · Grocery',
+              followUp: question === 'What about Pune?',
+              suggestions: ['What about Pune?'],
+            }),
+          ),
+        );
       }
       if (url.startsWith('/api/locations')) return Promise.resolve(jsonResponse([]));
       return Promise.resolve(jsonResponse({ user: { id: 1, name: 'Priya Sharma', email: 'p@x', role: 'Planner', locationId: null } }));
@@ -109,6 +117,20 @@ describe('AiInsightsPage', () => {
     await userEvent.type(input, 'What is low in Pune?{Enter}');
     expect(await screen.findByText('Answer to: What is low in Pune?')).toBeInTheDocument();
     expect(input).toHaveValue('');
+  });
+
+  it('offers follow-up suggestions and sends the previous question with them', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'What is out of stock right now?' }));
+    const log = screen.getByRole('log');
+    expect(await within(log).findByText('Out of stock · Grocery')).toBeInTheDocument(); // "Understood as ..."
+
+    await userEvent.click(await screen.findByRole('button', { name: 'What about Pune?' }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/ai/ask',
+      expect.objectContaining({ body: JSON.stringify({ question: 'What about Pune?', previousQuestion: 'What is out of stock right now?' }) }),
+    );
+    expect(await within(log).findByText('Follow-up')).toBeInTheDocument();
   });
 
   it('shows the fallback notice when the offline assistant stepped in', async () => {

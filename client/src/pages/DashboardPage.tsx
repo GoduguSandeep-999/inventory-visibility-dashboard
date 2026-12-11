@@ -19,7 +19,7 @@ import { AtRiskList } from '../components/dashboard/AtRiskList';
 import { Button } from '../components/ui/Button';
 import { ChartCard } from '../components/ui/ChartCard';
 import { ErrorState } from '../components/ui/EmptyState';
-import { KpiCard, type TrendIntent } from '../components/ui/KpiCard';
+import { KpiCard, type KpiTone, type TrendIntent } from '../components/ui/KpiCard';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Card } from '../components/ui/Card';
 import {
@@ -38,6 +38,7 @@ interface KpiDefinition {
   label: string;
   icon: typeof Boxes;
   trend: TrendIntent;
+  tone: KpiTone;
   format: (value: number) => string;
   /** Counts read better as "+12" than "+600%", so they show the absolute change. */
   showAbsoluteChange?: boolean;
@@ -47,12 +48,12 @@ interface KpiDefinition {
 const signedCurrency = (v: number) => `${v > 0 ? '+' : ''}${formatCurrencyCompact(v)}`;
 
 const KPIS: KpiDefinition[] = [
-  { key: 'totalSkus', label: 'SKUs in stock', icon: Boxes, trend: 'up-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
-  { key: 'totalStockValue', label: 'Total stock value', icon: IndianRupee, trend: 'neutral', format: formatCurrencyCompact, formatChange: signedCurrency },
-  { key: 'lowStockItems', label: 'Low-stock items', icon: AlertTriangle, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
-  { key: 'outOfStockItems', label: 'Out-of-stock items', icon: XCircle, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
-  { key: 'overstockItems', label: 'Overstock items', icon: Layers, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
-  { key: 'inventoryTurnover', label: 'Inventory turnover', icon: Repeat, trend: 'up-is-good', format: (v) => `${formatDecimal(v)}× / yr`, formatChange: (v) => formatSignedNumber(Math.round(v * 10) / 10) },
+  { key: 'totalSkus', tone: 'primary', label: 'SKUs in stock', icon: Boxes, trend: 'up-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
+  { key: 'totalStockValue', tone: 'primary', label: 'Total stock value', icon: IndianRupee, trend: 'neutral', format: formatCurrencyCompact, formatChange: signedCurrency },
+  { key: 'lowStockItems', tone: 'low', label: 'Low-stock items', icon: AlertTriangle, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
+  { key: 'outOfStockItems', tone: 'out', label: 'Out-of-stock items', icon: XCircle, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
+  { key: 'overstockItems', tone: 'over', label: 'Overstock items', icon: Layers, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
+  { key: 'inventoryTurnover', tone: 'healthy', label: 'Inventory turnover', icon: Repeat, trend: 'up-is-good', format: (v) => `${formatDecimal(v)}× / yr`, formatChange: (v) => formatSignedNumber(Math.round(v * 10) / 10) },
 ];
 
 function errorMessage(error: unknown): string | null {
@@ -120,6 +121,7 @@ export function DashboardPage() {
                 change={value ? { value: value.change, percent: def.showAbsoluteChange ? null : value.changePercent } : undefined}
                 formatChange={def.formatChange}
                 trend={def.trend}
+                tone={def.tone}
               />
             );
           })
