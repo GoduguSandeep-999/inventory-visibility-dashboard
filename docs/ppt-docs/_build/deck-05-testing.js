@@ -10,30 +10,30 @@ module.exports = async function build() {
   await d.titleSlide({
     title: 'Test Summary and QA Report',
     subtitle: 'Test strategy, test cases, role-based access tests, data reconciliation, defects and acceptance status',
-    notes: 'The testing phase proves the system meets the requirements. Headline: 182 of 182 automated tests pass, 17 of 17 reconciliation checks show zero variance, and there are no open P0 or P1 bugs.',
+    notes: 'The testing phase proves the system meets the requirements. Headline: 196 of 196 automated tests pass, 17 of 17 reconciliation checks show zero variance, and there are no open P0 or P1 bugs.',
   });
 
   await d.docControl({
     purpose: 'Show how the system was tested, what was found and fixed, and whether it meets the acceptance criteria, so that the business can decide to accept the release.',
     audience: 'QA lead, business owner, mentor, sponsor',
-    sources: ['06 QA Test Plan, Reconciliation and Bug Report', 'npm test run on 11 Dec 2026', 'Reconciliation SQL run on 11 Dec 2026'],
+    sources: ['06 QA Test Plan, Reconciliation and Bug Report', 'npm test run on 13 Dec 2026', 'Reconciliation SQL run on 11 Dec 2026'],
     related: ['IVD-SDLC-02 Requirements (acceptance criteria)', 'IVD-SDLC-06 Deployment Plan'],
   });
 
   d.section('Summary');
-  let s = content('Test results at a glance', null, 'All figures re-checked on 11 Dec 2026.');
+  let s = content('Test results at a glance', null, 'Tests re-run on 13 Dec 2026; data figures checked on 11 Dec 2026.');
   d.stats(s, [
-    { value: '182 / 182', label: 'automated tests pass (136 server, 46 client)', color: '2E9E6B' },
+    { value: '196 / 196', label: 'automated tests pass (150 server, 46 client)', color: '2E9E6B' },
     { value: '17 / 17', label: 'reconciliation checks at 0% variance', color: '2E9E6B' },
     { value: '0', label: 'accessibility violations (axe, WCAG 2.2 AA)', color: '2E9E6B' },
     { value: '0', label: 'open P0 / P1 bugs (11 logged, 10 fixed)', color: H.dk2 },
   ], { h: 1.55, valueSize: 32 });
   s.addChart(pres.charts.BAR, [{
-    name: 'Tests', labels: ['ai (unit)', 'stockRules', 'calculations', 'ai API', 'inventory API', 'auth API', 'alerts API', 'dashboard API', 'products API', 'app', 'UI components', 'alerts page', 'a11y (axe)', 'AI page', 'format', 'inventory params', 'login page', 'dashboard page'],
-    values: [29, 20, 20, 17, 13, 10, 10, 7, 6, 4, 8, 7, 7, 7, 5, 5, 5, 2],
+    name: 'Tests', labels: ['AI unit', 'stock rules', 'calcs', 'AI API', 'OpenAPI', 'inventory', 'auth', 'alerts', 'dashboard', 'products', 'app', 'components', 'alerts pg', 'a11y', 'AI page', 'format', 'URL params', 'login', 'dash pg'],
+    values: [29, 20, 20, 17, 14, 13, 10, 10, 7, 6, 4, 8, 7, 7, 7, 5, 5, 5, 2],
   }], {
     x: 0.6, y: 3.4, w: 7.6, h: 3.45, barDir: 'col', chartColors: ['1E2761'], showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 9, dataLabelColor: '1A1F3C',
-    catAxisLabelColor: MUTED, catAxisLabelFontSize: 9, catAxisLabelRotate: 315, valAxisHidden: true, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
+    catAxisLabelColor: MUTED, catAxisLabelFontSize: 9, catAxisLabelRotate: 270, valAxisHidden: true, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
     showTitle: true, title: 'Automated tests by test file (server left, client right)', titleFontSize: 12, titleColor: '1E2761', showLegend: false, ...chartText,
   });
   await d.cards(s, [
@@ -146,7 +146,7 @@ module.exports = async function build() {
   d.section('Acceptance');
   s = content('UAT exit criteria and readiness', null, 'Two items need business action before final acceptance.');
   d.table(s, ['#', 'Criterion', 'Evidence', 'Status'], [
-    ['1', 'All automated tests pass', 'npm test: 182 / 182', 'Met'],
+    ['1', 'All automated tests pass', 'npm test: 196 / 196', 'Met'],
     ['2', '0 open P0 and P1 bugs', 'Defect log above', 'Met'],
     ['3', 'Reconciliation within variance rules', '17 / 17 at 0 variance', 'Met'],
     ['4', 'Accessibility: 0 axe violations', 'a11y.test.tsx + browser audit', 'Met'],

@@ -3,6 +3,13 @@
 This document explains how the Inventory Visibility Dashboard is put together: the big picture,
 what lives in each folder, how one request flows through the system, and the main design decisions.
 
+| Level | Where |
+|---|---|
+| **High-level design (HLD)**: components, runtime, external services | §1 The big picture, §6 Security summary |
+| **Low-level design (LLD)**: modules, data model, request flow | §2 Folder structure, §3 Data model, §4 Request flow, [AI_FEATURE.md](AI_FEATURE.md) (AI pipeline) |
+| **Design decisions** | §5 below (summary), [DECISIONS.md](DECISIONS.md) (full decision log, why X over Y) |
+| **API contract** | [API.md](API.md) (guide with examples), [openapi.json](openapi.json) (OpenAPI 3.1) |
+
 ## 1. The big picture
 
 ```mermaid

@@ -102,8 +102,9 @@ npm test             # all tests: server (Vitest + Supertest) then client (Vites
 npm run typecheck    # TypeScript checks for both projects
 ```
 
-- **Server (136 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
-  scoping, CSV escaping, every API route, and the AI feature (question interpretation, grounding,
+- **Server (150 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
+  scoping, CSV escaping, every API route, an **OpenAPI contract test** (every route documented in
+  [docs/openapi.json](docs/openapi.json), real responses match it), and the AI feature (question interpretation, grounding,
   prompt building, the Claude provider with a fake network, LLM-failure fallback). API tests run
   against a separate `server/prisma/test.db` that is rebuilt and seeded before each run, so your
   dev data is never touched.
@@ -171,13 +172,23 @@ The server validates these at startup and refuses to start with a clear message 
 | `Port 5173/4000 is already in use` | Another copy is running. Stop it, or change `API_PORT` (and the proxy in `client/vite.config.ts`). |
 | The app loads but shows "API not reachable" / data errors | Make sure the database exists: `npm run seed`. |
 | `Invalid environment configuration` at startup | Fix the variable named in the message in `server/.env` (see `server/.env.example`). |
-| AI badge says "Offline assistant" although you set `AI_PROVIDER=llm` | `ANTHROPIC_API_KEY` is empty; the AI page shows a note explaining this. Add the key and restart. |
+| AI badge says "Offline assistant" although you ## Further documentation
 
-## Further documentation
+Everything someone needs to run this without us, kept in the repo next to the code:
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagram, folder guide, request flow, key design decisions
-- [docs/API.md](docs/API.md): every endpoint with example requests and responses
-- [docs/AI_FEATURE.md](docs/AI_FEATURE.md): how the GenAI feature works, the prompt, grounding, limitations, switching mock ↔ Claude
+| Need | Document |
+|---|---|
+| **README**: what it is, how to run it | This file |
+| **Architecture**: HLD, LLD, design decisions | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagram, folders, data model, request flow), [docs/AI_FEATURE.md](docs/AI_FEATURE.md) (AI pipeline, prompt, grounding) |
+| **API spec**: endpoints, errors | [docs/openapi.json](docs/openapi.json) (OpenAPI 3.1, import into Postman or Swagger UI), [docs/API.md](docs/API.md) (guide with real examples) |
+| **Runbook**: deploy, monitor, roll back | [docs/deliverables/07-handover-runbook.md](docs/deliverables/07-handover-runbook.md) |
+| **Test report**: RTM and NFR results | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), plus test cases, SQL reconciliation and bug log in [deliverable 06](docs/deliverables/06-qa-test-plan-and-reconciliation.md) |
+| **Release notes**: changes, known issues | [CHANGELOG.md](CHANGELOG.md) |
+| **User guide**: store staff and admins | [docs/deliverables/08-user-manual.md](docs/deliverables/08-user-manual.md) |
+| **Decision log**: why we chose X over Y | [docs/DECISIONS.md](docs/DECISIONS.md) |
+
+Also:
+
 - [docs/REVIEW_CHECKLIST.md](docs/REVIEW_CHECKLIST.md): requirement-by-requirement final review
 - [docs/deliverables/](docs/deliverables/README.md): the 9 intern deliverables (charter, SRS and KPI dictionary, user stories, data dictionary, UI spec, weekly status and risk log, QA and reconciliation, runbook, user manual, final report and deck)
 - [docs/ppt-docs/](docs/ppt-docs/README.md): SDLC document pack in PowerPoint, one professional deck per phase (planning, requirements, design, development, testing, deployment, maintenance, closure) plus an overview

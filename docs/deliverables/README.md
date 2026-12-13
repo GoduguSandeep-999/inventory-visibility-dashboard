@@ -8,11 +8,11 @@ from its actual code, data and test results.
 | 1 | Project Scope / Charter | [01-project-charter.md](01-project-charter.md) | Manager, stakeholders | Week 1–2 |
 | 2 | SRS / BRD & KPI Dictionary | [02-srs-and-kpi-dictionary.md](02-srs-and-kpi-dictionary.md) | Product, Finance, Ops | Before coding |
 | 2a | User Stories & Acceptance Criteria | [02a-user-stories.md](02a-user-stories.md) | Product, Ops, QA | Before coding |
-| 3 | Architecture, Data Dictionary & API Spec | [03-data-dictionary-and-sync.md](03-data-dictionary-and-sync.md) + [ARCHITECTURE.md](../ARCHITECTURE.md) + [API.md](../API.md) | Engineering | Before core build |
+| 3 | Architecture, Data Dictionary & API Spec | [03-data-dictionary-and-sync.md](03-data-dictionary-and-sync.md) + [ARCHITECTURE.md](../ARCHITECTURE.md) + [API.md](../API.md) + [openapi.json](../openapi.json) + [DECISIONS.md](../DECISIONS.md) | Engineering | Before core build |
 | 4 | UI Wireframes & Dashboard Layout Spec | [04-ui-dashboard-spec.md](04-ui-dashboard-spec.md) | Ops, frontend | Before frontend build |
 | 5 | Weekly Status & Risk Log | [05-weekly-status-and-risk-log.md](05-weekly-status-and-risk-log.md) | Manager, mentor | Weekly |
-| 6 | QA Test Plan, Reconciliation & Bug Report | [06-qa-test-plan-and-reconciliation.md](06-qa-test-plan-and-reconciliation.md) | QA, engineering lead | Before release |
-| 7 | Technical Handover Guide & README | [07-handover-runbook.md](07-handover-runbook.md) + [README.md](../../README.md) | Maintainers | Final week |
+| 6 | QA Test Plan, Reconciliation & Bug Report | [06-qa-test-plan-and-reconciliation.md](06-qa-test-plan-and-reconciliation.md) + [TEST_REPORT.md](../TEST_REPORT.md) (RTM, NFR results) | QA, engineering lead | Before release |
+| 7 | Technical Handover Guide & README | [07-handover-runbook.md](07-handover-runbook.md) + [README.md](../../README.md) + [CHANGELOG.md](../../CHANGELOG.md) (release notes) | Maintainers | Final week |
 | 8 | End-User Manual / SOP | [08-user-manual.md](08-user-manual.md) | Warehouse, ops, finance | At UAT / launch |
 | 9 | Final Report & Demo Deck | [09-final-report-and-deck.md](09-final-report-and-deck.md) | Leadership, mentor | Final presentation |
 

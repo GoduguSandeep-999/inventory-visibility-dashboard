@@ -4,6 +4,10 @@ Base URL: `http://localhost:4000/api` (in development the web app calls `/api/..
 
 All examples below are **real responses** from the seeded demo data, shortened where marked `…`.
 
+**Machine-readable spec:** [openapi.json](openapi.json) (OpenAPI 3.1). Import it into Postman,
+Insomnia or Swagger UI. `server/tests/openapi.contract.test.ts` checks that every route is documented
+and that real responses match the schemas, so the spec can't silently drift from the code.
+
 ## Conventions
 
 - **Auth**: every endpoint except `POST /auth/login` needs `Authorization: Bearer <token>`.
