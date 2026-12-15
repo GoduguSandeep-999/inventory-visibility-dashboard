@@ -10,8 +10,16 @@ import { ANIMATE, AXIS_LABEL, AXIS_TICK, ChartDataTable, ChartLegend, ChartToolt
 
 const TYPE_COLOR = { Warehouse: SERIES.blue, Store: SERIES.orange } as const;
 
-/** "Mumbai Central Warehouse" -> "Mumbai Central" (the type is shown by colour + legend + tooltip). */
-const shortName = (name: string) => name.replace(/ (Warehouse|Store)$/, '');
+const MAX_LABEL = 20;
+
+/**
+ * "Mumbai Central Warehouse" -> "Mumbai Central" (the type is shown by colour + legend + tooltip).
+ * Long names are cut with "…" so each label stays on one line; the tooltip shows the full name.
+ */
+const shortName = (name: string) => {
+  const short = name.replace(/ (Warehouse|Store)$/, '');
+  return short.length > MAX_LABEL ? `${short.slice(0, MAX_LABEL - 1).trimEnd()}…` : short;
+};
 
 export function LocationStockChart({ data }: { data: LocationStock[] }) {
   const rows = data.map((d) => ({ ...d, shortName: shortName(d.locationName) }));
@@ -34,7 +42,7 @@ export function LocationStockChart({ data }: { data: LocationStock[] }) {
               axisLine={{ stroke: GRID_COLOR }}
               label={{ value: 'Stock value (₹)', position: 'insideBottom', offset: -14, ...AXIS_LABEL }}
             />
-            <YAxis type="category" dataKey="shortName" tick={AXIS_TICK} tickLine={false} axisLine={false} width={118} />
+            <YAxis type="category" dataKey="shortName" tick={AXIS_TICK} tickLine={false} axisLine={false} width={150} interval={0} />
             <Tooltip
               cursor={{ fill: '#F1F5F9' }}
               content={({ active, payload }) => {

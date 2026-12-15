@@ -56,7 +56,7 @@ async function iconData(Icon, hex, px = 256) {
   pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = 'Inventory Visibility Dashboard  ·  How to run the app  ·  11 Dec 2026';
+  const FOOT = 'Inventory Visibility Dashboard  ·  How to run the app  ·  15 Dec 2026';
 
   pres.defineSlideMaster({
     title: 'TITLE_DARK',
@@ -154,7 +154,7 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('How to run the app, step by step', { placeholder: 'title' });
   s.addText('Inventory Visibility Dashboard: from an empty Windows computer to a signed-in dashboard in about 10 minutes', { placeholder: 'body' });
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
-  text(s, 'GenAI Internship  ·  Run guide  ·  11 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
+  text(s, 'GenAI Internship  ·  Run guide  ·  15 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'Commands are for Windows PowerShell. On macOS or Linux, type npm instead of npm.cmd.', { x: 0.8, y: 6.55, w: 10, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
   s.addNotes('This guide walks through running the Inventory Visibility Dashboard on a Windows computer: six steps from installing Node.js to signing in, then optional extras such as opening it on a phone, switching on Claude, and running the tests.');
 
@@ -278,10 +278,10 @@ async function iconData(Icon, hex, px = 256) {
     ['Database reset, migrations applied', 'out'],
     ['Seeding demo data...', 'out'],
     ['Done.', 'ok'],
-    ['locations 6 · products 60 · users 3 ...', 'out'],
+    ['locations 18 · products 180 · users 3 ...', 'out'],
   ]);
   text(s, 'Output shortened.', { x: 0.6, y: 4.13, w: 7, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  const seedStats = [['6', 'locations', '2 warehouses, 4 stores'], ['120', 'products', 'in 6 categories'], ['69,504', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
+  const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,11,399', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
   for (const [i, [big, head, sub]] of seedStats.entries()) {
     const x = 7.9 + (i % 2) * 2.48;
     const y = 1.45 + Math.floor(i / 2) * 1.5;
@@ -290,11 +290,11 @@ async function iconData(Icon, hex, px = 256) {
     text(s, [{ text: head, options: { bold: true, breakLine: true } }, { text: sub, options: { color: MUTED, fontSize: 11.5 } }], { x, y: y + 0.7, w: 2.35, h: 0.6, fontSize: 13, align: 'center' });
   }
   await checks(s, [
-    'Creates server\\prisma\\dev.db, a single SQLite file, and fills it with the same demo data every time.',
+    'Creates server\\prisma\\dev.db, a single SQLite file, and fills it with the same demo data every time (about 1 minute).',
     'Run it again any time to reset the demo: every alert, acknowledgement and change goes back to the start.',
   ], 0.6, 4.75, 12.1, 0.62, 15);
   await tip(s, 'warn', 'On Windows, stop the app first (Ctrl + C in its window). Otherwise the database file is locked and the seed fails with EPERM.', 0.6, 6.05, 12.15, 0.75);
-  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: six locations, sixty products, ninety days of movements and three demo users. The data is the same on every run, so you can re-run it to reset the demo. On Windows, stop the app before seeding, or the file is locked.');
+  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,241 stock lines, ninety days of movements and three demo users. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo. On Windows, stop the app before seeding, or the file is locked.');
 
   // ================= 7. Step 5: start =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -438,14 +438,14 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('Check it: tests and other useful commands', { placeholder: 'title' });
   terminal(s, 0.6, 1.45, 6.0, 2.3, [
     ['npm.cmd test', 'cmd'],
-    ['server  Tests  150 passed (150)', 'ok'],
+    ['server  Tests  157 passed (157)', 'ok'],
     ['client  Tests  46 passed (46)', 'ok'],
-  ], 'Run all 196 tests');
+  ], 'Run all 203 tests');
   text(s, 'Tests use their own database, so your demo data is never touched.', { x: 0.6, y: 3.85, w: 6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const cmds = [
     ['npm.cmd run dev', 'Start the API and web app'],
     ['npm.cmd run seed', 'Reset the demo data (stop the app first)'],
-    ['npm.cmd test', 'Run all 196 automated tests'],
+    ['npm.cmd test', 'Run all 203 automated tests'],
     ['npm.cmd run typecheck', 'TypeScript checks for both projects'],
     ['npm.cmd run build', 'Production build of both projects'],
     ['npm.cmd run db:studio -w server', 'Browse the database tables'],
@@ -462,7 +462,7 @@ async function iconData(Icon, hex, px = 256) {
     'Tests need no running app and no internet.',
     'Typecheck and build are for developers changing the code.',
   ], 0.6, 4.4, 6.0, 0.7, 14.5);
-  s.addNotes('To confirm everything works, run npm.cmd test: all 196 tests should pass, 150 on the server and 46 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
+  s.addNotes('To confirm everything works, run npm.cmd test: all 203 tests should pass, 157 on the server and 46 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
 
   // ================= 13. Troubleshooting =================
   s = pres.addSlide({ masterName: 'CONTENT' });

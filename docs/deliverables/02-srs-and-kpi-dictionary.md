@@ -30,7 +30,7 @@ Each requirement has a **status**: ✅ implemented · 🟡 partly implemented ·
 | Dashboard KPIs and charts | All / chosen location | Own location | All / chosen location |
 | Inventory explorer, search, filters | ✅ | Own location | ✅ |
 | CSV export | ✅ | Own location rows only | ✅ |
-| Product detail | ✅ | Own location's stock only | ✅ |
+| Product detail | ✅ | Own location's stock only (404 for a product their store doesn't stock) | ✅ |
 | View alerts | ✅ | Own location | ✅ |
 | Acknowledge alert | ✅ | ✅ (own location) | ✅ |
 | **Resolve alert** | ✅ | ❌ | ✅ |
@@ -48,7 +48,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | ID | Requirement | Status | Notes |
 |---|---|---|---|
 | FR-01 | Users sign in with email and password; sessions expire (default 8 h) | ✅ | JWT; bcrypt-hashed passwords |
-| FR-02 | **Multi-location stock tracking**: on hand, reserved, available per product per location | ✅ | 6 locations × 120 products |
+| FR-02 | **Multi-location stock tracking**: on hand, reserved, available per product per location | ✅ | 18 locations (5 warehouses, 13 stores) and 180 products: warehouses stock every product, each store its own range, giving 2,241 stock lines |
 | FR-03 | Stock status per item: Healthy, Low, Out of stock, Overstock (rules in §6) | ✅ | Calculated, never stored |
 | FR-04 | Dashboard with 6 KPI cards, each with change vs previous 30 days | ✅ | |
 | FR-05 | Charts: 90-day stock value trend, health by category, stock by location | ✅ | |
@@ -83,7 +83,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | NFR-10 | Accessibility | WCAG 2.2 AA | ✅ | axe: 0 violations on every page; part of `npm test` |
 | NFR-11 | Responsiveness | Usable on desktop, tablet and phone | ✅ | Checked at 1440, 1100, 768, 375 px |
 | NFR-12 | Reliability: AI | App works with no AI key; LLM failure falls back to the offline assistant | ✅ | Tested |
-| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 196 automated tests; strict TypeScript |
+| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 203 automated tests; strict TypeScript |
 
 ## 5. KPI Dictionary
 
@@ -102,19 +102,23 @@ Data sources (database tables/fields) are described in the Data Dictionary (`03`
 | **Days Inventory Outstanding (DIO)** | 365 ÷ Inventory Turnover | Derived from Turnover | On load | Investigate if > 45 days | 🟡 Derivable (now ≈ 21 days); not shown as a card |
 | **Days of Cover** (per item) | available ÷ average daily units sold (last 30 days); "no recent sales" if nothing sold | `StockMovement` (Outbound), available | On load | ≤ 7 days = at risk | ✅ Inventory, Product, AI |
 | **Suggested Reorder Qty** (per item) | If available ≤ reorderPoint: (maxStock − available) rounded down to packs of 5 (minimum 5); else 0 | `reorderPoint`, `maxStock`, available | On load | — | ✅ Inventory, Product |
-| **Stockout Rate** | Out-of-stock items ÷ all inventory items × 100 | Status counts | On load | Investigate if > 3% | 🟡 Derivable (now 14 ÷ 360 = 3.9%); not shown as a card |
+| **Stockout Rate** | Out-of-stock items ÷ all inventory items × 100 | Status counts | On load | Investigate if > 3% | 🟡 Derivable (now 120 ÷ 2,241 = 5.4%); not shown as a card |
 | **Inventory Accuracy** | Items where system quantity = physically counted quantity ÷ items counted × 100 | Requires cycle-count records | — | Target ≥ 98% | ⏭ No physical-count data in this phase |
 | **Slow-moving Stock Aging** | Days since the item's last Outbound movement, grouped 0–30 / 31–60 / 61–90 / 90+ days | `StockMovement.timestamp` (Outbound) | — | Review items with no sales > 60 days | ⏭ Data available; report not built |
 
-**Worked example (Days of Cover):** Sugar 1kg, all locations: 1,188 available ÷ 148.4 units sold per
-day = **8.0 days**. Suggested reorder 2,895 units = the sum of each location at or below its reorder point.
+**Worked example (Days of Cover):** Sugar 1kg (GRO-007), stocked at 14 of 18 locations, all locations
+together: 5,524 available ÷ 311.24 units sold per day = **17.7 days**. Suggested reorder 2,700 units = the
+sum of each location at or below its reorder point. The overall figure hides a problem: Sugar is **out of
+stock at Delhi North Warehouse** (0 available, ~32.2 sold a day, suggested order 1,405) and at Surat Adajan
+Store, low at Jaipur MI Road Store (131) and Pune Koregaon Park Store (58), while Mumbai Central Warehouse
+is overstocked (2,168 available). That is why days of cover is also shown per location.
 
 ## 6. Business rules
 
 1. **Status priority:** Out of stock → Low → Overstock → Healthy (the first rule that matches wins).
 2. **Alerts:** at most one active alert per item. A problem that changes type (Low → Out of stock) closes the old alert and opens a new one; a cleared problem is resolved automatically.
 3. **Cooldown:** after a person resolves an alert, the same problem on that item isn't raised again for 24 hours.
-4. **Money** is in INR at cost price; values are shown in Indian format (₹1,23,456 / ₹2.27 Cr).
+4. **Money** is in INR at cost price; values are shown in Indian format (₹1,23,456 / ₹5.21 Cr).
 
 ## 7. Sign-off
 

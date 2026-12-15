@@ -41,7 +41,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 | `name` | Text | Required | Display name, e.g. "Mumbai Central Warehouse" |
 | `type` | Text (enum-like) | `Warehouse` \| `Store` | Kind of location |
 | `city` | Text | Required | City (used by AI questions like "…in Chennai") |
-| `region` | Text (enum-like) | `North` \| `South` \| `East` \| `West` | Region (filter planned for Phase 2) |
+| `region` | Text (enum-like) | `North` \| `South` \| `East` \| `West` \| `Central` | Region (filter planned for Phase 2) |
 
 ### Product: something we sell (one row per SKU)
 
@@ -49,7 +49,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 |---|---|---|---|
 | `id` | Integer | PK, auto-increment | Product identifier |
 | `sku` | Text | **Unique** | Stock-keeping unit code, e.g. `GRO-008` |
-| `name` | Text | Required | Product name |
+| `name` | Text | Required; never repeated (the seed fails on a duplicate name) | Product name |
 | `category` | Text | Required, indexed | One of 6 categories, e.g. `Grocery` |
 | `unitCost` | Real (₹) | Required | Purchase cost per unit; used for stock value and COGS |
 | `unitPrice` | Real (₹) | Required | Selling price per unit; used for "sales at risk" |
@@ -67,7 +67,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 | `reorderPoint` | Integer | Required | At or below this **available** quantity, the item is Low |
 | `maxStock` | Integer | Required | Above this **on-hand** quantity, the item is Overstock |
 | `lastUpdated` | DateTime | Default now | Time of the last stock change |
-| — | — | **Unique (productId, locationId)** | A product appears once per location (prevents duplicate records) |
+| — | — | **Unique (productId, locationId)** | A product appears once per location (prevents duplicate records). A row exists only where the location stocks the product: warehouses stock every product, each store its own range |
 
 *Derived, not stored:* `available` = on hand − reserved; `status`; `daysOfCover`; `suggestedReorderQty` (formulas in the KPI Dictionary, `02`).
 
@@ -80,7 +80,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 | `locationId` | Integer | FK → Location.id | Where the change happened |
 | `type` | Text (enum-like) | `Inbound` \| `Outbound` \| `Transfer` \| `Adjustment` | Delivery, sale, transfer, or correction |
 | `quantity` | Integer | **Signed** | Change at this location: + arrived, − left. A transfer = two rows (− source, + destination) with the same reference |
-| `timestamp` | DateTime | Indexed with productId and with locationId | When it happened |
+| `timestamp` | DateTime | Indexed with productId and with locationId; two covering indexes (timestamp, type, productId, locationId, quantity) and (type, timestamp, productId, locationId, quantity) for KPI and trend totals | When it happened |
 | `reference` | Text | Required | Source document, e.g. `PO-001234`, `SO-20261205-BLR`, `TRF-000045`, `ADJ-000012` |
 
 ### Alert: a stock problem needing attention
@@ -111,12 +111,37 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 
 | Table | Rows |
 |---|---|
-| Location | 6 |
-| Product | 60 |
-| InventoryItem | 720 |
-| StockMovement | 69,504 (90 days) |
-| Alert | 226 (196 active, 30 resolved history) |
+| Location | 18 (5 warehouses, 13 stores) |
+| Product | 180 (6 categories × 30; no name repeated) |
+| InventoryItem | 2,241 (900 at warehouses, 1,341 at stores) |
+| StockMovement | 2,11,399 (90 days): 1,92,799 outbound, 7,993 inbound, 8,438 transfer (4,219 transfers), 2,169 adjustment |
+| Alert | 679 (649 active, 30 resolved history) |
 | User | 3 |
+
+InventoryItem rows per location (= products stocked there). Each product is stocked at 8–16 of the
+18 locations (all 5 warehouses plus at least 3 stores).
+
+| Location | Type | Rows |
+|---|---|---:|
+| Mumbai Central Warehouse | Warehouse | 180 |
+| Delhi North Warehouse | Warehouse | 180 |
+| Hyderabad Gachibowli Warehouse | Warehouse | 180 |
+| Lucknow Amausi Warehouse | Warehouse | 180 |
+| Ahmedabad Naroda Warehouse | Warehouse | 180 |
+| Bengaluru Indiranagar Store | Store | 154 |
+| Pune Koregaon Park Store | Store | 139 |
+| Chennai T. Nagar Store | Store | 134 |
+| Kolkata Park Street Store | Store | 110 |
+| Jaipur MI Road Store | Store | 107 |
+| Chandigarh Sector 17 Store | Store | 101 |
+| Surat Adajan Store | Store | 105 |
+| Kochi MG Road Store | Store | 100 |
+| Indore Vijay Nagar Store | Store | 86 |
+| Nagpur Sitabuldi Store | Store | 80 |
+| Coimbatore RS Puram Store | Store | 71 |
+| Bhubaneswar Saheed Nagar Store | Store | 78 |
+| Guwahati Paltan Bazaar Store | Store | 76 |
+| **Total** | | **2,241** |
 
 ## 3. Data sync strategy
 
@@ -124,7 +149,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 
 | Process | Type | Schedule | Failure handling |
 |---|---|---|---|
-| **Demo data load** (`npm run seed`) | One-off batch | On demand | Resets the database and re-applies migrations; deterministic (same data every run) |
+| **Demo data load** (`npm run seed`) | One-off batch | On demand (about 1 minute) | Resets the database and re-applies migrations; deterministic (same data every run); fails on a duplicate product name |
 | **Alert sync** (`syncAlerts`) | In-process scheduled job | At server start-up, then every 5 minutes | Errors are logged and the job retries on the next cycle; it writes all changes in one transaction, so a failure leaves alerts unchanged |
 | **Dashboard data** | On request | On page load / Refresh button | Client shows an error state with a Retry button |
 

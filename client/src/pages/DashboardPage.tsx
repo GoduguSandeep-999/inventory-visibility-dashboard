@@ -75,6 +75,8 @@ export function DashboardPage() {
   const queryClient = useQueryClient();
   const kpis = useDashboardKpis(locationId);
   const trends = useDashboardTrends(locationId);
+  // Both bottom charts share a height that grows with the number of locations (one bar each).
+  const chartHeight = Math.max(300, 90 + 22 * (trends.data?.stockByLocation.length ?? 0));
   const refreshing = kpis.isFetching || trends.isFetching;
 
   const scopeLabel = currentLocation?.name ?? 'All locations';
@@ -159,7 +161,7 @@ export function DashboardPage() {
           error={errorMessage(trends.error)}
           onRetry={() => void trends.refetch()}
           isEmpty={trends.data?.healthByCategory.length === 0}
-          height={300}
+          height={chartHeight}
         >
           {trends.data && <CategoryHealthChart data={trends.data.healthByCategory} />}
         </ChartCard>
@@ -172,7 +174,7 @@ export function DashboardPage() {
           error={errorMessage(trends.error)}
           onRetry={() => void trends.refetch()}
           isEmpty={trends.data?.stockByLocation.length === 0}
-          height={300}
+          height={chartHeight}
         >
           {trends.data && <LocationStockChart data={trends.data.stockByLocation} />}
         </ChartCard>

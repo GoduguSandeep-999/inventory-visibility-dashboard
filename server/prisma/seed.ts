@@ -24,7 +24,7 @@ import bcrypt from 'bcryptjs';
 import type { MovementType, StockStatus } from '../src/domain/constants';
 import { syncAlerts } from '../src/services/alertService';
 import { getStockStatus } from '../src/services/stockRules';
-import { CATEGORIES, DEMO_USERS, LOCATIONS, type SeedLocation } from './seed-data';
+import { CATEGORIES, DEMO_USERS, LOCATIONS, MIN_STORES_PER_PRODUCT, type SeedLocation } from './seed-data';
 
 const prisma = new PrismaClient();
 
@@ -357,40 +357,77 @@ async function main(): Promise<void> {
     lastUpdated: Date;
   }[] = [];
 
+  // Every product name must be unique across the whole catalogue (case-insensitive).
+  const seen = new Set<string>();
   for (const category of CATEGORIES) {
-    for (const [index, [name, unitCost, unitPrice, demand]] of category.products.entries()) {
-      const product = await prisma.product.create({
-        data: {
-          sku: `${category.skuPrefix}-${String(index + 1).padStart(3, '0')}`,
-          name,
-          category: category.name,
-          unitCost,
-          unitPrice,
-          supplier: category.suppliers[index % 2],
-        },
-      });
+    for (const [name] of category.products) {
+      const key = name.trim().toLowerCase();
+      if (seen.has(key)) throw new Error(`Duplicate product name in seed-data.ts: "${name}"`);
+      seen.add(key);
+    }
+  }
 
-      for (const s of simulateProduct(product.id, demand, sites, movementRows)) {
-        inventoryRows.push({
-          productId: product.id,
-          locationId: s.site.id,
-          quantityOnHand: s.stock,
-          quantityReserved: s.reserved,
-          reorderPoint: s.reorderPoint,
-          maxStock: s.maxStock,
-          lastUpdated: s.lastMovementAt ?? now,
-        });
-      }
+  // Create the original 20 products of every category first, then the newer ones, so the
+  // first 120 product ids (and links to them) stay the same as the catalogue grows.
+  const ordered = [0, 20].flatMap((from) =>
+    CATEGORIES.flatMap((category) =>
+      category.products
+        .map((product, index) => ({ category, product, index }))
+        .slice(from, from === 0 ? 20 : undefined),
+    ),
+  );
+
+  const warehouseSites = sites.filter((s) => s.seed.type === 'Warehouse');
+  const storeSites = sites.filter((s) => s.seed.type === 'Store');
+
+  for (const { category, product: [name, unitCost, unitPrice, demand], index } of ordered) {
+    // Each store carries its own range: warehouses stock everything, each store a share of
+    // the catalogue (rangeShare), and every product sits in at least MIN_STORES_PER_PRODUCT stores.
+    const carried = storeSites.filter((s) => rand.chance(s.seed.rangeShare ?? 1));
+    for (const s of [...storeSites].sort((a, b) => (b.seed.rangeShare ?? 1) - (a.seed.rangeShare ?? 1))) {
+      if (carried.length >= MIN_STORES_PER_PRODUCT) break;
+      if (!carried.includes(s)) carried.push(s);
+    }
+    const productSites = [...warehouseSites, ...storeSites.filter((s) => carried.includes(s))];
+
+    const product = await prisma.product.create({
+      data: {
+        sku: `${category.skuPrefix}-${String(index + 1).padStart(3, '0')}`,
+        name,
+        category: category.name,
+        unitCost,
+        unitPrice,
+        supplier: category.suppliers[index % 2],
+      },
+    });
+
+    for (const s of simulateProduct(product.id, demand, productSites, movementRows)) {
+      inventoryRows.push({
+        productId: product.id,
+        locationId: s.site.id,
+        quantityOnHand: s.stock,
+        quantityReserved: s.reserved,
+        reorderPoint: s.reorderPoint,
+        maxStock: s.maxStock,
+        lastUpdated: s.lastMovementAt ?? now,
+      });
     }
   }
 
   await prisma.inventoryItem.createMany({ data: inventoryRows });
 
   // Insert movements in chunks to keep each SQL statement a reasonable size.
+  // All chunks go in ONE transaction: a single commit instead of one per chunk, which on
+  // Windows (where each commit waits for the disk) is the difference between minutes and seconds.
   const CHUNK = 2000;
-  for (let i = 0; i < movementRows.length; i += CHUNK) {
-    await prisma.stockMovement.createMany({ data: movementRows.slice(i, i + CHUNK) });
-  }
+  const chunks: MovementRow[][] = [];
+  for (let i = 0; i < movementRows.length; i += CHUNK) chunks.push(movementRows.slice(i, i + CHUNK));
+  await prisma.$transaction(
+    async (tx) => {
+      for (const chunk of chunks) await tx.stockMovement.createMany({ data: chunk });
+    },
+    { timeout: 600_000, maxWait: 60_000 },
+  );
 
   // Alerts: generated from the same rules the app uses at runtime.
   const plan = await syncAlerts(prisma, { now });

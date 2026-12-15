@@ -15,8 +15,8 @@ module.exports = async function build() {
   let s = content('The project in one slide', null, 'Context for anyone opening the pack for the first time.');
   await d.cards(s, [
     { icon: 'FaExclamationTriangle', head: 'Problem', color: 'C0453B', body: 'No single, trusted view of stock across warehouses and stores: stockouts found late, overstock unnoticed, reports built by hand.' },
-    { icon: 'FaDesktop', head: 'Solution', color: '3E7CD8', body: 'A secure web dashboard for 6 locations and 120 SKUs: KPIs, inventory explorer, product drill-down, automatic alerts, role-based access and a grounded GenAI assistant.' },
-    { icon: 'FaCheckCircle', head: 'Result', color: '2E9E6B', body: '7 / 7 objectives met · 196 / 196 tests pass · 17 / 17 reconciliation checks at 0 variance · 0 accessibility violations.' },
+    { icon: 'FaDesktop', head: 'Solution', color: '3E7CD8', body: 'A secure web dashboard for 18 locations and 180 SKUs: KPIs, inventory explorer, product drill-down, automatic alerts, role-based access and a grounded GenAI assistant.' },
+    { icon: 'FaCheckCircle', head: 'Result', color: '2E9E6B', body: '7 / 7 objectives met · 203 / 203 tests pass · 29 / 29 reconciliation checks at 0 variance · 0 accessibility violations.' },
   ], { cols: 3, h: 2.7, bodySize: 13.5 });
   d.stats(s, [
     { value: '8', label: 'SDLC phase documents' },

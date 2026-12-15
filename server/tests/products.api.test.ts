@@ -13,11 +13,14 @@ beforeAll(async () => {
 });
 
 describe('GET /api/products/:id', () => {
-  it('returns the product with stock at all 6 locations for a Planner', async () => {
+  it('returns the product with stock at every location that carries it, for a Planner', async () => {
     const res = await getAs('Planner', `/api/products/${productId}`);
     expect(res.status).toBe(200);
     expect(res.body.product).toMatchObject({ sku: 'ELE-001', name: 'Wireless Mouse' });
-    expect(res.body.locations).toHaveLength(6);
+    // All 5 warehouses plus the 8 stores whose range includes it.
+    expect(res.body.locations).toHaveLength(13);
+    const types = (res.body.locations as { locationType: string }[]).map((l) => l.locationType);
+    expect(types.filter((t) => t === 'Warehouse')).toHaveLength(5);
     const onHand = (res.body.locations as { quantityOnHand: number }[]).reduce(
       (s, l) => s + l.quantityOnHand,
       0,
@@ -28,9 +31,21 @@ describe('GET /api/products/:id', () => {
   });
 
   it('shows a Manager only their own location', async () => {
-    const res = await getAs('Manager', `/api/products/${productId}`);
+    const carried = (await getAs('Manager', '/api/inventory?pageSize=1')).body.items[0].productId;
+    const res = await getAs('Manager', `/api/products/${carried}`);
     expect(res.status).toBe(200);
     expect(res.body.locations).toHaveLength(1);
+  });
+
+  it('gives a Manager 404 for a product their store does not stock', async () => {
+    // The Bengaluru store stocks 154 of the 180 products (ids 1-180): find one it doesn't.
+    const pages = await Promise.all([1, 2].map((p) => getAs('Manager', `/api/inventory?pageSize=100&page=${p}`)));
+    const mine = new Set(pages.flatMap((r) => (r.body.items as { productId: number }[]).map((i) => i.productId)));
+    expect(mine.size).toBe(154);
+    const notCarried = Array.from({ length: 180 }, (_, i) => i + 1).find((id) => !mine.has(id));
+    expect(notCarried).toBeDefined();
+    expect((await getAs('Manager', `/api/products/${notCarried}`)).status).toBe(404);
+    expect((await getAs('Planner', `/api/products/${notCarried}`)).status).toBe(200);
   });
 
   it('returns 404 for an unknown product and 400 for a bad id', async () => {

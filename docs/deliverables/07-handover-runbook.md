@@ -29,9 +29,9 @@ Architecture details: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) · API: [`doc
 
 ```powershell
 npm.cmd install       # installs everything; creates server\.env from server\.env.example
-npm.cmd run seed      # creates the database with demo data
+npm.cmd run seed      # creates the database with demo data (about 1 minute)
 npm.cmd run dev       # API http://localhost:4000, web app http://localhost:5173
-npm.cmd test          # 196 automated tests
+npm.cmd test          # 203 automated tests
 ```
 On macOS/Linux use `npm` instead of `npm.cmd`. Full instructions: README "Getting started".
 
@@ -160,7 +160,7 @@ the API is stopped, or with `sqlite3 prod.db ".backup backup.db"` while running)
 3. `pm2 restart inventory-api` and verify `/api/health`, sign-in and the dashboard.
 4. Record what happened and open a bug (template in `06` §4.3).
 
-**Reset a demo environment to fresh demo data:** stop the API, `npm run seed`, start the API.
+**Reset a demo environment to fresh demo data:** stop the API, `npm run seed` (about 1 minute), start the API.
 
 ## 9. Handover checklist
 

@@ -51,7 +51,7 @@ module.exports = async function build() {
   d.table(s, ['ID', 'Category', 'Requirement', 'Measured by', 'Status'], [
     ['NFR-01', 'Data freshness', 'Current data on load; Refresh; "updated X ago"', 'Cache 30 s; alerts every 5 min', 'Built'],
     ['NFR-03', 'Performance: load', 'Login screen loads quickly', 'Main bundle 83 kB compressed', 'Built'],
-    ['NFR-04', 'Performance: API', 'Inventory < 200 ms; KPIs < 1.5 s', 'Measured ~20 ms and ~0.7 s', 'Built'],
+    ['NFR-04', 'Performance: API', 'Inventory < 200 ms; KPIs < 1.5 s', 'Measured ~97 ms and ~0.53 s', 'Built'],
     ['NFR-05', 'Security: login', 'Hashed passwords; expiring tokens; generic errors', 'bcrypt; JWT HS256', 'Built'],
     ['NFR-06', 'Security: access', 'Role and location checks on every request', 'API tests for forbidden cases', 'Built'],
     ['NFR-07', 'Security: input', 'All input validated; one error format', 'Zod; { error: { code, message } }', 'Built'],
@@ -60,7 +60,7 @@ module.exports = async function build() {
     ['NFR-10', 'Accessibility', 'WCAG 2.2 AA', 'axe: 0 violations, in npm test', 'Built'],
     ['NFR-11', 'Responsiveness', 'Desktop, tablet and phone', '1440, 1100, 768, 375 px', 'Built'],
     ['NFR-12', 'Reliability: AI', 'Works with no key; falls back if LLM fails', 'Tested', 'Built'],
-    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '196 tests; strict TypeScript', 'Built'],
+    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '203 tests; strict TypeScript', 'Built'],
   ], { colW: [0.95, 1.95, 4.2, 3.73, 1.3], rowH: 0.41, fontSize: 11.5, statusCols: [4] });
 
   d.section('KPI dictionary');
@@ -71,10 +71,10 @@ module.exports = async function build() {
     ['Low-stock items', '0 < available <= reorder point', 'High if available <= half the reorder point'],
     ['Out-of-stock items', 'Available = 0', 'Always High'],
     ['Overstock items', 'On hand > max stock', 'Medium if > 1.5 x max, else Low'],
-    ['Inventory turnover', 'COGS in 30 days / average daily stock value x 365 / 30', 'Investigate if < 8 times a year (now 17.1)'],
+    ['Inventory turnover', 'COGS in 30 days / average daily stock value x 365 / 30', 'Investigate if < 8 times a year (now 20.5)'],
     ['Days of cover', 'Available / average daily units sold (30 days)', '7 days or less = at risk'],
     ['Suggested reorder', 'If low: max - available, in packs of 5 (min 5)', '-'],
-    ['Stockout rate', 'Out-of-stock items / all items x 100', 'Investigate if > 3% (now 3.9%)'],
+    ['Stockout rate', 'Out-of-stock items / all items x 100', 'Investigate if > 3% (now 5.4%)'],
   ], { colW: [2.4, 5.6, 4.13], rowH: 0.5, fontSize: 12 });
 
   s = content('Stock status rules (checked in this order)', null, 'Status is calculated, never stored, so it cannot go out of date. The same rule feeds every page, the alerts and the AI.');

@@ -67,7 +67,7 @@ module.exports = async function build() {
     ['loc', 'item', 'holds  1 : many'], ['prod', 'item', 'stocked as  1 : many'], ['item', 'alert', 'raises  1 : many'],
     ['loc', 'user', 'manages  0..1 : many'], ['prod', 'mov', 'records  1 : many'],
   ]);
-  text(s, 'Demo volumes: 6 locations · 120 products · 720 inventory items · 69,504 movements (90 days) · 226 alerts · 3 users', { x: 0.6, y: 6.15, w: 12.13, h: 0.4, fontSize: 12.5, color: MUTED, align: 'center' });
+  text(s, 'Demo volumes: 18 locations · 180 products · 2,241 inventory items · 211,399 movements (90 days) · 679 alerts · 3 users. 5 warehouses stock all 180 products; each of 13 stores carries its own range (71 to 154). StockMovement has 2 covering indexes for the dashboard queries.', { x: 0.6, y: 6.1, w: 12.13, h: 0.6, fontSize: 11.5, color: MUTED, align: 'center' });
 
   s = content('Data rules and integrity controls', null, 'Controls that stop bad data getting into the numbers.');
   d.table(s, ['Rule', 'Where it is enforced', 'Why'], [

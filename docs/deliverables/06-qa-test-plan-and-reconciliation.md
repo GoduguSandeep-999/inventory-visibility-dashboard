@@ -5,7 +5,7 @@
 | **Document** | QA Test Plan, Reconciliation & Bug Report (Deliverable 6 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Build tested** | Git commit `8398804` (+ docs) · demo dataset from `npm run seed` |
-| **Result** | ✅ **196 / 196 automated tests pass · 17 / 17 reconciliation checks at 0% variance · 0 open P0/P1 bugs** |
+| **Result** | ✅ **203 / 203 automated tests pass · 29 / 29 reconciliation checks at 0% variance · 0 open P0/P1 bugs** |
 
 ---
 
@@ -20,7 +20,8 @@
 | Manual / exploratory | Browser at 1440, 1100, 768 and 375 px | Visual layout, responsiveness, end-to-end flows per role | Section 2 "Manual" rows |
 | Data reconciliation | SQL on the database vs API results | Dashboard numbers equal the source data | Section 3 |
 
-Test data: the deterministic seed (6 locations, 120 products, 720 items, 69,504 movements). API tests
+Test data: the deterministic seed (18 locations: 5 warehouses and 13 stores; 180 products; 2,241 items;
+2,11,399 movements). Warehouses stock every product and each store its own range. API tests
 run against `server/prisma/test.db`, rebuilt before every run, never the dev database.
 
 ## 2. Test case table
@@ -39,10 +40,10 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-05 | Dashboard KPIs | Planner | Open Dashboard | 6 KPI cards with change vs 30 days ago; counts equal the inventory filters | `dashboard.api.test`, `DashboardPage.test` | ✅ Pass |
 | TC-06 | 90-day trend | Planner | Open Dashboard | 90 points; last point = current stock value | `dashboard.api.test` | ✅ Pass |
 | TC-07 | Top 5 at-risk | Planner | Open Dashboard | ≤ 5 items, out of stock first, then lowest days of cover | `dashboard.api.test`, `calculations.test` | ✅ Pass |
-| TC-08 | SKU search | Planner | Search "rice" / "gro-001" | 6 rows each (one per location), case-insensitive | `inventory.api.test`, Manual | ✅ Pass |
+| TC-08 | SKU search | Planner | Search "rice" / "gro-001" | One row per location that stocks the product, case-insensitive | `inventory.api.test`, Manual | ✅ Pass |
 | TC-09 | Filters + sort + paging | Planner | status=Low, sort by days of cover; page 2 | Only Low items; sorted; 10 per page, correct totals | `inventory.api.test`, `inventoryParams.test` | ✅ Pass |
-| TC-10 | CSV export | Planner | Filter Grocery → Export CSV | File with header + 120 rows; opens in Excel | `inventory.api.test`, Manual | ✅ Pass |
-| TC-11 | Product drill-down | Planner | Open Sugar 1kg | 6 locations; totals = sum of rows; days of cover 8.0; history ends at current stock | `products.api.test`, Manual | ✅ Pass |
+| TC-10 | CSV export | Planner | Filter Grocery → Export CSV | File with header + 378 rows; opens in Excel | `inventory.api.test`, Manual | ✅ Pass |
+| TC-11 | Product drill-down | Planner | Open Sugar 1kg | 14 of 18 locations (the ones that stock it); totals = sum of rows; days of cover 17.7 overall, 0 at Delhi North Warehouse (out of stock); history ends at current stock | `products.api.test`, Manual | ✅ Pass |
 | TC-12 | Alerts generated automatically | Item crosses reorder point / max | Run alert sync | Alert created with correct type and severity; cleared problem auto-resolved | `stockRules.test` | ✅ Pass |
 | TC-13 | Acknowledge alert | Open alert | Acknowledge | Status Acknowledged; counts and sidebar badge update | `alerts.api.test`, `alerts.test`, Manual | ✅ Pass |
 | TC-14 | Resolve alert | Planner, open alert | Resolve → Confirm | Status Resolved; resolving again → 409 | `alerts.api.test`, `alerts.test`, Manual | ✅ Pass |
@@ -58,30 +59,30 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 
 | ID | Scenario | Role | Expected result | Covered by | Result |
 |---|---|---|---|---|---|
-| TC-30 | Inventory scope | Manager | Sees only own location (120 of 720 items) | `inventory.api.test` | ✅ Pass |
+| TC-30 | Inventory scope | Manager | Sees only own store's range (154 of 2,241 items) | `inventory.api.test` | ✅ Pass |
 | TC-31 | Request another location | Manager | `?locationId=1` → 403 FORBIDDEN | `inventory.api.test`, `calculations.test` | ✅ Pass |
-| TC-32 | Export scope | Manager | CSV contains only own location (60 rows) | `inventory.api.test` | ✅ Pass |
+| TC-32 | Export scope | Manager | CSV contains only own location (154 rows unfiltered) | `inventory.api.test` | ✅ Pass |
 | TC-33 | Dashboard / trends scope | Manager | KPIs and charts for own store only | `dashboard.api.test` | ✅ Pass |
-| TC-34 | Product scope | Manager | Product page shows own location only | `products.api.test` | ✅ Pass |
+| TC-34 | Product scope | Manager | Product page shows own location only; a product the store doesn't stock → 404 | `products.api.test` | ✅ Pass |
 | TC-35 | Resolve not allowed | Manager | Resolve → 403; button not shown in UI | `alerts.api.test`, `alerts.test` | ✅ Pass |
 | TC-36 | Other store's alert | Manager | Acknowledge another store's alert → 404 (existence not revealed) | `alerts.api.test` | ✅ Pass |
 | TC-37 | AI scope | Manager | AI uses own store data even if another city is named | `ai.api.test` | ✅ Pass |
-| TC-38 | Full access | Planner, OpsHead | All 720 items; can resolve | `inventory.api.test`, `alerts.api.test` | ✅ Pass |
+| TC-38 | Full access | Planner, OpsHead | All 2,241 items; can resolve | `inventory.api.test`, `alerts.api.test` | ✅ Pass |
 | TC-39 | No token | — | Every endpoint except login → 401 | `app.test`, `auth.api.test` | ✅ Pass |
 
 ### 2.3 Edge cases
 
 | ID | Scenario | Expected result | Covered by | Result |
 |---|---|---|---|---|
-| TC-50 | **Negative stock adjustments** (damage/shrinkage) | Reduce on-hand; on-hand never below 0; available clamps at 0 | `stockRules.test` ("never goes below zero"); reconciliation: 281 negative adjustments in data, 0 negative balances | ✅ Pass |
-| TC-51 | **Zero-quantity SKUs** | Status Out of stock; days of cover 0, or "No recent sales" if nothing sold | `stockRules.test`, `calculations.test`; 14 such items in data | ✅ Pass |
+| TC-50 | **Negative stock adjustments** (damage/shrinkage) | Reduce on-hand; on-hand never below 0; available clamps at 0 | `stockRules.test` ("never goes below zero"); reconciliation: 1,659 negative adjustments in data, 0 negative balances | ✅ Pass |
+| TC-51 | **Zero-quantity SKUs** | Status Out of stock; days of cover 0, or "No recent sales" if nothing sold | `stockRules.test`, `calculations.test`; 120 such items in data | ✅ Pass |
 | TC-52 | Reserved ≥ on hand | Treated as Out of stock (nothing available to sell) | `stockRules.test` | ✅ Pass |
 | TC-53 | Boundary values | Available = reorder point → Low; on hand = max → Healthy; max + 1 → Overstock | `stockRules.test` | ✅ Pass |
 | TC-54 | **Duplicate records** | Database refuses a second row for the same product + location | Unique constraint; reconciliation: 0 duplicates | ✅ Pass |
 | TC-55 | **Null supplier dates** | N/A: the model has no supplier date fields; `supplier` is required (never null) | Schema review | N/A |
 | TC-56 | **Stale sync job** | Alert sync failure is logged and retried next cycle; the transaction leaves alerts unchanged | Code review; a stale-data banner for source syncs is Phase 2 | 🟡 Partial |
 | TC-57 | Invalid input | `status=Banana`, `page=0`, `pageSize=1000`, bad JSON, `question=""` → 400 with a clear message | `inventory.api.test`, `app.test`, `ai.api.test` | ✅ Pass |
-| TC-58 | Transfers balance | Each transfer's − and + rows sum to 0 | Reconciliation: 1,154 transfers, 0 unbalanced | ✅ Pass |
+| TC-58 | Transfers balance | Each transfer's − and + rows sum to 0 | Reconciliation: 4,219 transfers, 0 unbalanced | ✅ Pass |
 | TC-59 | Formula / CSV injection | Text starting `= + - @` is neutralised in CSV | `calculations.test` | ✅ Pass |
 
 ## 3. Data reconciliation
@@ -123,37 +124,54 @@ SELECT reference FROM StockMovement WHERE type = 'Transfer' GROUP BY reference H
 | Money totals | ≤ **₹1 per row** and ≤ **0.01%** of the total | Rounding to whole rupees in charts |
 | Future ERP comparisons (Phase 2) | ≤ **0.5%** of units per location, explained line by line | Timing differences between sync runs |
 
-### 3.3 Results: run on 11 Dec 2026 (all locations)
+### 3.3 Results: run on 15 Dec 2026 (all locations)
+
+Dataset: 18 locations (5 warehouses, 13 stores), 180 products, 2,241 stock lines (warehouses stock
+every product; each store carries its own range).
 
 | # | Check | Dashboard / API | SQL | Variance | Result |
 |---|---|---|---|---|---|
-| 1 | Total stock value | ₹2,26,66,286 | ₹2,26,66,286 | 0 | ✅ |
-| 2 | SKUs in stock | 120 | 120 | 0 | ✅ |
-| 3 | Low-stock items | 87 | 87 | 0 | ✅ |
-| 4 | Out-of-stock items | 34 | 34 | 0 | ✅ |
-| 5 | Overstock items | 75 | 75 | 0 | ✅ |
-| 6 | Healthy items | 524 | 524 | 0 | ✅ |
-| 7 | Bengaluru stock value (Manager view) | ₹29,76,170 | ₹29,76,170 | 0 | ✅ |
-| 8 | Open alerts | 125 | 125 | 0 | ✅ |
-| 9 | Acknowledged alerts | 71 | 71 | 0 | ✅ |
+| 1 | Total stock value | ₹5,20,96,326 | ₹5,20,96,326 | 0 | ✅ |
+| 2 | SKUs in stock | 180 | 180 | 0 | ✅ |
+| 3 | Low-stock items | 256 | 256 | 0 | ✅ |
+| 4 | Out-of-stock items | 120 | 120 | 0 | ✅ |
+| 5 | Overstock items | 273 | 273 | 0 | ✅ |
+| 6 | Healthy items | 1,592 | 1,592 | 0 | ✅ |
+| 7 | Bengaluru stock value (Manager view) | ₹33,98,410 | ₹33,98,410 | 0 | ✅ |
+| 8 | Open alerts | 474 | 474 | 0 | ✅ |
+| 9 | Acknowledged alerts | 175 | 175 | 0 | ✅ |
 | 10 | Resolved alerts | 30 | 30 | 0 | ✅ |
-| 11 | Almonds 500g (GRO-008), units on hand, all locations | 817 | 817 | 0 | ✅ |
+| 11 | Almonds 500g (GRO-008), units on hand, all locations (12 locations) | 1,340 | 1,340 | 0 | ✅ |
 
-**By location** (value at cost / units on hand):
+**By location** (value at cost / units on hand), largest first:
 
 | Location | Dashboard value | SQL value | Dashboard units | SQL units | Variance |
 |---|---|---|---|---|---|
-| Mumbai Central Warehouse | ₹71,87,372 | ₹71,87,372 | 34,785 | 34,785 | 0 |
-| Delhi North Warehouse | ₹61,93,314 | ₹61,93,314 | 24,218 | 24,218 | 0 |
-| Bengaluru Indiranagar Store | ₹29,76,170 | ₹29,76,170 | 14,983 | 14,983 | 0 |
-| Pune Koregaon Park Store | ₹22,42,908 | ₹22,42,908 | 10,328 | 10,328 | 0 |
-| Chennai T. Nagar Store | ₹20,55,848 | ₹20,55,848 | 9,199 | 9,199 | 0 |
-| Kolkata Park Street Store | ₹20,10,674 | ₹20,10,674 | 8,815 | 8,815 | 0 |
+| Mumbai Central Warehouse | ₹87,72,308 | ₹87,72,308 | 41,057 | 41,057 | 0 |
+| Delhi North Warehouse | ₹65,22,879 | ₹65,22,879 | 32,068 | 32,068 | 0 |
+| Hyderabad Gachibowli Warehouse | ₹59,26,456 | ₹59,26,456 | 28,780 | 28,780 | 0 |
+| Lucknow Amausi Warehouse | ₹54,95,993 | ₹54,95,993 | 26,308 | 26,308 | 0 |
+| Ahmedabad Naroda Warehouse | ₹54,30,253 | ₹54,30,253 | 26,333 | 26,333 | 0 |
+| Bengaluru Indiranagar Store | ₹33,98,410 | ₹33,98,410 | 14,243 | 14,243 | 0 |
+| Pune Koregaon Park Store | ₹23,03,283 | ₹23,03,283 | 11,372 | 11,372 | 0 |
+| Chennai T. Nagar Store | ₹20,50,415 | ₹20,50,415 | 9,213 | 9,213 | 0 |
+| Kolkata Park Street Store | ₹17,02,385 | ₹17,02,385 | 6,796 | 6,796 | 0 |
+| Jaipur MI Road Store | ₹16,66,927 | ₹16,66,927 | 8,009 | 8,009 | 0 |
+| Chandigarh Sector 17 Store | ₹15,32,963 | ₹15,32,963 | 8,376 | 8,376 | 0 |
+| Surat Adajan Store | ₹13,93,996 | ₹13,93,996 | 6,525 | 6,525 | 0 |
+| Kochi MG Road Store | ₹13,57,046 | ₹13,57,046 | 5,388 | 5,388 | 0 |
+| Indore Vijay Nagar Store | ₹11,33,536 | ₹11,33,536 | 5,610 | 5,610 | 0 |
+| Nagpur Sitabuldi Store | ₹10,56,176 | ₹10,56,176 | 3,279 | 3,279 | 0 |
+| Coimbatore RS Puram Store | ₹8,71,461 | ₹8,71,461 | 3,907 | 3,907 | 0 |
+| Bhubaneswar Saheed Nagar Store | ₹8,28,145 | ₹8,28,145 | 3,388 | 3,388 | 0 |
+| Guwahati Paltan Bazaar Store | ₹6,53,694 | ₹6,53,694 | 3,268 | 3,268 | 0 |
 
-**Integrity:** 0 duplicate item rows · 0 negative or over-reserved quantities · 1,154 transfers, 0 unbalanced ·
-34 zero-quantity items (all correctly shown as Out of stock).
+Warehouses hold ₹3,21,47,889 (61.7%) of stock value; stores ₹1,99,48,437 (38.3%).
 
-**Conclusion:** 17 / 17 checks reconcile with **0 variance**.
+**Integrity:** 0 duplicate item rows · 0 negative or over-reserved quantities · 4,219 transfers, 0 unbalanced ·
+120 zero-quantity items (all correctly shown as Out of stock).
+
+**Conclusion:** 29 / 29 checks (11 headline + 18 locations) reconcile with **0 variance**.
 
 ### 3.4 Reconciliation audit template (for future runs)
 
@@ -197,9 +215,9 @@ SELECT reference FROM StockMovement WHERE type = 'Transfer' GROUP BY reference H
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | All automated tests pass (`npm test`) | ✅ 196 / 196 |
+| 1 | All automated tests pass (`npm test`) | ✅ 203 / 203 |
 | 2 | 0 open P0 and P1 bugs | ✅ |
-| 3 | Reconciliation: all checks within variance rules | ✅ 17 / 17, 0 variance |
+| 3 | Reconciliation: all checks within variance rules | ✅ 29 / 29, 0 variance |
 | 4 | Each role (Planner, Manager, OpsHead) completes its key tasks unaided in UAT | ☐ Pending UAT session |
 | 5 | Accessibility: 0 axe violations | ✅ |
 | 6 | KPI formulas signed off by Finance (`02` §7) | ☐ Pending |

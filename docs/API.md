@@ -103,17 +103,17 @@ GET /api/dashboard/kpis
   "asOf": "2026-12-05T06:21:23.322Z",
   "periodDays": 30,
   "kpis": {
-    "totalSkus":         { "value": 60,       "previous": 60,       "change": 0,       "changePercent": 0 },
-    "totalStockValue":   { "value": 22666286, "previous": 19564600, "change": 3101686, "changePercent": 15.9 },
-    "lowStockItems":     { "value": 39,       "previous": 65,       "change": -26,     "changePercent": -40 },
-    "outOfStockItems":   { "value": 14,       "previous": 1,        "change": 13,      "changePercent": 1300 },
-    "overstockItems":    { "value": 46,       "previous": 16,       "change": 30,      "changePercent": 187.5 },
-    "inventoryTurnover": { "value": 20.4,     "previous": 27.5,     "change": -7.1,    "changePercent": -25.8 }
+    "totalSkus":         { "value": 180,      "previous": 180,      "change": 0,       "changePercent": 0 },
+    "totalStockValue":   { "value": 52096326, "previous": 45341841, "change": 6754485, "changePercent": 14.9 },
+    "lowStockItems":     { "value": 256,      "previous": 486,      "change": -230,    "changePercent": -47.3 },
+    "outOfStockItems":   { "value": 120,      "previous": 15,       "change": 105,     "changePercent": 700 },
+    "overstockItems":    { "value": 273,      "previous": 105,      "change": 168,     "changePercent": 160 },
+    "inventoryTurnover": { "value": 20.5,     "previous": 26.0,     "change": -5.5,    "changePercent": -21.2 }
   },
   "topAtRisk": [
     {
       "id": 226, "productId": 38, "sku": "GRO-002", "productName": "Toor Dal 1kg", "category": "Grocery",
-      "locationId": 4, "locationName": "Chennai T. Nagar Store", "locationType": "Store",
+      "locationId": 7, "locationName": "Chennai T. Nagar Store", "locationType": "Store",
       "quantityOnHand": 0, "quantityReserved": 0, "available": 0, "reorderPoint": 114, "maxStock": 406,
       "unitCost": 110, "unitPrice": 165, "stockValue": 0, "status": "OutOfStock",
       "avgDailyOutbound": 13.63, "daysOfCover": 0, "suggestedReorderQty": 405, "…": "…"
@@ -135,20 +135,21 @@ Query: `locationId?`.
 ```json
 {
   "stockValueTrend": [
-    { "date": "2026-12-04", "value": 13284842, "units": 39946 },
-    { "date": "2026-12-11", "value": 22666286, "units": 46886 }
+    "…",
+    { "date": "2026-12-15", "value": 52096326, "units": 243920 }
   ],
   "healthByCategory": [
-    { "category": "Apparel",            "Healthy": 74, "Low": 23, "OutOfStock": 7, "Overstock": 16 },
-    { "category": "Beverages & Snacks", "Healthy": 95, "Low": 11, "OutOfStock": 4, "Overstock": 10 }
+    { "category": "Apparel",            "Healthy": 282, "Low": 45, "OutOfStock": 21, "Overstock": 38 },
+    { "category": "Beverages & Snacks", "Healthy": 257, "Low": 40, "OutOfStock": 10, "Overstock": 49 }
   ],
   "stockByLocation": [
-    { "locationId": 1, "locationName": "Mumbai Central Warehouse", "locationType": "Warehouse", "units": 14115, "value": 4403408 },
-    { "locationId": 2, "locationName": "Delhi North Warehouse",    "locationType": "Warehouse", "units": 12337, "value": 4361920 }
+    { "locationId": 1, "locationName": "Mumbai Central Warehouse", "locationType": "Warehouse", "units": 41057, "value": 8772308 },
+    { "locationId": 2, "locationName": "Delhi North Warehouse",    "locationType": "Warehouse", "units": 32068, "value": 6522879 }
   ]
 }
 ```
 `stockValueTrend` has 90 points (oldest first); the last point equals today's stock value.
+`stockByLocation` has one row per location you may see (18 for a Planner, 1 for a Manager).
 
 ---
 
@@ -178,7 +179,7 @@ GET /api/inventory?status=Low&sort=daysOfCover&pageSize=1
     {
       "id": 238, "productId": 40, "sku": "GRO-004", "productName": "Whole Wheat Atta 10kg",
       "category": "Grocery", "supplier": "Sunrise Staples",
-      "locationId": 4, "locationName": "Chennai T. Nagar Store", "locationType": "Store",
+      "locationId": 7, "locationName": "Chennai T. Nagar Store", "locationType": "Store",
       "quantityOnHand": 13, "quantityReserved": 0, "available": 13, "reorderPoint": 63, "maxStock": 225,
       "unitCost": 340, "unitPrice": 489, "stockValue": 4420, "status": "Low",
       "avgDailyOutbound": 10.3, "daysOfCover": 1.3, "suggestedReorderQty": 210,
@@ -226,13 +227,15 @@ text starting with `= + - @` is prefixed with `'` (CSV-injection protection).
 
 ### GET /products/:id
 
-Query: `locationId?`. `404` if the product doesn't exist **or** isn't stocked at your location.
+Query: `locationId?`. `404` if the product doesn't exist **or** isn't stocked at your location (each
+store carries its own range, so a Store Manager gets `404` for a product their store doesn't stock).
+`locations` lists only the locations that stock the product.
 
 ```http
 GET /api/products/44
 ```
 
-`200 OK` (`locations` shortened to 1 of 6)
+`200 OK` (`locations` shortened to 1 of 12)
 ```json
 {
   "product": { "id": 44, "sku": "GRO-008", "name": "Almonds 500g", "category": "Grocery", "supplier": "Sunrise Staples", "unitCost": 380, "unitPrice": 599 },
@@ -242,7 +245,7 @@ GET /api/products/44
   },
   "locations": [
     {
-      "id": 261, "locationId": 3, "locationName": "Bengaluru Indiranagar Store", "locationType": "Store",
+      "id": 261, "locationId": 6, "locationName": "Bengaluru Indiranagar Store", "locationType": "Store",
       "quantityOnHand": 66, "quantityReserved": 6, "available": 60, "reorderPoint": 51, "maxStock": 181,
       "status": "Healthy", "avgDailyOutbound": 7.5, "daysOfCover": 8, "suggestedReorderQty": 0, "…": "…"
     }
@@ -267,7 +270,7 @@ GET /api/products/44/movements?days=7
     { "date": "2026-12-05", "inbound": 0, "outbound": 44, "transferIn": 0, "transferOut": 0, "adjustment": 141, "stockLevel": 429 }
   ],
   "recent": [
-    { "id": 25499, "type": "Outbound", "quantity": -7, "timestamp": "2026-12-05T06:19:22.227Z", "reference": "SO-20261205-PUN", "locationId": 5, "locationName": "Pune Koregaon Park Store" }
+    { "id": 25499, "type": "Outbound", "quantity": -7, "timestamp": "2026-12-05T06:19:22.227Z", "reference": "SO-20261205-PUN", "locationId": 8, "locationName": "Pune Koregaon Park Store" }
   ]
 }
 ```
@@ -290,7 +293,7 @@ GET /api/alerts?status=Open&severity=High
 `200 OK` (alerts shortened)
 ```json
 {
-  "summary": { "open": 125, "acknowledged": 71, "resolved": 30, "high": 59, "medium": 106, "low": 31 },
+  "summary": { "open": 474, "acknowledged": 175, "resolved": 30, "high": 225, "medium": 286, "low": 138 },
   "alerts": [
     {
       "id": 37, "type": "LowStock", "severity": "High", "status": "Open",
@@ -341,12 +344,14 @@ same problem on that item isn't re-raised for 24 hours (a worse problem still is
 
 ### GET /locations
 
-Returns the locations you may see (Managers get one). Warehouses first.
+Returns the locations you may see (18 for Planners and Operations Heads: 5 warehouses and 13 stores;
+Managers get one). Warehouses first.
 ```json
 [
   { "id": 2, "name": "Delhi North Warehouse",    "type": "Warehouse", "city": "Delhi",  "region": "North" },
   { "id": 1, "name": "Mumbai Central Warehouse", "type": "Warehouse", "city": "Mumbai", "region": "West" },
-  { "id": 3, "name": "Bengaluru Indiranagar Store", "type": "Store", "city": "Bengaluru", "region": "South" },
+  "…",
+  { "id": 6, "name": "Bengaluru Indiranagar Store", "type": "Store", "city": "Bengaluru", "region": "South" },
   "…"
 ]
 ```
@@ -354,7 +359,7 @@ Returns the locations you may see (Managers get one). Warehouses first.
 ### GET /categories
 
 ```json
-["Apparel", "Electronics", "Grocery", "Home & Kitchen", "Personal Care"]
+["Apparel", "Beverages & Snacks", "Electronics", "Grocery", "Home & Kitchen", "Personal Care"]
 ```
 
 ---
@@ -384,14 +389,14 @@ Content-Type: application/json
 `200 OK` (`basedOn` shortened)
 ```json
 {
-  "answer": "Inventory summary for All locations on 2026-12-11:
-- Stock value is ₹2.27 Cr (+15.9% vs 30 days ago) across 120 SKUs in stock.
-- Out of stock: 34 (30 days ago: 7). Low stock: 87 (30 days ago: 172). Overstock: 75 (30 days ago: 31).
-- Alerts: 125 open, 71 acknowledged, 59 of them high severity.
-- Inventory turnover is 20.4 times a year (previous period: 27.5).
-- Most urgent: Sugar 1kg at Mumbai Central Warehouse (0 days of cover); …
-- Biggest overstock: Mechanical Keyboard at Delhi North Warehouse (₹2,70,600 above max); …
-- Apparel has the most items needing attention (46).
+  "answer": "Inventory summary for All locations on 2026-12-15:
+- Stock value is ₹5.21 Cr (+14.9% vs 30 days ago) across 180 SKUs in stock.
+- Out of stock: 120 (30 days ago: 15). Low stock: 256 (30 days ago: 486). Overstock: 273 (30 days ago: 105).
+- Alerts: 474 open, 175 acknowledged, 225 of them high severity.
+- Inventory turnover is 20.5 times a year (previous period: 26.0).
+- Most urgent: Sugar 1kg at Delhi North Warehouse (0 days of cover); …
+- Biggest overstock: …
+- Personal Care has the most items needing attention (119).
 Suggested focus: reorder the out-of-stock and low items above first, then review overstocked items before placing new orders for them.",
   "provider": "mock",
   "model": null,
@@ -403,9 +408,9 @@ Suggested focus: reorder the out-of-stock and low items above first, then review
     "itemCount": 10,
     "totalMatching": 10,
     "metrics": [
-      { "label": "Total stock value (at cost)", "value": "₹2.27 Cr" },
-      { "label": "Stock value change vs 30 days ago", "value": "+15.9%" },
-      { "label": "SKUs in stock", "value": "60" },
+      { "label": "Total stock value (at cost)", "value": "₹5.21 Cr" },
+      { "label": "Stock value change vs 30 days ago", "value": "+14.9%" },
+      { "label": "SKUs in stock", "value": "180" },
       "…"
     ],
     "items": [
@@ -434,7 +439,7 @@ Content-Type: application/json
 `200 OK` (answer and items shortened)
 ```json
 {
-  "answer": "8 items are overstocked, with ₹7,40,540 held above max stock. Largest excess first:\n- Mechanical Keyboard at Delhi North Warehouse: 221 on hand vs max 98 (123 units, ₹2,70,600 above max)\n- 27\" LED Monitor at Kolkata Park Street Store: 24 on hand vs max 13 (11 units, ₹1,26,500 above max)\n- …\nConsider pausing reorders for these items or transferring surplus to locations that are running low.\nShowing the top 5 of 8. The full list is in the data used below.",
+  "answer": "41 items are overstocked, with ₹13,10,190 held above max stock. Largest excess first:\n- 27\" LED Monitor at Nagpur Sitabuldi Store: 21 on hand vs max 10 (11 units, ₹1,26,500 above max)\n- Mechanical Keyboard at Mumbai Central Warehouse: 172 on hand vs max 120 (52 units, ₹1,14,400 above max)\n- …\nConsider pausing reorders for these items or transferring surplus to locations that are running low.\nShowing the top 5 of 41. The full list is in the data used below.",
   "provider": "mock",
   "model": null,
   "usedFallback": false,
@@ -442,14 +447,15 @@ Content-Type: application/json
   "basedOn": {
     "description": "Overstocked items in Electronics (largest excess value first)",
     "scope": "All locations",
-    "itemCount": 8,
-    "totalMatching": 8,
+    "itemCount": 25,
+    "totalMatching": 41,
     "metrics": [
-      { "label": "Matching items", "value": "8" },
-      { "label": "Value above max stock (at cost)", "value": "₹7,40,540" }
+      { "label": "Matching items", "value": "41" },
+      { "label": "Value above max stock (at cost)", "value": "₹13,10,190" }
     ],
     "items": [
-      { "productId": 2, "sku": "ELE-002", "productName": "Mechanical Keyboard", "category": "Electronics", "locationName": "Delhi North Warehouse", "status": "Overstock", "onHand": 221, "available": 219, "reorderPoint": 25, "maxStock": 98, "avgDailySales": 1.87, "daysOfCover": 117.1, "suggestedReorderQty": 0, "stockValue": 486200, "unitPrice": 3499, "excessUnits": 123, "excessValue": 270600 },
+      "…",
+      { "productId": 2, "sku": "ELE-002", "productName": "Mechanical Keyboard", "category": "Electronics", "locationName": "Mumbai Central Warehouse", "status": "Overstock", "onHand": 172, "maxStock": 120, "excessUnits": 52, "excessValue": 114400, "…": "…" },
       "…"
     ]
   },

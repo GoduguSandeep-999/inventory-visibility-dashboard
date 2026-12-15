@@ -88,7 +88,10 @@ model StockMovement {
 
   @@index([productId, timestamp])
   @@index([locationId, timestamp])
-  @@index([timestamp])
+  // Covering indexes for the dashboard and inventory totals: SQLite answers "sum of movements
+  // since date X" from the index alone, without reading ~200,000 table rows.
+  @@index([timestamp, type, productId, locationId, quantity])
+  @@index([type, timestamp, productId, locationId, quantity])
 }
 
 /// A stock problem that someone should look at. Created automatically by the

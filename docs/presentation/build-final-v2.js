@@ -74,7 +74,7 @@ async function iconData(Icon, hex, px = 256) {
   pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  11 Dec 2026';
+  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  15 Dec 2026';
 
   // ---------- layouts ----------
   pres.defineSlideMaster({
@@ -139,17 +139,17 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.OVAL, { x: 9.6, y: -1.8, w: 5.6, h: 5.6, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle 1' });
   s.addShape(S.OVAL, { x: 11.2, y: 4.6, w: 3.8, h: 3.8, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle 2' });
   s.addText('Inventory Visibility Dashboard', { placeholder: 'title' });
-  s.addText('A full-stack MVP that shows every team what is in stock across 6 locations, flags problems automatically, and explains them in plain English', { placeholder: 'body' });
+  s.addText('A full-stack MVP that shows every team what is in stock across 18 locations, flags problems automatically, and explains them in plain English', { placeholder: 'body' });
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
-  text(s, 'GenAI Internship  ·  Final presentation  ·  11 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
-  text(s, 'All stock data is simulated demo data for six fictional locations.', { x: 0.8, y: 6.55, w: 9, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
-  s.addNotes('Good [morning]. My project is the Inventory Visibility Dashboard: one place where planners, store managers and the operations head can see stock across six locations, get alerts before a shortage or overstock costs money, and ask questions in plain English. Everything you will see runs on simulated demo data.');
+  text(s, 'GenAI Internship  ·  Final presentation  ·  15 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
+  text(s, 'All stock data is simulated demo data for 18 fictional locations.', { x: 0.8, y: 6.55, w: 9, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
+  s.addNotes('Good [morning]. My project is the Inventory Visibility Dashboard: one place where planners, store managers and the operations head can see stock across eighteen locations, get alerts before a shortage or overstock costs money, and ask questions in plain English. Everything you will see runs on simulated demo data.');
 
   // ================= 2. Problem =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Teams cannot see stock problems in time', { placeholder: 'title' });
   const problems = [
-    [I.warehouse, '"Where is our stock?"', 'Each warehouse and store tracks its own stock. Nobody has one picture across all six locations.'],
+    [I.warehouse, '"Where is our stock?"', 'Each warehouse and store tracks its own stock. Nobody has one picture across all 18 locations.'],
     [I.warn, 'Found too late', 'Shortages are found when customers ask. Overstock is found when cash is already tied up.'],
     [I.sheet, 'Reports by hand', 'Stock reports are compiled from spreadsheets every week and are out of date when they are sent.'],
   ];
@@ -167,7 +167,7 @@ async function iconData(Icon, hex, px = 256) {
     { text: 'Inventory Planners, Store Managers and the Operations Head. Today each works from different spreadsheets and emails.' },
   ], { x: 1.7, y: 5.1, w: 10.85, h: 1.15, fontSize: 17, color: C.background1, valign: 'middle' });
   text(s, 'Source: project charter and SRS (docs/deliverables 01 and 02). The cost of the problem (lost sales, hours spent) is not measured yet.', { x: 0.6, y: 6.45, w: 12, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('The problem: stock is tracked separately at each of our six locations, so nobody sees the whole picture. Shortages are discovered when a customer asks, overstock when the cash is already tied up, and reports are built by hand. Three roles need the same truth but work from different spreadsheets. To be honest about it: we have not measured the cost yet; that is one of the next steps.');
+  s.addNotes('The problem: stock is tracked separately at each of our eighteen locations, so nobody sees the whole picture. Shortages are discovered when a customer asks, overstock when the cash is already tied up, and reports are built by hand. Three roles need the same truth but work from different spreadsheets. To be honest about it: we have not measured the cost yet; that is one of the next steps.');
 
   // ================= 3. Built / not built =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -181,7 +181,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Alert engine: ', 'low, out-of-stock and overstock, re-checked every 5 minutes'],
     ['Role-based access: ', '3 roles enforced by the server on all 16 API endpoints'],
     ['AI Insights: ', 'daily summary and Q&A built from fetched facts, with fallback'],
-    ['Simulated data: ', '6 locations, 120 products, 90 days, 69,504 movements'],
+    ['Simulated data: ', '18 locations, 180 products, 90 days, 2,11,399 movements'],
   ];
   for (const [i, [b, rest]] of built.entries()) {
     const y = 2.17 + i * 0.64;
@@ -212,7 +212,7 @@ async function iconData(Icon, hex, px = 256) {
   node(s, 0.9, 2.0, 2.55, 1.25, 'Web app (React)', 'Dashboard · Inventory · Product · Alerts · AI Insights');
   node(s, 3.95, 2.0, 2.55, 1.25, 'Express API  /api', 'JWT sign-in · Zod validation · role scope · 16 endpoints');
   node(s, 7.0, 2.0, 2.7, 1.25, 'Services (the rules)', 'stock rules · KPIs · inventory · alerts · AI', { fill: 'EEEFFB' });
-  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '6 tables · 720 stock positions · 69,504 movements', { fill: 'FBF1E4', line: 'D9B37A' });
+  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '6 tables · 2,241 stock positions · 2,11,399 movements', { fill: 'FBF1E4', line: 'D9B37A' });
   arrow(s, 3.45, 2.62, 3.95, 2.62, { name: 'Web to API' });
   arrow(s, 6.5, 2.62, 7.0, 2.62, { name: 'API to services' });
   arrow(s, 9.7, 2.62, 10.2, 2.62, { name: 'Services to DB' });
@@ -311,11 +311,11 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.RECTANGLE, { x: 0.56, y: 1.51, w: 8.08, h: 5.13, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
   s.addImage({ path: prodCrop, x: 0.6, y: 1.55, w: 8.0, h: 5.0, altText: 'Product page for Sugar 1kg', objectName: 'Product screenshot' });
   const steps = [
-    ['Flagged', 'Out of stock at Mumbai warehouse; low at Delhi warehouse'],
-    ['Drilled down', '1,188 available of 1,230 on hand, across 6 locations'],
-    ['Days of cover', '8.0 days at 148.4 units sold per day'],
-    ['Suggested reorder', '2,895 units: refill to max, in packs of 5'],
-    ['Stock value', '₹46,740 on hand at cost'],
+    ['Flagged', 'Out of stock at Delhi North Warehouse and Surat; low at Jaipur and Pune'],
+    ['Drilled down', '5,524 available of 5,689 on hand, at 14 of 18 locations'],
+    ['Days of cover', '17.7 days overall, but 0 at Delhi (sells ~32.2 a day)'],
+    ['Suggested reorder', '1,405 units for Delhi North (2,700 in total), packs of 5'],
+    ['Decide', 'Mumbai Central holds 2,168 (overstock): transfer to Delhi'],
     ['Act', 'acknowledge the alerts, reorder, then resolve'],
   ];
   s.addShape(S.LINE, { x: 9.27, y: 1.75, w: 0, h: 4.3, line: { color: ICE, width: 3 }, objectName: 'Timeline line' });
@@ -326,7 +326,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, sub, { x: 9.7, y: y + 0.28, w: 3.1, h: 0.5, fontSize: 12, color: C.accent6 });
   });
   text(s, 'Real screenshot of the running app with demo data. The figures match the reconciliation (deliverable 06).', { x: 0.6, y: 6.72, w: 12, h: 0.28, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Here is one real item end to end. Sugar 1kg is out of stock at the Mumbai warehouse and low at the Delhi warehouse. The product page shows 1,188 units available across six locations, which at about 148 units a day is 8 days of cover, and suggests ordering 2,895 units, refilling each location to its maximum in packs of five. The planner acknowledges the alerts, places the order and resolves them. I will show this live at the end.');
+  s.addNotes('Here is one real item end to end. Sugar 1kg is the number one at-risk item: it is out of stock at the Delhi North Warehouse and at the Surat store, and low at Jaipur and Pune. Overall the product page shows 5,524 units available at 14 of the 18 locations, about 311 sold a day, so 17.7 days of cover, worth 2,16,182 rupees at cost. That healthy-looking average hides the problem: Delhi has nothing and sells about 32 a day, so the suggested order there is 1,405 units, 2,700 across all locations. Meanwhile the Mumbai Central Warehouse is overstocked with 2,168 units, so the obvious decision is a transfer from Mumbai to Delhi. The planner acknowledges the alerts, places the transfer and reorder, and resolves them. I will show this live at the end.');
 
   // ================= 8. Trust =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -336,9 +336,9 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.RECTANGLE, { x: 1.38, y: 1.36, w: 10.58, h: 3.44, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
   s.addImage({ path: dashCrop, x: 1.42, y: 1.4, w: 10.5, h: 3.355, altText: 'Dashboard KPI cards', objectName: 'Dashboard screenshot' });
   const trust = [
-    ['₹2,26,66,286', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
-    ['17 / 17', 'Reconciliation checks with 0 variance: values, counts, alerts and one product', C.text2],
-    ['₹29,76,170', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
+    ['₹5,20,96,326', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
+    ['29 / 29', 'Reconciliation checks with 0 variance: 11 headline figures and all 18 locations', C.text2],
+    ['₹33,98,410', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
   ];
   for (const [i, [big, desc, col]] of trust.entries()) {
     const x = 0.6 + i * 4.1;
@@ -347,14 +347,14 @@ async function iconData(Icon, hex, px = 256) {
     text(s, desc, { x: x + 0.3, y: 5.78, w: 3.35, h: 0.75, fontSize: 12.5 });
   }
   text(s, 'Known gap: the KPI formulas are not yet signed off by Finance, and some KPIs change with the date, so figures are re-checked before each demo.', { x: 0.6, y: 6.7, w: 12.15, h: 0.3, fontSize: 11, italic: true, color: C.accent4 });
-  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 17 figures I wrote an independent SQL query and compared: total stock value, counts by status, alert counts, a single product, and the Bengaluru manager view. All 17 match with zero variance. The open point is that Finance has not yet signed off the KPI formulas.');
+  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 29 figures I wrote an independent SQL query and compared: 11 headline figures, such as total stock value, counts by status, alert counts, a single product and the Bengaluru manager view, plus the stock value of each of the 18 locations. All 29 match with zero variance. The open point is that Finance has not yet signed off the KPI formulas.');
 
   // ================= 9. Testing =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Testing: every rule and every role is checked', { placeholder: 'title' });
   const stats = [
-    ['196 / 196', 'Automated tests passed', '150 server + 46 client'],
-    ['17 / 17', 'Reconciliation checks', 'dashboard vs SQL, 0 variance'],
+    ['203 / 203', 'Automated tests passed', '157 server + 46 client'],
+    ['29 / 29', 'Reconciliation checks', 'dashboard vs SQL, 0 variance'],
     ['0', 'Accessibility violations', 'axe-core, WCAG 2.2 AA'],
     ['10 / 11', 'Bugs fixed', 'the open one is a Wi-Fi setting, not code'],
   ];
@@ -384,7 +384,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: x + 1.0, y: 3.98, w: 4.8, h: 0.6, fontSize: 16, bold: true, color: C.text2, valign: 'middle' });
     text(s, items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.3, y: 4.72, w: 5.45, h: 1.95, fontSize: 13, paraSpaceAfter: 6 });
   }
-  s.addNotes('196 automated tests pass: 150 on the server and 46 in the browser app. The reconciliation adds 17 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
+  s.addNotes('203 automated tests pass: 157 on the server and 46 in the browser app. The reconciliation adds 29 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
 
   // ================= 10. How I worked =================
   s = pres.addSlide({ masterName: 'CONTENT' });

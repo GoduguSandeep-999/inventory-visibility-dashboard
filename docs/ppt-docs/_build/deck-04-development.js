@@ -19,12 +19,12 @@ module.exports = async function build() {
   });
 
   d.section('Summary');
-  let s = content('Build at a glance', null, 'Figures counted from the repository on 11 Dec 2026.');
+  let s = content('Build at a glance', null, 'Figures counted from the repository on 15 Dec 2026.');
   d.stats(s, [
     { value: '7', label: 'feature areas delivered' },
     { value: '16', label: 'REST API endpoints' },
     { value: '~9,100', label: 'lines of application code (TypeScript)' },
-    { value: '196', label: 'automated tests, all passing', color: H.dk2 },
+    { value: '203', label: 'automated tests, all passing', color: H.dk2 },
   ], { h: 1.45 });
   d.stats(s, [
     { value: '3', label: 'user roles enforced by the server', color: '7B5CC4' },
@@ -37,7 +37,7 @@ module.exports = async function build() {
   s = content('Build plan as delivered (8 weekly increments)', null, 'Each increment ended with a working build, passing tests and a status report.');
   d.table(s, ['Week', 'Increment', 'What was delivered', 'Status'], [
     ['1', 'Project setup', 'npm workspaces monorepo; dev, test, seed, build scripts; vulnerable packages upgraded', 'Done'],
-    ['2', 'Database and seed', 'Prisma schema and migrations; deterministic 90-day simulation (69,504 movements)', 'Done'],
+    ['2', 'Database and seed', 'Prisma schema and migrations; deterministic 90-day simulation (211,399 movements)', 'Done'],
     ['3', 'API and security', 'JWT login, role and location scoping, Zod validation, Supertest API tests', 'Done'],
     ['4', 'Design system and shell', 'Reusable UI components, sidebar / drawer, top bar, location switcher', 'Done'],
     ['5', 'Core pages', 'Dashboard, Inventory explorer with CSV export, Product detail with charts', 'Done'],
@@ -85,9 +85,9 @@ module.exports = async function build() {
   s = content('How one request is processed', null, 'Example: a Store Manager opens Inventory filtered to Low stock.');
   d.flow(s, [
     { head: 'Browser', body: ['useInventory hook builds the query', 'TanStack Query checks its cache'] },
-    { head: 'Auth', body: ['requireAuth verifies the JWT', 'req.user = Manager, location 3'] },
+    { head: 'Auth', body: ['requireAuth verifies the JWT', 'req.user = Manager, location 6'] },
     { head: 'Validate', body: ['Zod checks the query', 'Bad values return 400'] },
-    { head: 'Scope', body: ['resolveLocationScope forces location 3', 'Another location returns 403'] },
+    { head: 'Scope', body: ['resolveLocationScope forces location 6', 'Another location returns 403'] },
     { head: 'Service', body: ['Reads items and 30-day sales', 'Works out status, cover, reorder'] },
     { head: 'Response', body: ['200 { items, page, total }', 'Old page stays visible while loading'] },
   ], { bodyH: 2.2, bodySize: 12 });
@@ -140,7 +140,7 @@ module.exports = async function build() {
       'npm.cmd install  -  install everything, create server/.env',
       'npm.cmd run seed  -  create the database with demo data',
       'npm.cmd run dev  -  API on 4000, web app on 5173',
-      'npm.cmd test  -  196 tests (server, client, accessibility)',
+      'npm.cmd test  -  203 tests (server, client, accessibility)',
       'npm.cmd run build  -  production build of both parts',
     ] });
 
@@ -148,11 +148,11 @@ module.exports = async function build() {
     entry: [
       'System design approved (IVD-SDLC-03)',
       'Repository and toolchain ready (Node.js, npm, Git)',
-      'Demo dataset rules agreed (6 locations, 120 products)',
+      'Demo dataset rules agreed (18 locations, 180 products)',
     ],
     exit: [
       'All "Must" user stories implemented',
-      'All automated tests pass (196 / 196)',
+      'All automated tests pass (203 / 203)',
       'Code reviewed against REVIEW_CHECKLIST.md',
       'No secrets in the repository',
       'Production build succeeds (npm run build)',

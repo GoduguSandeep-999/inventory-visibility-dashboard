@@ -2,7 +2,7 @@
 
 A requirement-by-requirement check of the project brief, with **how each item was verified**.
 Last full verification: **5 December 2026**, on a fresh copy of the project (no `node_modules`,
-no `.env`, no database).
+no `.env`, no database). Data figures and test counts refreshed for v1.3.0 on **15 Dec 2026**.
 
 Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 
@@ -11,8 +11,8 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Requirement | Status | How it was verified |
 |---|---|---|
 | `npm install` then `npm run dev` from the root starts both client and server | ✅ | Fresh copy: install (0 vulnerabilities, `server/.env` created automatically), then `npm run dev` → API `:4000` and web `:5173` both respond, proxy works, login works |
-| `npm run seed` loads demo data | ✅ | Fresh copy: 6 locations, 120 products, 720 items, 69,504 movements, 196 active alerts (deterministic) |
-| `npm test` passes | ✅ | Fresh copy: **196 tests** (150 server + 46 client), 0 failures; typecheck clean; production build clean |
+| `npm run seed` loads demo data | ✅ | 18 locations, 180 products, 2,241 items, 2,11,399 movements, 649 active alerts (deterministic; reseed takes about 1 minute) |
+| `npm test` passes | ✅ | **203 tests** (157 server + 46 client), 0 failures; typecheck clean; production build clean |
 | All 7 feature areas work with seeded data for all 3 roles | ✅ | Browser checks as Planner and Manager on every page; OpsHead verified through login, inventory and AI on the fresh copy; role rules covered by API tests |
 | UI polished and consistent on desktop and mobile | ✅ | Checked at 1280–1440, 1100, 768 (tablet) and 375 (phone): no sideways page scroll anywhere |
 | Architecture explainable from the docs alone | ✅ | `docs/ARCHITECTURE.md` (diagrams, folders, request flow, decisions), `API.md`, `AI_FEATURE.md` |
@@ -43,9 +43,9 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Requirement | Status | Notes |
 |---|---|---|
 | Location, Product, InventoryItem, StockMovement, Alert, User with the listed fields | ✅ | Plus `Alert.updatedAt/resolvedAt`; enum-like fields stored as validated strings (SQLite has no enums) |
-| 6 locations, 5 categories, ~60 products | ✅ | 2 warehouses + 4 stores; exceeded: 6 categories × 20 = 120 products |
+| 6 locations, 5 categories, ~60 products | ✅ | Exceeded: 18 locations (5 warehouses + 13 stores); 6 categories × 30 = 180 products, no name repeated; warehouses stock every product, each store its own range (2,241 stock lines) |
 | 90 days of stock movements | ✅ | Simulated trading: sales, reorders, transfers, adjustments |
-| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 524 / 87 / 34 / 75 |
+| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 1,592 / 256 / 120 / 273 |
 | One demo login per role, credentials in README | ✅ | |
 
 ## 4. Features
@@ -67,7 +67,7 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | "Ask your inventory" chat with the example questions | ✅ | 5 example chips |
 | AI answers only from our API's data; shows data used ("Based on 12 items…") | ✅ | Grounding by construction; tests check every named product is in `basedOn` |
 | Visible label: review AI output before acting | ✅ | Page banner + label under every answer |
-| **Roles**: Managers see only their location; only Planner/OpsHead resolve | ✅ | Server-enforced and tested |
+| **Roles**: Managers see only their location; only Planner/OpsHead resolve | ✅ | Server-enforced and tested; a product their store doesn't stock returns 404 |
 
 ## 5. API
 
@@ -109,5 +109,5 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 - ⚠️ AI rate limiter is in-memory (fine for one server; use Redis or similar for several).
 - ⚠️ The AI's question interpreter uses keyword rules; unusual phrasing falls back to an overview. Chat questions are independent (no follow-up memory). See `AI_FEATURE.md` § Limitations.
 - ⚠️ The real Claude integration is tested through the official SDK with a fake network; a live call needs your API key.
-- ⚠️ Inventory filtering happens in memory (fast for hundreds of rows; large datasets would need SQL-side filtering).
+- ⚠️ Inventory filtering happens in memory (fast for a few thousand rows: 2,241 lines in 97 ms; large datasets would need SQL-side filtering).
 - ⚠️ On Windows, stop `npm run dev` before `npm install` or `npm run seed` (Prisma file lock).

@@ -22,6 +22,8 @@ is the fuller "why" behind them.
 | [D-11](#d-11-rule-based-question-interpreter-not-llm-tool-calling) | Rule-based question interpreter, not LLM tool calling | Accepted, revisit | 11 Dec 2026 |
 | [D-12](#d-12-offline-writer-by-default-claude-optional-with-fallback) | Offline writer by default; Claude optional, with fallback | Accepted | 5 Dec 2026 |
 | [D-13](#d-13-hand-written-openapi-checked-by-a-contract-test) | Hand-written OpenAPI, checked by a contract test | Accepted | 13 Dec 2026 |
+| [D-14](#d-14-each-store-carries-its-own-range) | Each store carries its own range | Accepted | 15 Dec 2026 |
+| [D-15](#d-15-covering-indexes-for-movement-totals) | Covering indexes for movement totals | Accepted | 15 Dec 2026 |
 
 ---
 
@@ -40,7 +42,7 @@ is the fuller "why" behind them.
 ### D-03 Express, not NestJS
 - **Context:** 16 endpoints, small team, readability for reviewers.
 - **Decision:** Express with thin routes (validate → scope → service → JSON) and all logic in `services/`.
-- **Rejected:** NestJS (decorators and DI add concepts without reducing code at this size); Fastify (faster, but the speed isn't needed: the slowest endpoint is 0.67 s, mostly database work).
+- **Rejected:** NestJS (decorators and DI add concepts without reducing code at this size); Fastify (faster, but the speed isn't needed: the slowest endpoint is 0.53 s, mostly database work).
 - **Consequences:** routes stay ~5 lines; services are tested without HTTP.
 
 ### D-04 SQLite via Prisma for the MVP, PostgreSQL later
@@ -53,12 +55,12 @@ is the fuller "why" behind them.
 - **Context:** status depends on on-hand, reserved, reorder point and max. A stored copy can go stale.
 - **Decision:** `getStockStatus()` (pure function) computes status on every read; the seed, API, alerts and AI all use it.
 - **Rejected:** a `status` column updated by triggers or jobs (two sources of truth).
-- **Consequences:** every page agrees, which the reconciliation proves (17 / 17, 0 variance). Inventory filtering by status happens in memory (720 rows: ~50 ms). At tens of thousands of rows this moves to a SQL view.
+- **Consequences:** every page agrees, which the reconciliation proves (29 / 29, 0 variance). Inventory filtering by status happens in memory (2,241 rows: ~100 ms). At tens of thousands of rows this moves to a SQL view.
 
 ### D-06 Seeded 90-day simulation, not random snapshots
 - **Context:** charts, KPIs and days of cover must agree with each other for the demo to be credible.
 - **Decision:** today's stock is the *result* of 90 days of simulated inbound, outbound, transfer and adjustment movements, generated from a fixed random seed.
-- **Rejected:** random current quantities (trend lines and days of cover would contradict the stock); a static fixture file (hard to scale from 60 to 120 products).
+- **Rejected:** random current quantities (trend lines and days of cover would contradict the stock); a static fixture file (hard to scale from 60 to 120, then 180 products).
 - **Consequences:** demos are repeatable; the trend ends exactly at current value (tested). Figures still shift daily because "last 30 days" moves, so documents are re-checked before demos.
 
 ### D-07 Alerts synced by a job, with a 24 h cooldown
@@ -102,6 +104,18 @@ is the fuller "why" behind them.
 - **Decision:** `docs/openapi.json` (OpenAPI 3.1) written by hand. `openapi.contract.test.ts` fails if a mounted route is undocumented, or if real responses (including errors) don't match the schemas.
 - **Rejected:** generating the spec from Zod (`zod-to-openapi`: new dependency, and response shapes are TypeScript types, not Zod); no spec (only the Markdown guide).
 - **Consequences:** a route change needs a spec edit, and the test enforces it. JSON instead of YAML keeps the test free of a YAML parser.
+
+### D-14 Each store carries its own range
+- **Context:** real stores don't stock everything, and the user asked for 18 locations with no repeated product names.
+- **Decision:** the 5 warehouses stock all 180 products; each of the 13 stores stocks a share of the catalogue set by `rangeShare` in `server/prisma/seed-data.ts`, and every product is in at least 3 stores (`MIN_STORES_PER_PRODUCT`). The seed fails on a duplicate product name.
+- **Rejected:** every product everywhere (18 × 180 = 3,240 identical-looking rows, and 18 repeats of every name in the inventory list).
+- **Consequences:** 2,241 stock lines. Product detail lists only the locations that stock the product, and a Store Manager gets 404 for a product their store doesn't stock (D-09).
+
+### D-15 Covering indexes for movement totals
+- **Context:** at ~211k stock movements, KPIs took 2.6 s and the inventory list 335 ms, over the NFR-04 targets.
+- **Decision:** two covering indexes on `StockMovement`, (timestamp, type, productId, locationId, quantity) and (type, timestamp, productId, locationId, quantity), in migration `20261215090000_movement_covering_indexes`. The daily value trend is summed in SQL instead of loading every movement.
+- **Rejected:** caching (stale numbers on a dashboard meant to be current); a summary table (another thing to keep in sync).
+- **Consequences:** inventory list 97 ms, KPIs 0.53 s, trends 0.32 s. Inserts are slower, so the seed inserts all movements in one transaction (reseeding takes about 1 minute).
 
 ---
 

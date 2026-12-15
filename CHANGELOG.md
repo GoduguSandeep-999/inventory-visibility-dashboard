@@ -8,6 +8,42 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
 
 ---
 
+## 1.3.0 · 15 Dec 2026: 18 locations, 180 products, a range per store
+
+### Added
+- **3 new warehouses** (Hyderabad Gachibowli, Ahmedabad Naroda, Lucknow Amausi) and **9 new stores**
+  (Jaipur, Kochi, Chandigarh, Indore, Surat, Coimbatore, Nagpur, Bhubaneswar, Guwahati):
+  18 locations in total, 5 warehouses and 13 stores.
+- **60 new products** (10 per category): 180 in total. **No product name is repeated.** The seed
+  stops with an error on a duplicate name, and `server/tests/seedData.test.ts` checks it.
+- **A product range per store:** warehouses stock all 180 products; each store carries its own
+  share (71–154 products), and every product is in at least 3 stores. 2,241 stock lines in all
+  (not 18 × 180), so each product appears at 8–16 locations instead of everywhere.
+- Migration `20261215090000_movement_covering_indexes`: two covering indexes on `StockMovement`.
+
+### Changed
+- A Store Manager opening a product their store doesn't stock gets `404 NOT_FOUND`, the same as any
+  product outside their scope. The product page lists only the locations that stock the product.
+- Dashboard: the *Stock by location* chart grows with the number of locations, shows every label,
+  and shortens long names with "…" (the tooltip shows the full name).
+- The 90-day value trend is summed in SQL instead of loading every movement into the server.
+  With the new indexes: inventory list 97 ms, KPIs 0.53 s, trends 0.32 s (all within NFR-04).
+- The seed inserts all movements in one transaction: reseeding takes about 1 minute instead of 5.
+- The original 120 products keep their SKUs and ids (Sugar 1kg is still product 67). **Location ids
+  changed:** warehouses are 1–5, and the Bengaluru store is now id 6 (was 3).
+- 203 tests (157 server, 46 client). Docs, the 13 decks (SDLC pack v1.3) and screenshots refreshed.
+
+### Upgrade steps
+1. Stop the app (Windows locks the database while it runs).
+2. `npm install`, then **`npm run seed`**. This applies the new migration and reloads the demo data.
+3. Bookmarked links with `locationId=` in the URL may now point at a different location.
+
+### Known issues
+Unchanged from 1.1.0, plus: the stock value trend starts high on the first simulated days, because
+of how the 90-day simulation warms up. It is demo data, not a defect in the calculation.
+
+---
+
 ## 1.2.0 · 13 Dec 2026: Documentation set completed
 
 ### Added

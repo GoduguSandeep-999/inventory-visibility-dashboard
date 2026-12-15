@@ -60,10 +60,10 @@ module.exports = async function build() {
   s = content('First deployment: step by step', null, 'Commands are for a Linux server. On Windows Server, run the API as a service (for example with NSSM).');
   d.flow(s, [
     { head: 'Prepare', body: ['Install Node.js 20+ LTS, Git, nginx'] },
-    { head: 'Get code', body: ['git clone <repo>', 'git checkout v1.0.0'] },
+    { head: 'Get code', body: ['git clone <repo>', 'git checkout v1.3.0'] },
     { head: 'Build', body: ['npm ci', 'npm run build'] },
     { head: 'Configure', body: ['Edit server/.env: NODE_ENV, DATABASE_URL, JWT_SECRET, CORS_ORIGIN'] },
-    { head: 'Database', body: ['npx prisma migrate deploy', 'Seed only for a demo'] },
+    { head: 'Database', body: ['npx prisma migrate deploy', 'Seed only for a demo (about 1 minute)'] },
     { head: 'Start API', body: ['pm2 start dist/index.js', 'pm2 save, pm2 startup'] },
     { head: 'Web + HTTPS', body: ['nginx site for client/dist and /api/', "Let's Encrypt"] },
     { head: 'Verify', body: ['/api/health is ok', 'Sign in; open each page', 'Tag and record release'] },
@@ -75,7 +75,7 @@ module.exports = async function build() {
   s = content('Releasing an update', null, 'Back up first. Migrations only ever add; there are no automatic "down" migrations.');
   const upd = [
     ['1', 'Back up the database', 'cp server/prisma/prod.db backups/prod-<date>.db'],
-    ['2', 'Get the new release', 'git fetch --tags && git checkout v1.1.0'],
+    ['2', 'Get the new release', 'git fetch --tags && git checkout v1.3.0'],
     ['3', 'Rebuild', 'npm ci && npm run build'],
     ['4', 'Apply new migrations', 'cd server && npx prisma migrate deploy'],
     ['5', 'Restart the API', 'pm2 restart inventory-api'],

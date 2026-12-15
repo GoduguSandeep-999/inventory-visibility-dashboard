@@ -26,7 +26,7 @@
 │───────────│─────────────────────────────────────────────────────────────────────────│
 │ Dashboard │                                                                         │
 │ Inventory │                      Page content (12-column grid)                      │
-│ Alerts125 │                                                                         │
+│ Alerts474 │                                                                         │
 │ AI        │                                                                         │
 │───────────│                                                                         │
 │ Collapse  │                                                                         │
@@ -68,7 +68,7 @@ Filters on the Inventory and Alerts pages are stored in the **URL**, so a filter
 | KPI cards | Big number + change vs last 30 days (arrow, sign, colour) | Answers "how are we doing and which way is it moving" in one glance. Counts show the absolute change (+12); money shows % |
 | Stock value trend | Area/line chart, one series | Change over time is best read as a continuous line; the shaded area emphasises volume |
 | Health by category | **Stacked** vertical bars (4 status colours) | Shows both the total per category and its mix of statuses; categories with the most problems stand out |
-| Stock by location | **Horizontal** bars, coloured by warehouse/store | Compares magnitudes across locations; horizontal so long names stay readable |
+| Stock by location | **Horizontal** bars, coloured by warehouse/store; one bar per location (18 for a Planner, 1 for a Store Manager), largest first | Compares magnitudes across locations; horizontal so long names stay readable. The chart grows taller with the number of locations, every label is shown, and names longer than 20 characters are shortened with "…" (the tooltip shows the full name) |
 | At-risk list | Ranked list (not a chart) | People need names and actions, not shapes |
 
 ### 3.3 Warehouse Detail View (Inventory explorer, filtered to a location)
@@ -82,7 +82,7 @@ Filters on the Inventory and Alerts pages are stored in the **URL**, so a filter
 ![Product](../screenshots/product.png)
 - Header: product name, SKU, category, supplier, cost/price, "Back to inventory".
 - 4 KPI cards: Available to sell · Days of cover · Suggested reorder · Stock value, plus a "How are these calculated?" explainer.
-- Table: stock by location with status badges.
+- Table: stock at each location that carries the product, with status badges (a store only appears if it stocks the product; a Store Manager opening a product their store doesn't stock sees "not found").
 - **Two charts with a shared date axis** (30/60/90-day toggle): *Closing stock level* (line) and *Daily stock in and out* (paired bars). They are kept separate on purpose: one chart with two y-axes is easy to misread.
 - Table: 25 most recent movements (date, type with icon, location, signed quantity, reference).
 

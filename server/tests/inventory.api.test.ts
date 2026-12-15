@@ -1,7 +1,8 @@
 /**
  * tests/inventory.api.test.ts
  * Inventory explorer API: role filtering, filters, sorting, pagination and CSV export.
- * Seed data: 6 locations x 120 products = 720 inventory items.
+ * Seed data: 18 locations (5 warehouses, 13 stores), 180 products. Warehouses stock every product;
+ * each store carries its own range, so there are 2,241 inventory items (not 18 x 180 = 3,240).
  */
 import { describe, expect, it } from 'vitest';
 import { getAs, loginAs } from './helpers';
@@ -15,23 +16,23 @@ interface Row {
 }
 
 describe('GET /api/inventory: role filtering', () => {
-  it('Planner sees all 720 items across all locations', async () => {
+  it('Planner sees all 2,241 items across all locations', async () => {
     const res = await getAs('Planner', '/api/inventory?pageSize=100');
     expect(res.status).toBe(200);
-    expect(res.body.total).toBe(720);
+    expect(res.body.total).toBe(2241);
     expect(new Set((res.body.items as Row[]).map((r) => r.locationId)).size).toBeGreaterThan(1);
   });
 
   it('OpsHead also sees everything', async () => {
     const res = await getAs('OpsHead', '/api/inventory');
-    expect(res.body.total).toBe(720);
+    expect(res.body.total).toBe(2241);
   });
 
-  it('Manager sees only their own location (120 items), without asking', async () => {
+  it('Manager sees only their own store’s range (154 items), without asking', async () => {
     const { user } = await loginAs('Manager');
     const res = await getAs('Manager', '/api/inventory?pageSize=100');
     expect(res.status).toBe(200);
-    expect(res.body.total).toBe(120);
+    expect(res.body.total).toBe(154);
     expect((res.body.items as Row[]).every((r) => r.locationId === user.locationId)).toBe(true);
   });
 
@@ -43,9 +44,9 @@ describe('GET /api/inventory: role filtering', () => {
     expect(res.body.error.code).toBe('FORBIDDEN');
   });
 
-  it('Planner can filter to one location', async () => {
+  it('Planner can filter to one location; warehouses stock every product', async () => {
     const res = await getAs('Planner', '/api/inventory?locationId=1&pageSize=100');
-    expect(res.body.total).toBe(120);
+    expect(res.body.total).toBe(180); // Mumbai Central Warehouse: the full catalogue
     expect((res.body.items as Row[]).every((r) => r.locationId === 1)).toBe(true);
   });
 });
@@ -58,20 +59,22 @@ describe('GET /api/inventory: filters, sort, pagination', () => {
   });
 
   it('searches product name or SKU, case-insensitively', async () => {
-    const res = await getAs('Planner', '/api/inventory?search=RICE');
-    expect(res.body.total).toBe(6); // Basmati Rice at 6 locations
+    const res = await getAs('Planner', '/api/inventory?search=BASMATI');
+    expect(res.body.total).toBe(13); // Basmati Rice 5kg: 5 warehouses + 8 of the 13 stores
     const bySku = await getAs('Planner', '/api/inventory?search=gro-001');
-    expect(bySku.body.total).toBe(6);
+    expect(bySku.body.total).toBe(13); // 5 warehouses + 8 of the 13 stores
   });
 
   it('filters by category', async () => {
-    const res = await getAs('Planner', '/api/inventory?category=Electronics');
-    expect(res.body.total).toBe(120); // 20 products x 6 locations
+    const res = await getAs('Planner', '/api/inventory?category=Electronics&pageSize=100');
+    expect(res.body.total).toBeGreaterThan(30 * 5); // at least every warehouse's 30 electronics
+    expect(res.body.total).toBeLessThan(30 * 18); // but not every store carries every product
+    expect((res.body.items as (Row & { category: string })[]).every((r) => r.category === 'Electronics')).toBe(true);
   });
 
   it('paginates', async () => {
     const res = await getAs('Planner', '/api/inventory?page=2&pageSize=10');
-    expect(res.body).toMatchObject({ page: 2, pageSize: 10, total: 720, totalPages: 72 });
+    expect(res.body).toMatchObject({ page: 2, pageSize: 10, total: 2241, totalPages: 225 });
     expect(res.body.items).toHaveLength(10);
   });
 
@@ -97,12 +100,12 @@ describe('GET /api/inventory/export', () => {
     expect(res.headers['content-disposition']).toMatch(/attachment; filename="inventory-\d{4}-\d{2}-\d{2}\.csv"/);
     const lines = res.text.replace(/^﻿/, '').trim().split('\r\n');
     expect(lines[0]).toMatch(/^SKU,Product,Category,Location,Status/);
-    expect(lines).toHaveLength(1 + 120); // header + 20 grocery products x 6 locations
+    expect(lines).toHaveLength(1 + 378); // header + grocery stock lines across all 18 locations
   });
 
   it('only exports the Manager’s own location', async () => {
     const res = await getAs('Manager', '/api/inventory/export');
     const lines = res.text.trim().split('\r\n');
-    expect(lines).toHaveLength(1 + 120);
+    expect(lines).toHaveLength(1 + 154); // header + Bengaluru store's range
   });
 });

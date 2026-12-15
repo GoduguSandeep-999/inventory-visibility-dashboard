@@ -100,7 +100,7 @@ Every item at every location has one status. You'll always see an **icon and a w
 ### 3.3 Look at one product (Product detail)
 1. Click any **product name**.
 2. The top cards show **Available**, **Days of cover**, **Suggested reorder** and **Stock value**. Click **"How are these numbers calculated?"** for the formulas.
-3. **Stock by location** shows which locations are low and how much to order for each.
+3. **Stock by location** shows which locations are low and how much to order for each. Only locations that carry the product are listed: every warehouse stocks every product, but each store has its own range.
 4. **Movement history** shows stock level and daily stock in/out. Switch between **30 / 60 / 90 days**.
 
 > [Insert Screenshot: product page with the "Stock by location" table and the two history charts. File: docs/screenshots/product.png]
@@ -134,7 +134,7 @@ Good to know:
 3. **Ask your inventory** (right): click one of the example cards or type your own, for example:
    - "Which items will run out this week?"
    - "Where do we have excess stock in electronics?"
-   - "How are almonds doing?" (one product at every location)
+   - "How are almonds doing?" (one product at every location that stocks it)
    - "What are the best-selling items?" / "Which items are slow-moving?"
    - "Which location has the most problems?" / "What alerts are open?"
 4. **Follow up** in plain words, e.g. "What about Pune?" or "only warehouses": the assistant keeps the
@@ -160,6 +160,10 @@ you click its Refresh. *[When connected to the ERP/WMS: source data is synced ev
 
 **Why can't I see other stores?**
 Store managers only see their own store. Ask **[support contact]** if your access is wrong.
+
+**Why does a product say "not found"?**
+Each store carries its own range. If you are a store manager and your store doesn't stock that
+product, it shows as "not found", the same as a product outside your store.
 
 **Why is there no Resolve button for me?**
 Only Inventory Planners and the Operations Head can resolve alerts. You can **Acknowledge**.

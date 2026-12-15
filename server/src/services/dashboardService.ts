@@ -11,9 +11,10 @@
  * Reserved quantities aren't recorded historically, so for past snapshots we assume today's
  * reservations (capped at the stock then). That's an approximation, noted in the docs.
  */
+import { Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import type { StockStatus } from '../domain/constants';
-import { addDays, dayKey, dayKeysEndingToday, startOfDay } from '../utils/dates';
+import { addDays, dayKeysEndingToday, startOfDay } from '../utils/dates';
 import { loadInventoryRows, type InventoryRow } from './inventoryService';
 import {
   average,
@@ -33,9 +34,13 @@ export interface DailyStockPoint {
   units: number;
 }
 
+const DAY_MS = 86_400_000;
+
 /**
  * Closing stock value and units for each of the last `days` days (oldest first).
- * One query fetches the movements; the rest is the "rewind" loop described above.
+ * One SQL query totals each day's movements (units, and value at cost); the rest is the
+ * "rewind" loop described above. Totalling in SQL matters: 90 days across 18 locations is
+ * ~200,000 movements, far too many to load into the server one by one.
  */
 async function dailyStockSeries(
   rows: InventoryRow[],
@@ -44,21 +49,26 @@ async function dailyStockSeries(
   now: Date,
 ): Promise<DailyStockPoint[]> {
   const keys = dayKeysEndingToday(days, now);
-  const movements = await prisma.stockMovement.findMany({
-    where: {
-      timestamp: { gte: startOfDay(addDays(now, -(days - 1))) },
-      ...(locationId !== undefined ? { locationId } : {}),
-    },
-    select: { productId: true, quantity: true, timestamp: true },
-  });
+  // Timestamps are stored as UTC milliseconds. Shifting by the server's UTC offset makes the
+  // SQL day number match dayKey() (local calendar days), as the previous in-memory loop did.
+  const offsetMs = -now.getTimezoneOffset() * 60_000;
+  const from = startOfDay(addDays(now, -(days - 1))).getTime();
+  const totals = await prisma.$queryRaw<{ day: bigint | number; value: number | null; units: bigint | number | null }[]>`
+    SELECT CAST((m.timestamp + ${offsetMs}) / ${DAY_MS} AS INTEGER) AS day,
+           SUM(m.quantity * p.unitCost) AS value,
+           SUM(m.quantity) AS units
+    FROM StockMovement m
+    JOIN Product p ON p.id = m.productId
+    WHERE m.timestamp >= ${from}
+      ${locationId !== undefined ? Prisma.sql`AND m.locationId = ${locationId}` : Prisma.empty}
+    GROUP BY day`;
 
-  const unitCost = new Map(rows.map((r) => [r.productId, r.unitCost]));
   const valueChange = new Map<string, number>();
   const unitChange = new Map<string, number>();
-  for (const m of movements) {
-    const key = dayKey(m.timestamp);
-    valueChange.set(key, (valueChange.get(key) ?? 0) + m.quantity * (unitCost.get(m.productId) ?? 0));
-    unitChange.set(key, (unitChange.get(key) ?? 0) + m.quantity);
+  for (const t of totals) {
+    const key = new Date(Number(t.day) * DAY_MS).toISOString().slice(0, 10);
+    valueChange.set(key, Number(t.value ?? 0));
+    unitChange.set(key, Number(t.units ?? 0));
   }
 
   let value = rows.reduce((sum, r) => sum + r.stockValue, 0);

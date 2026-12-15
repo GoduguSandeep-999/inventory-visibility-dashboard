@@ -37,10 +37,10 @@ It runs fully offline with a built-in rule-based assistant; add an Anthropic API
 1. **Login**: branded sign-in, clear errors, show/hide password. JWT authentication with role-based access.
 2. **Dashboard**: 6 KPI cards (SKUs in stock, stock value, low / out-of-stock / overstock counts, inventory turnover), each with change vs the last 30 days; 90-day stock value trend; stock health by category; stock by location; **top 5 at-risk items** with quick actions.
 3. **Inventory explorer**: search, filter (location, category, status), sort, paginate, and **export the filtered view to CSV**. Filters live in the URL, so views can be bookmarked and shared.
-4. **Product detail**: stock at each location, **days of cover**, **suggested reorder quantity**, closing-stock and daily in/out charts (30/60/90 days), recent movements.
+4. **Product detail**: stock at each location that carries the product, **days of cover**, **suggested reorder quantity**, closing-stock and daily in/out charts (30/60/90 days), recent movements.
 5. **Alerts center**: alerts generated automatically from reorder-point / max-stock rules, grouped by severity, with **Acknowledge** and **Resolve** (Resolve is Planner/OpsHead only).
 6. **AI Insights**: a daily inventory summary and an "Ask your inventory" chat. Answers use only data from the API, show the data used ("Based on 12 items…"), and carry a visible "review before acting" label.
-7. **Role-based access**: Managers only ever see their own location, enforced by the API on every request.
+7. **Role-based access**: Managers only ever see their own location, enforced by the API on every request (a product their store doesn't stock returns "not found").
 
 Plus: responsive layout (sidebar becomes a drawer on phones), WCAG 2.2 AA checks with axe (0 violations
 on every page), keyboard navigation, skeleton loaders, empty/error states, toasts and code-split pages.
@@ -91,9 +91,11 @@ see [Troubleshooting](#troubleshooting)).
 
 These are demo-only accounts created by the seed script.
 
-**Demo data:** 6 locations (2 warehouses, 4 stores), 120 products in 6 categories, ~70,000 stock
-movements over 90 days, and ~100 active alerts. The seed is deterministic: every run produces the
-same numbers. Browse the raw tables with `npm run db:studio -w server`.
+**Demo data:** 18 locations (5 warehouses, 13 stores) and 180 products in 6 categories, with no
+product name repeated. Warehouses stock every product and each store carries its own range, giving
+2,241 stock lines (the Bengaluru store carries 154 products). Also ~211,000 stock movements over
+90 days and 649 active alerts. The seed is deterministic: every run produces the same numbers
+(reseeding takes about 1 minute). Browse the raw tables with `npm run db:studio -w server`.
 
 ## Running tests
 
@@ -102,8 +104,8 @@ npm test             # all tests: server (Vitest + Supertest) then client (Vites
 npm run typecheck    # TypeScript checks for both projects
 ```
 
-- **Server (150 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
-  scoping, CSV escaping, every API route, an **OpenAPI contract test** (every route documented in
+- **Server (157 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
+  scoping, CSV escaping, every API route, the seed data (unique product names, 5 warehouses and 13 stores), an **OpenAPI contract test** (every route documented in
   [docs/openapi.json](docs/openapi.json), real responses match it), and the AI feature (question interpretation, grounding,
   prompt building, the Claude provider with a fake network, LLM-failure fallback). API tests run
   against a separate `server/prisma/test.db` that is rebuilt and seeded before each run, so your
@@ -172,7 +174,9 @@ The server validates these at startup and refuses to start with a clear message 
 | `Port 5173/4000 is already in use` | Another copy is running. Stop it, or change `API_PORT` (and the proxy in `client/vite.config.ts`). |
 | The app loads but shows "API not reachable" / data errors | Make sure the database exists: `npm run seed`. |
 | `Invalid environment configuration` at startup | Fix the variable named in the message in `server/.env` (see `server/.env.example`). |
-| AI badge says "Offline assistant" although you ## Further documentation
+| AI badge says "Offline assistant" although you want Claude answers | Set `AI_PROVIDER=llm` and `ANTHROPIC_API_KEY` in `server/.env`, then restart the server. Without a key, or if Claude fails, the offline assistant answers instead. |
+
+## Further documentation
 
 Everything someone needs to run this without us, kept in the repo next to the code:
 

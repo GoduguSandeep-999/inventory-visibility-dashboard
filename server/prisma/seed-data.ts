@@ -1,6 +1,7 @@
 /**
  * prisma/seed-data.ts
- * The fixed "catalog" behind the demo: 6 locations, 6 categories x 20 products (120 SKUs) and
+ * The fixed "catalog" behind the demo: 18 locations (5 warehouses, 13 stores), 6 categories x 30
+ * products (180 SKUs, every name unique) and
  * one demo user per role. The companies and suppliers are fictional.
  * seed.ts uses this to simulate 90 days of stock movements.
  *
@@ -17,16 +18,37 @@ export interface SeedLocation {
   city: string;
   region: string;
   demandFactor: number;
+  /**
+   * Stores only: the share of the catalogue this store stocks (0-1). Warehouses stock every
+   * product; each store carries its own range, so a product appears at some stores, not all.
+   */
+  rangeShare?: number;
 }
 
+/** Warehouses first (the simulation relies on this order). 5 warehouses + 13 stores = 18 sites. */
 export const LOCATIONS: SeedLocation[] = [
   { code: 'MUM', name: 'Mumbai Central Warehouse', type: 'Warehouse', city: 'Mumbai', region: 'West', demandFactor: 2.0 },
   { code: 'DEL', name: 'Delhi North Warehouse', type: 'Warehouse', city: 'Delhi', region: 'North', demandFactor: 1.6 },
-  { code: 'BLR', name: 'Bengaluru Indiranagar Store', type: 'Store', city: 'Bengaluru', region: 'South', demandFactor: 1.2 },
-  { code: 'CHE', name: 'Chennai T. Nagar Store', type: 'Store', city: 'Chennai', region: 'South', demandFactor: 0.9 },
-  { code: 'PUN', name: 'Pune Koregaon Park Store', type: 'Store', city: 'Pune', region: 'West', demandFactor: 1.0 },
-  { code: 'KOL', name: 'Kolkata Park Street Store', type: 'Store', city: 'Kolkata', region: 'East', demandFactor: 0.8 },
+  { code: 'HYD', name: 'Hyderabad Gachibowli Warehouse', type: 'Warehouse', city: 'Hyderabad', region: 'South', demandFactor: 1.5 },
+  { code: 'AMD', name: 'Ahmedabad Naroda Warehouse', type: 'Warehouse', city: 'Ahmedabad', region: 'West', demandFactor: 1.3 },
+  { code: 'LKO', name: 'Lucknow Amausi Warehouse', type: 'Warehouse', city: 'Lucknow', region: 'North', demandFactor: 1.2 },
+  { code: 'BLR', name: 'Bengaluru Indiranagar Store', type: 'Store', city: 'Bengaluru', region: 'South', demandFactor: 1.2, rangeShare: 0.85 },
+  { code: 'CHE', name: 'Chennai T. Nagar Store', type: 'Store', city: 'Chennai', region: 'South', demandFactor: 0.9, rangeShare: 0.7 },
+  { code: 'PUN', name: 'Pune Koregaon Park Store', type: 'Store', city: 'Pune', region: 'West', demandFactor: 1.0, rangeShare: 0.75 },
+  { code: 'KOL', name: 'Kolkata Park Street Store', type: 'Store', city: 'Kolkata', region: 'East', demandFactor: 0.8, rangeShare: 0.65 },
+  { code: 'JAI', name: 'Jaipur MI Road Store', type: 'Store', city: 'Jaipur', region: 'North', demandFactor: 0.9, rangeShare: 0.6 },
+  { code: 'KOC', name: 'Kochi MG Road Store', type: 'Store', city: 'Kochi', region: 'South', demandFactor: 0.8, rangeShare: 0.55 },
+  { code: 'CHD', name: 'Chandigarh Sector 17 Store', type: 'Store', city: 'Chandigarh', region: 'North', demandFactor: 0.8, rangeShare: 0.55 },
+  { code: 'IDR', name: 'Indore Vijay Nagar Store', type: 'Store', city: 'Indore', region: 'Central', demandFactor: 0.7, rangeShare: 0.5 },
+  { code: 'SUR', name: 'Surat Adajan Store', type: 'Store', city: 'Surat', region: 'West', demandFactor: 0.8, rangeShare: 0.55 },
+  { code: 'CBE', name: 'Coimbatore RS Puram Store', type: 'Store', city: 'Coimbatore', region: 'South', demandFactor: 0.7, rangeShare: 0.5 },
+  { code: 'NAG', name: 'Nagpur Sitabuldi Store', type: 'Store', city: 'Nagpur', region: 'Central', demandFactor: 0.6, rangeShare: 0.45 },
+  { code: 'BBS', name: 'Bhubaneswar Saheed Nagar Store', type: 'Store', city: 'Bhubaneswar', region: 'East', demandFactor: 0.6, rangeShare: 0.45 },
+  { code: 'GAU', name: 'Guwahati Paltan Bazaar Store', type: 'Store', city: 'Guwahati', region: 'East', demandFactor: 0.6, rangeShare: 0.45 },
 ];
+
+/** Every product is stocked by at least this many stores (plus every warehouse). */
+export const MIN_STORES_PER_PRODUCT = 3;
 
 export interface SeedCategory {
   name: string;
@@ -62,6 +84,16 @@ export const CATEGORIES: SeedCategory[] = [
       ['Surge Protector 6-Socket', 520, 899, 2],
       ['Tablet 10-inch', 9500, 13999, 0.4],
       ['USB Hub 4-Port', 350, 649, 2.5],
+      ['Wireless Presenter Remote', 900, 1499, 0.5],
+      ['Fitness Band', 1400, 2299, 1.5],
+      ['Action Camera 4K', 6500, 9499, 0.3],
+      ['Smart Doorbell', 2800, 4499, 0.4],
+      ['Car Phone Holder', 180, 399, 3],
+      ['Wireless Charging Pad', 600, 1099, 2],
+      ['Gaming Headset', 1700, 2899, 0.8],
+      ['Graphics Tablet', 3200, 4999, 0.3],
+      ['Ethernet Cable 5m', 150, 349, 2.5],
+      ['Rechargeable AA Batteries (4)', 280, 499, 4],
     ],
   },
   {
@@ -89,6 +121,16 @@ export const CATEGORIES: SeedCategory[] = [
       ['Wall Clock', 450, 899, 1],
       ['Bath Mat', 220, 449, 2.5],
       ['Spice Rack Organiser', 350, 699, 1.2],
+      ['Rice Cooker 1.8L', 1500, 2499, 0.8],
+      ['Pop-Up Toaster 2-Slice', 1100, 1899, 0.8],
+      ['Hand Blender 300W', 900, 1599, 1],
+      ['Ceramic Coffee Mugs (Set of 4)', 380, 699, 2],
+      ['Bamboo Chopping Board', 220, 449, 2.5],
+      ['Laundry Basket', 300, 599, 1.5],
+      ['Coir Door Mat', 180, 349, 3],
+      ['Blackout Curtain 7ft', 450, 899, 1.5],
+      ['Ironing Board', 1100, 1899, 0.5],
+      ['Insulated Lunch Box', 350, 649, 3],
     ],
   },
   {
@@ -116,6 +158,16 @@ export const CATEGORIES: SeedCategory[] = [
       ['Denim Jacket', 1100, 2299, 1],
       ['Track Pants', 380, 849, 3.5],
       ['Baseball Cap', 120, 299, 3],
+      ['Linen Shirt', 700, 1499, 2],
+      ['Ankle Boots', 1400, 2799, 0.8],
+      ["Women's Cardigan", 600, 1299, 1.2],
+      ['Cotton Pyjama Set', 450, 899, 2.5],
+      ['Sports Bra', 300, 699, 3],
+      ['Swim Shorts', 350, 799, 1],
+      ['Winter Gloves', 180, 399, 1],
+      ['Canvas Sneakers', 800, 1599, 2],
+      ['Silk Dupatta', 500, 1099, 1.5],
+      ["Kids' Raincoat", 350, 749, 1],
     ],
   },
   {
@@ -143,6 +195,16 @@ export const CATEGORIES: SeedCategory[] = [
       ['Red Chilli Powder 200g', 55, 89, 9],
       ['Poha 1kg', 50, 79, 8],
       ['Jaggery 1kg', 60, 95, 7],
+      ['Brown Rice 1kg', 110, 169, 5],
+      ['Peanut Butter 500g', 190, 299, 5],
+      ['Cornflakes 875g', 260, 399, 6],
+      ['Masoor Dal 1kg', 95, 139, 10],
+      ['Cumin Seeds 200g', 90, 149, 6],
+      ['Coconut Oil 500ml', 140, 219, 7],
+      ['Raisins 250g', 110, 179, 4],
+      ['Tomato Ketchup 1kg', 95, 149, 8],
+      ['Besan 1kg', 80, 119, 7],
+      ['Sooji 1kg', 45, 69, 6],
     ],
   },
   {
@@ -170,6 +232,16 @@ export const CATEGORIES: SeedCategory[] = [
       ['Sanitary Pads (Pack of 15)', 110, 180, 9],
       ['Beard Oil 30ml', 160, 299, 2],
       ['Eau de Parfum 100ml', 450, 849, 1.5],
+      ['Charcoal Face Mask 100g', 160, 299, 2.5],
+      ['Body Wash 250ml', 150, 259, 5],
+      ['Electric Toothbrush', 1100, 1899, 0.8],
+      ['Hair Gel 100g', 90, 169, 3],
+      ['Nail Polish Remover 100ml', 60, 115, 3],
+      ['Talcum Powder 300g', 110, 185, 5],
+      ['Kajal Pencil', 120, 220, 4],
+      ['Wet Wipes (Pack of 72)', 90, 165, 6],
+      ['Foot Cream 50g', 120, 219, 2],
+      ['Paddle Hair Brush', 180, 349, 2],
     ],
   },
   {
@@ -197,6 +269,16 @@ export const CATEGORIES: SeedCategory[] = [
       ['Cashew Nuts 250g', 230, 349, 4],
       ['Iced Tea 500ml', 40, 65, 7],
       ['Digestive Biscuits 250g', 35, 55, 15],
+      ['Orange Juice 1L', 80, 120, 10],
+      ['Sparkling Water 500ml', 35, 60, 8],
+      ['Roasted Makhana 100g', 120, 199, 5],
+      ['Banana Chips 200g', 55, 89, 8],
+      ['Soya Sticks 150g', 30, 50, 9],
+      ['Fruit Yogurt Drink 200ml', 28, 45, 10],
+      ['Chocolate Wafers 150g', 45, 75, 10],
+      ['Rusk Toast 300g', 40, 65, 9],
+      ['Kokum Sharbat 750ml', 120, 199, 3],
+      ['Masala Chai Premix 200g', 110, 179, 4],
     ],
   },
 ];

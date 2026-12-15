@@ -38,9 +38,9 @@ An "SDLC phase tracker" in the top-right corner of every slide shows where the d
 
 ## Sources
 
-Every figure comes from the project's own documents and a live check on 11 Dec 2026 (tests re-run on 13 Dec 2026):
+Every figure comes from the project's own documents and a live check on 15 Dec 2026 (v1.3.0 data: 18 locations, 180 products, 2,241 stock lines; SDLC pack v1.3, decks dated 15 Dec 2026):
 `docs/deliverables/01`–`09` and `02a`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`,
-`docs/REVIEW_CHECKLIST.md`, the code, and `npm test` (196 tests: 150 server + 46 client, all passing).
+`docs/REVIEW_CHECKLIST.md`, the code, and `npm test` (203 tests: 157 server + 46 client, all passing).
 
 **Before submitting:** fill in the reviewer names shown as `[Mentor name]`, `[Manager name]` and `[Name]`
 on the document control and approval slides.

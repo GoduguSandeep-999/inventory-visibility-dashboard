@@ -26,7 +26,7 @@ flowchart TD
     Q["User question<br/>'Where do we have excess stock in electronics?'"]
     I["1. INTERPRET (rules)<br/>questionInterpreter.ts<br/>intent = overstock · category = Electronics"]
     S["Location scope<br/>resolveLocationScope(user)<br/>(Managers: own store only)"]
-    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 8 overstocked electronics rows<br/>→ metric: ₹7,40,540 above max"]
+    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 41 overstocked electronics rows<br/>→ metric: ₹13,10,190 above max"]
     W{"3. WRITE<br/>aiService.ts"}
     M["MockAIProvider<br/>templates using the facts"]
     L["LLMProvider<br/>Claude + system prompt + facts"]
@@ -63,7 +63,7 @@ data is fetched**, so it must be predictable, testable, free and available offli
 | `reorder` | "reorder", "what should we order", "replenish" | Items with a suggested order qty + total units and cost |
 | `lowStock` | "low", "below reorder point", "shortage" | Low-stock items (fewest days of cover first) |
 | `stockValue` | "value", "worth", "most expensive" | Highest-value items + total and per-category value |
-| `product` | a product name, full or partial ("how are almonds doing?") | That product at every location + totals, sales rate, reorder |
+| `product` | a product name, full or partial ("how are almonds doing?") | That product at every location that stocks it + totals, sales rate, reorder |
 | `topSellers` | "best-selling", "fast-moving", "most popular" | Items with sales, highest daily sales value first |
 | `slowMoving` | "slow-moving", "not selling", "dead stock" | No sales in 30 days or > 60 days of cover (slowest first) + value tied up |
 | `alerts` | "alerts", "high severity", "urgent" | Items with an active alert, highest severity first + counts by severity |
@@ -104,19 +104,19 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
   "kind": "ask",
   "intent": "overstock",
   "scope": "All locations",
-  "date": "2026-12-05",
+  "date": "2026-12-15",
   "question": "Where do we have excess stock in electronics?",
   "description": "Overstocked items in Electronics (largest excess value first)",
-  "totalMatching": 8,
+  "totalMatching": 41,
   "metrics": [
-    { "label": "Matching items", "value": "8" },
-    { "label": "Value above max stock (at cost)", "value": "₹7,40,540" }
+    { "label": "Matching items", "value": "41" },
+    { "label": "Value above max stock (at cost)", "value": "₹13,10,190" }
   ],
   "items": [
-    { "sku": "ELE-003", "productName": "27\" LED Monitor", "locationName": "Pune Koregaon Park Store",
-      "status": "Overstock", "onHand": 41, "available": 39, "maxStock": 16, "avgDailySales": 0.27,
-      "daysOfCover": 144.4, "suggestedReorderQty": 0, "stockValue": 471500,
-      "excessUnits": 25, "excessValue": 287500, "…": "…" }
+    { "productName": "27\" LED Monitor", "locationName": "Nagpur Sitabuldi Store",
+      "status": "Overstock", "onHand": 21, "maxStock": 10,
+      "excessUnits": 11, "excessValue": 126500, "…": "…" },
+    "…"
   ],
   "notes": []
 }
@@ -124,7 +124,7 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
 
 - At most **25 items** are included (the most relevant first). `totalMatching` records the full
   count, so answers can say "showing the top 5 of 55".
-- **Money is pre-formatted** (₹7,40,540, ₹2.27 Cr) in metrics, so the writer copies numbers rather than computing them.
+- **Money is pre-formatted** (₹13,10,190, ₹5.21 Cr) in metrics, so the writer copies numbers rather than computing them.
 - For a Store Manager, the scope is fixed to their store, and a note says so. Naming another city
   in the question doesn't change which data is fetched.
 - The **daily summary** uses the dashboard KPIs (with 30-day comparisons), alert counts, the top 5

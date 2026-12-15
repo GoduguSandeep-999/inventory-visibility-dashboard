@@ -7,7 +7,7 @@ import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setProviderForTests } from '../src/services/ai/aiService';
 import type { AIProvider } from '../src/services/ai/types';
-import { app, loginAs } from './helpers';
+import { app, getAs, loginAs } from './helpers';
 
 async function post(role: 'Planner' | 'Manager' | 'OpsHead', path: string, body: object) {
   const { token } = await loginAs(role);
@@ -105,8 +105,11 @@ describe('POST /api/ai/ask: richer questions', () => {
     const res = await post('Planner', '/api/ai/ask', { question: 'How are almonds doing?' });
     expect(res.body.intent).toBe('product');
     expect(res.body.understoodAs).toMatch(/Product lookup · Almonds 500g/);
-    const items = res.body.basedOn.items as BasedOnItem[];
-    expect(items).toHaveLength(6);
+    const items = res.body.basedOn.items as (BasedOnItem & { productId: number })[];
+    // One row per location that stocks it: the same locations the product page lists.
+    const detail = await getAs('Planner', `/api/products/${items[0].productId}`);
+    expect(items).toHaveLength(detail.body.locations.length);
+    expect(items.length).toBeGreaterThanOrEqual(5 + 3); // all 5 warehouses + at least 3 stores
     expect(items.every((i) => i.productName === 'Almonds 500g')).toBe(true);
     expect(res.body.answer).toMatch(/^Almonds 500g: /);
   });
@@ -121,7 +124,7 @@ describe('POST /api/ai/ask: richer questions', () => {
   it('compares locations, and lists active alerts by severity', async () => {
     const byLocation = await post('Planner', '/api/ai/ask', { question: 'Which location has the most problems?' });
     expect(byLocation.body.intent).toBe('locationBreakdown');
-    expect(byLocation.body.basedOn.metrics.filter((m: { value: string }) => m.value.includes(' stock · '))).toHaveLength(6);
+    expect(byLocation.body.basedOn.metrics.filter((m: { value: string }) => m.value.includes(' stock · '))).toHaveLength(18);
 
     const alerts = await post('Planner', '/api/ai/ask', { question: 'What alerts are open?' });
     expect(alerts.body.intent).toBe('alerts');
