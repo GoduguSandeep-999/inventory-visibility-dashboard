@@ -37,3 +37,11 @@ describe('app setup', () => {
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 });
+
+describe('CORS', () => {
+  it('allows the frontend origin to send credentials (the session cookie)', async () => {
+    const res = await request(app).get('/api/health').set('Origin', 'http://localhost:5173');
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+  });
+});

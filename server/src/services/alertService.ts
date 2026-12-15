@@ -6,7 +6,10 @@
  *   1. planAlertChanges(): PURE. Given items and their active alerts, it decides what to
  *      create, what to auto-resolve and which severities to update. Unit-tested.
  *   2. syncAlerts(): reads the database, calls the planner, and writes the changes in one
- *      transaction. Called by the seed script now, and after stock changes later.
+ *      transaction. Called by the seed script and the 5-minute job. syncAlertsForItems() does
+ *      the same for a few items inside a caller's transaction (stock transfers).
+ *
+ * Acknowledging or resolving an alert also writes an audit row (who did it, when).
  *
  * Rules:
  *   - An item has at most ONE active (Open or Acknowledged) alert at a time.
@@ -33,6 +36,7 @@ import {
 import type { AuthUser } from '../types/auth';
 import { AppError } from '../utils/AppError';
 import { canResolveAlerts } from './accessScope';
+import { recordAudit } from './auditService';
 import { availableQuantity, evaluateAlert, type StockLevels } from './stockRules';
 
 export interface ItemForAlerts extends StockLevels {
@@ -97,20 +101,17 @@ export function planAlertChanges(
   return plan;
 }
 
-/**
- * Re-evaluate alerts for every item (or only the given items) and save the changes.
- * The Prisma client is passed in (instead of imported) so scripts and tests can supply their own.
- */
-export async function syncAlerts(
-  prisma: PrismaClient,
-  options: { inventoryItemIds?: number[]; now?: Date } = {},
+type Db = PrismaClient | Prisma.TransactionClient;
+
+/** Reads the items and alerts the planner needs (all items, or only the given ones). */
+async function planFromDatabase(
+  db: Db,
+  options: { inventoryItemIds?: number[]; now: Date },
 ): Promise<AlertPlan> {
   const itemFilter = options.inventoryItemIds ? { id: { in: options.inventoryItemIds } } : {};
-  const now = options.now ?? new Date();
-
   const itemAlertFilter = options.inventoryItemIds ? { inventoryItemId: { in: options.inventoryItemIds } } : {};
   const [items, activeAlerts, recentlyResolved] = await Promise.all([
-    prisma.inventoryItem.findMany({
+    db.inventoryItem.findMany({
       where: itemFilter,
       select: {
         id: true,
@@ -120,21 +121,32 @@ export async function syncAlerts(
         maxStock: true,
       },
     }),
-    prisma.alert.findMany({
+    db.alert.findMany({
       where: { status: { in: [...ACTIVE_ALERT_STATUSES] }, ...itemAlertFilter },
       select: { id: true, inventoryItemId: true, type: true, severity: true },
     }),
-    prisma.alert.findMany({
+    db.alert.findMany({
       where: {
         status: 'Resolved',
-        resolvedAt: { gte: new Date(now.getTime() - RESOLVE_COOLDOWN_HOURS * 3_600_000) },
+        resolvedAt: { gte: new Date(options.now.getTime() - RESOLVE_COOLDOWN_HOURS * 3_600_000) },
         ...itemAlertFilter,
       },
       select: { inventoryItemId: true, type: true },
     }),
   ]);
+  return planAlertChanges(items, activeAlerts, recentlyResolved);
+}
 
-  const plan = planAlertChanges(items, activeAlerts, recentlyResolved);
+/**
+ * Re-evaluate alerts for every item (or only the given items) and save the changes.
+ * The Prisma client is passed in (instead of imported) so scripts and tests can supply their own.
+ */
+export async function syncAlerts(
+  prisma: PrismaClient,
+  options: { inventoryItemIds?: number[]; now?: Date } = {},
+): Promise<AlertPlan> {
+  const now = options.now ?? new Date();
+  const plan = await planFromDatabase(prisma, { inventoryItemIds: options.inventoryItemIds, now });
 
   await prisma.$transaction([
     prisma.alert.createMany({
@@ -149,6 +161,28 @@ export async function syncAlerts(
     ),
   ]);
 
+  return plan;
+}
+
+/**
+ * Same as syncAlerts, but for a few items INSIDE a transaction the caller already opened
+ * (e.g. a stock transfer), so the stock change and its alerts are saved together.
+ */
+export async function syncAlertsForItems(
+  tx: Prisma.TransactionClient,
+  inventoryItemIds: number[],
+  now = new Date(),
+): Promise<AlertPlan> {
+  const plan = await planFromDatabase(tx, { inventoryItemIds, now });
+  if (plan.create.length > 0) {
+    await tx.alert.createMany({ data: plan.create.map((a) => ({ ...a, status: 'Open', createdAt: now })) });
+  }
+  if (plan.resolve.length > 0) {
+    await tx.alert.updateMany({ where: { id: { in: plan.resolve } }, data: { status: 'Resolved', resolvedAt: now } });
+  }
+  for (const u of plan.updateSeverity) {
+    await tx.alert.update({ where: { id: u.id }, data: { severity: u.severity } });
+  }
   return plan;
 }
 
@@ -278,6 +312,13 @@ export async function listAlerts(
   return { summary, alerts };
 }
 
+/** How each alert type reads in a sentence (audit summaries, notification digests). */
+export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
+  OutOfStock: 'Out of stock',
+  LowStock: 'Low stock',
+  Overstock: 'Overstock',
+};
+
 /** Allowed status changes. Resolved is final. */
 const ALLOWED_TRANSITIONS: Record<AlertStatus, AlertStatus[]> = {
   Open: ['Acknowledged', 'Resolved'],
@@ -311,10 +352,26 @@ export async function updateAlertStatus(
     throw AppError.conflict(`Alert is already ${current} and cannot be changed to ${newStatus}`);
   }
 
-  const updated = await defaultPrisma.alert.update({
-    where: { id: alertId },
-    data: { status: newStatus, resolvedAt: newStatus === 'Resolved' ? new Date() : null },
-    include: alertInclude,
+  // The status change and its audit row are saved together, or not at all.
+  const updated = await defaultPrisma.$transaction(async (tx) => {
+    const row = await tx.alert.update({
+      where: { id: alertId },
+      data: { status: newStatus, resolvedAt: newStatus === 'Resolved' ? new Date() : null },
+      include: alertInclude,
+    });
+    const verb = newStatus === 'Resolved' ? 'Resolved' : 'Acknowledged';
+    await recordAudit(
+      user,
+      {
+        action: newStatus === 'Resolved' ? 'alert.resolve' : 'alert.acknowledge',
+        entityType: 'Alert',
+        entityId: alertId,
+        summary: `${verb}: ${row.inventoryItem.product.name} at ${row.inventoryItem.location.name} (${ALERT_TYPE_LABELS[pick(ALERT_TYPES, row.type, 'LowStock')]})`,
+        details: { alertId, from: current, to: newStatus, type: row.type, severity: row.severity },
+      },
+      tx,
+    );
+    return row;
   });
   return toAlertView(updated);
 }

@@ -12,11 +12,18 @@ import { ROLES } from '../domain/constants';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { aiRouter } from './ai';
 import { alertsRouter } from './alerts';
+import { analyticsRouter } from './analytics';
+import { auditRouter } from './audit';
 import { authRouter } from './auth';
 import { dashboardRouter } from './dashboard';
+import { importRouter } from './import';
 import { inventoryRouter } from './inventory';
+import { notificationsRouter } from './notifications';
 import { productsRouter } from './products';
+import { purchaseOrdersRouter } from './purchaseOrders';
 import { referenceRouter } from './reference';
+import { statusRouter } from './status';
+import { transfersRouter } from './transfers';
 
 export function createApiRouter(): Router {
   const api = Router();
@@ -29,6 +36,13 @@ export function createApiRouter(): Router {
   api.use('/products', productsRouter);
   api.use('/alerts', alertsRouter);
   api.use('/ai', aiRouter);
+  api.use('/transfers', transfersRouter);
+  api.use('/purchase-orders', purchaseOrdersRouter);
+  api.use('/notifications', notificationsRouter);
+  api.use('/audit', auditRouter);
+  api.use('/import', importRouter);
+  api.use('/analytics', analyticsRouter);
+  api.use('/status', statusRouter);
   api.use('/', referenceRouter);
 
   return api;

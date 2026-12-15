@@ -31,14 +31,15 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(screen.getByText('Enter your email address')).toBeInTheDocument();
     expect(screen.getByText('Enter your password')).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    // Only the start-up session check (GET /auth/me) may have run; no login attempt.
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/auth/login', expect.anything());
   });
 
   it('shows the server’s error message in an alert', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Invalid email or password' } }, 401),
+      vi.fn(() =>
+        Promise.resolve(jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Invalid email or password' } }, 401)),
       ),
     );
     renderLogin();
@@ -56,11 +57,15 @@ describe('LoginPage', () => {
   });
 
   it('signs in with typed details and goes to the dashboard', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({
-        token: 'abc',
-        user: { id: 1, name: 'Sandeep Reddy', email: 'sandeep@demo.local', role: 'Planner', locationId: null },
-      }),
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(
+        url === '/api/auth/login'
+          ? jsonResponse({
+              token: 'abc',
+              user: { id: 1, name: 'Sandeep Reddy', email: 'sandeep@demo.local', role: 'Planner', locationId: null },
+            })
+          : jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Not signed in' } }, 401), // no cookie yet
+      ),
     );
     vi.stubGlobal('fetch', fetchMock);
     renderLogin();
@@ -69,8 +74,27 @@ describe('LoginPage', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'Sandeep@123');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Dashboard home')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith('/api/auth/login', expect.objectContaining({ method: 'POST' }));
-    expect(window.localStorage.getItem('ivd.session')).toContain('"token":"abc"');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/login',
+      expect.objectContaining({ method: 'POST', credentials: 'same-origin' }),
+    );
+    // The session is the httpOnly cookie: the token is never written to web storage.
+    const stored = window.localStorage.getItem('ivd.session') ?? '';
+    expect(stored).not.toContain('abc');
+    expect(stored).toContain('Sandeep Reddy');
+    expect(JSON.stringify({ ...window.sessionStorage })).not.toContain('abc');
+  });
+
+  it('restores a cookie session with GET /auth/me and skips the form', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse({ user: { id: 1, name: 'Sandeep Reddy', email: 'sandeep@demo.local', role: 'Planner', locationId: null } }),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderLogin();
+    expect(await screen.findByText('Dashboard home')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/me', expect.objectContaining({ credentials: 'same-origin' }));
   });
 
   it('toggles password visibility', async () => {

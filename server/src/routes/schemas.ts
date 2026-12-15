@@ -13,3 +13,15 @@ export const idParam = z.object({
 export const locationQuery = z.object({
   locationId: z.coerce.number().int().positive().optional(),
 });
+
+/** The five regions locations are grouped into (Location.region). */
+export const REGIONS = ['North', 'South', 'East', 'West', 'Central'] as const;
+export type Region = (typeof REGIONS)[number];
+
+/**
+ * Optional ?locationId=…&region=… : "these locations". Both together mean the intersection
+ * (the location, if it is in that region).
+ */
+export const scopeQuery = locationQuery.extend({
+  region: z.enum(REGIONS).optional(),
+});

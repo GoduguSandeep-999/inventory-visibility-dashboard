@@ -5,8 +5,10 @@
  * How login works:
  *   1. Find the user by email and compare the password with the stored bcrypt hash.
  *   2. If it matches, sign a JWT (a tamper-proof token) containing the user's id, role and
- *      location. The client sends it back on every request as `Authorization: Bearer <token>`.
+ *      location. The browser gets it in an httpOnly cookie (`ivd_token`); API clients send it
+ *      back as `Authorization: Bearer <token>`.
  *   3. The server verifies the signature on each request. No session table is needed.
+ *   4. Each successful sign-in is recorded in the audit trail (`auth.login`).
  *
  * Security details:
  *   - The same "Invalid email or password" message is used whether the email or the password
@@ -22,6 +24,13 @@ import { prisma } from '../db/prisma';
 import { ROLES } from '../domain/constants';
 import type { AuthUser } from '../types/auth';
 import { AppError } from '../utils/AppError';
+import { recordAudit } from './auditService';
+
+/** Name of the httpOnly session cookie set at login and cleared at logout. */
+export const AUTH_COOKIE_NAME = 'ivd_token';
+
+/** Cookie lifetime: 8 hours, the same as the default token lifetime. */
+export const AUTH_COOKIE_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
 const DUMMY_HASH = bcrypt.hashSync('timing-attack-protection', 10);
 
@@ -52,6 +61,12 @@ export async function login(
     role: z.enum(ROLES).parse(user.role),
     locationId: user.locationId,
   };
+  await recordAudit(authUser, {
+    action: 'auth.login',
+    entityType: 'User',
+    entityId: authUser.id,
+    summary: `${authUser.name} signed in`,
+  });
   return { token: signToken(authUser), user: authUser };
 }
 

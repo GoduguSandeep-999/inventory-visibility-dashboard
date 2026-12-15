@@ -2,15 +2,15 @@
  * pages/inventory/InventoryPage.tsx
  * The Inventory explorer: every product at every location, with
  *   - search (product name or SKU, as you type, debounced 300 ms)
- *   - filters: location (the global switcher), category, status
+ *   - filters: region and location (the global switchers), category, status
  *   - sortable columns and pagination (both done by the API)
- *   - "Export CSV" of the current filtered view (all pages, not just this one)
- * Filters live in the URL (see inventoryParams.ts).
+ *   - "Export CSV" / "Export Excel" of the current filtered view (all pages, not just this one)
+ * Filters live in the URL (see inventoryParams.ts); the region is mirrored there too.
  */
-import { Download, PackageSearch, Search, X } from 'lucide-react';
+import { Download, FileSpreadsheet, PackageSearch, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { exportInventoryCsv, useInventory, type InventorySortField } from '../../api/inventory';
+import { exportInventoryCsv, useInventory, type InventoryFilters, type InventoryQuery, type InventorySortField } from '../../api/inventory';
 import { useCategories } from '../../api/queries';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -21,10 +21,10 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { STATUS_META, STATUS_ORDER, StatusBadge } from '../../components/ui/StatusBadge';
 import { useToast } from '../../components/ui/Toast';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { ApiError } from '../../lib/api';
+import { apiDownload, ApiError } from '../../lib/api';
 import { formatCurrency, formatDaysOfCover, formatNumber } from '../../lib/format';
 import type { InventoryRow, StockStatus } from '../../lib/types';
-import { useLocationScope } from '../../state/LocationScope';
+import { REGIONS, isRegion, useLocationScope, type Region } from '../../state/LocationScope';
 import {
   DEFAULT_INVENTORY_STATE,
   hasActiveFilters,
@@ -86,10 +86,11 @@ const COLUMNS: Column<InventoryRow>[] = [
 export function InventoryPage() {
   const [params, setParams] = useSearchParams();
   const state = useMemo(() => parseInventoryParams(params), [params]);
-  const { locationId, setLocationId, locations, isLocked, currentLocation } = useLocationScope();
+  const { locationId, setLocationId, locations, isLocked, currentLocation, region, setRegion } = useLocationScope();
   const { data: categories = [] } = useCategories();
   const toast = useToast();
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<'csv' | 'xlsx' | null>(null);
+  const visibleLocations = region ? locations.filter((l) => l.region === region) : locations;
 
   const update = (patch: Partial<InventoryUrlState>, replace = false) => {
     setParams(toInventoryParams({ ...state, ...patch }), { replace });
@@ -104,7 +105,7 @@ export function InventoryPage() {
     // Intentionally depends only on the debounced text: we react when the user pauses typing.
   }, [debouncedSearch]);
 
-  // Changing location in the top bar starts again from page 1.
+  // Changing location or region in the top bar starts again from page 1.
   const firstRender = useRef(true);
   useEffect(() => {
     if (firstRender.current) {
@@ -112,18 +113,36 @@ export function InventoryPage() {
       return;
     }
     if (state.page !== 1) update({ page: 1 }, true);
-    // Intentionally depends only on locationId: reset paging when the location changes.
-  }, [locationId]);
+    // Intentionally depends only on the scope: reset paging when it changes.
+  }, [locationId, region]);
 
-  const filters = {
+  // Region <-> URL. A shared link with ?region=South sets the global region once on arrival;
+  // after that the global switcher is the source of truth and the URL follows it.
+  const regionFromUrlApplied = useRef(false);
+  useEffect(() => {
+    if (!regionFromUrlApplied.current) {
+      regionFromUrlApplied.current = true;
+      if (state.region && !isLocked && state.region !== region) {
+        setRegion(state.region);
+        return;
+      }
+    }
+    if (state.region !== (region ?? '')) update({ region: region ?? '' }, true);
+    // Intentionally depends only on the scope's region.
+  }, [region]);
+
+  // `region` is sent to the API as well (the shared InventoryFilters type predates it).
+  const filters: InventoryFilters & { region?: Region } = {
     search: state.search || undefined,
     locationId,
+    region,
     category: state.category || undefined,
     status: state.status || undefined,
     sort: state.sort,
     order: state.order,
   };
-  const inventory = useInventory({ ...filters, page: state.page, pageSize: state.pageSize });
+  const query: InventoryQuery & { region?: Region } = { ...filters, page: state.page, pageSize: state.pageSize };
+  const inventory = useInventory(query);
   const data = inventory.data;
 
   const onSort = (field: string) => {
@@ -133,21 +152,22 @@ export function InventoryPage() {
     update({ sort: sortField, order, page: 1 });
   };
 
-  const onExport = async () => {
-    setExporting(true);
+  const onExport = async (format: 'csv' | 'xlsx') => {
+    setExporting(format);
     try {
-      await exportInventoryCsv(filters);
-      toast.success(`Exported ${formatNumber(data?.total ?? 0)} items to CSV`);
+      if (format === 'csv') await exportInventoryCsv(filters);
+      else await apiDownload('/inventory/export.xlsx', { ...filters }, 'inventory.xlsx');
+      toast.success(`Exported ${formatNumber(data?.total ?? 0)} items to ${format === 'csv' ? 'CSV' : 'Excel'}`);
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : 'Export failed. Please try again.');
     } finally {
-      setExporting(false);
+      setExporting(null);
     }
   };
 
   const clearFilters = () => {
     setSearchText('');
-    update({ ...DEFAULT_INVENTORY_STATE, sort: state.sort, order: state.order, pageSize: state.pageSize });
+    update({ ...DEFAULT_INVENTORY_STATE, region: state.region, sort: state.sort, order: state.order, pageSize: state.pageSize });
   };
 
   return (
@@ -156,15 +176,38 @@ export function InventoryPage() {
         title="Inventory explorer"
         description="Search, filter and export stock levels across locations."
         actions={
-          <Button variant="secondary" icon={Download} loading={exporting} disabled={!data || data.total === 0} onClick={() => void onExport()}>
-            Export CSV
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              icon={Download}
+              loading={exporting === 'csv'}
+              disabled={!data || data.total === 0 || exporting !== null}
+              onClick={() => void onExport('csv')}
+            >
+              Export CSV
+            </Button>
+            <Button
+              variant="secondary"
+              icon={FileSpreadsheet}
+              loading={exporting === 'xlsx'}
+              disabled={!data || data.total === 0 || exporting !== null}
+              onClick={() => void onExport('xlsx')}
+            >
+              Export Excel
+            </Button>
+          </>
         }
       />
 
       {/* Filters */}
       <Card className="mb-4 p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
+        <div
+          className={
+            isLocked
+              ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end'
+              : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto] xl:items-end'
+          }
+        >
           <TextField
             label="Search"
             type="search"
@@ -172,8 +215,22 @@ export function InventoryPage() {
             placeholder="Product name or SKU"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            containerClassName="sm:col-span-2 lg:col-span-1"
+            containerClassName={isLocked ? 'sm:col-span-2 lg:col-span-1' : 'sm:col-span-2 lg:col-span-3 xl:col-span-1'}
           />
+          {!isLocked && (
+            <SelectField
+              label="Region"
+              value={region ?? ''}
+              onChange={(e) => setRegion(isRegion(e.target.value) ? e.target.value : undefined)}
+            >
+              <option value="">All regions</option>
+              {REGIONS.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </SelectField>
+          )}
           <SelectField
             label="Location"
             value={locationId ?? ''}
@@ -184,8 +241,8 @@ export function InventoryPage() {
               <option value={locationId ?? ''}>{currentLocation?.name ?? 'Your location'}</option>
             ) : (
               <>
-                <option value="">All locations</option>
-                {locations.map((l) => (
+                <option value="">{region ? `All ${region} locations` : 'All locations'}</option>
+                {visibleLocations.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.name}
                   </option>
@@ -213,7 +270,13 @@ export function InventoryPage() {
               </option>
             ))}
           </SelectField>
-          <Button variant="ghost" icon={X} onClick={clearFilters} disabled={!hasActiveFilters(state)} className="sm:col-span-2 lg:col-span-1">
+          <Button
+            variant="ghost"
+            icon={X}
+            onClick={clearFilters}
+            disabled={!hasActiveFilters(state)}
+            className="sm:col-span-2 lg:col-span-1"
+          >
             Clear
           </Button>
         </div>
@@ -226,7 +289,11 @@ export function InventoryPage() {
             <>
               <span className="font-medium tabular-nums text-slate-900">{formatNumber(data.total)}</span>{' '}
               {data.total === 1 ? 'item' : 'items'}
-              {currentLocation ? ` at ${currentLocation.name}` : ' across all locations'}
+              {currentLocation
+                ? ` at ${currentLocation.name}`
+                : region
+                  ? ` across ${region} region locations`
+                  : ' across all locations'}
               {inventory.isFetching && !inventory.isPending && <span className="text-slate-500"> · updating…</span>}
             </>
           ) : (

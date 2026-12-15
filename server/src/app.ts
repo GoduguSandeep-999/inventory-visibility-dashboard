@@ -15,7 +15,11 @@ export function createApp(): Express {
   const app = express();
 
   app.use(helmet()); // sensible security headers
-  app.use(cors({ origin: env.CORS_ORIGIN })); // only our frontend may call the API from a browser
+  // Only our frontend may call the API from a browser; `credentials` lets it send the session cookie.
+  app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+  // Stock imports carry the file as base64 (up to 2 MB of file = ~2.7 MB of text), so that one
+  // route gets a bigger cap. It must come first: once a body is parsed, the next parser skips it.
+  app.use('/api/import', express.json({ limit: '3mb' }));
   app.use(express.json({ limit: '100kb' })); // parse JSON bodies, with a size cap
 
   // Health check: a public endpoint to confirm the API is up (used by the client in Step 1).
@@ -23,7 +27,7 @@ export function createApp(): Express {
     res.json({ status: 'ok', aiProvider: env.AI_PROVIDER, time: new Date().toISOString() });
   });
 
-  // All feature routes. Everything except /api/auth/login requires a valid token.
+  // All feature routes. Everything except /api/auth/login and /api/auth/logout requires a valid token.
   app.use('/api', createApiRouter());
 
   // Must come last: anything unmatched becomes a 404, and every error gets the standard format.

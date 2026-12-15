@@ -63,6 +63,9 @@ await shot(page, 'dashboard', '/', { fullPage: true });
 await shot(page, 'inventory', '/inventory?status=Low&sort=daysOfCover');
 await shot(page, 'product', '/products/67', { fullPage: true });
 await shot(page, 'alerts', '/alerts');
+await shot(page, 'transfers', '/transfers');
+await shot(page, 'purchase-orders', '/purchase-orders');
+await shot(page, 'reports', '/reports', { fullPage: true });
 
 await page.goto(`${BASE}/ai`);
 await settle(page);

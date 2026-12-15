@@ -8,6 +8,12 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+/** An optional text setting where an empty value counts as "not set". */
+const optionalText = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined));
+
 const envSchema = z.object({
   // Named API_PORT (not the generic PORT) so a PORT set by another tool in the shell
   // can't move the API away from the port the Vite proxy expects.
@@ -26,6 +32,20 @@ const envSchema = z.object({
   LLM_MODEL: z.string().min(1).default('claude-opus-5-5'),
   // Per-user limit on AI requests, to protect cost and the LLM rate limit.
   AI_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(20),
+  // Alert notifications (all optional). With none set, digests go to the in-app outbox.
+  SMTP_URL: optionalText,
+  ALERT_EMAIL_FROM: optionalText,
+  ALERT_EMAIL_TO: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s !== ''),
+    ),
+  ALERT_WEBHOOK_URL: optionalText.refine((v) => v === undefined || URL.canParse(v), 'must be a full URL'),
+  NOTIFY_MIN_SEVERITY: z.enum(['High', 'Medium', 'Low']).default('High'),
 });
 
 export type Env = z.infer<typeof envSchema>;

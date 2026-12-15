@@ -1,26 +1,32 @@
 /**
  * routes/inventory.ts  (all roles; Managers are limited to their location)
- *   GET /api/inventory         ?search=&locationId=&category=&status=&page=&pageSize=&sort=&order=
- *   GET /api/inventory/export  same filters, no paging -> CSV download of the filtered view
+ *   GET /api/inventory              ?search=&locationId=&region=&category=&status=&page=&pageSize=&sort=&order=
+ *   GET /api/inventory/export       same filters, no paging -> CSV download of the filtered view
+ *   GET /api/inventory/export.xlsx  same filters, no paging -> Excel download (recorded in the audit trail)
  */
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { STOCK_STATUSES } from '../domain/constants';
 import { getAuthUser } from '../middleware/auth';
 import { resolveLocationScope } from '../services/accessScope';
+import { recordAudit } from '../services/auditService';
 import {
   INVENTORY_SORT_FIELDS,
   paginate,
   queryInventory,
   type InventoryRow,
 } from '../services/inventoryService';
+import { applyRegion } from '../services/referenceService';
 import { asyncHandler } from '../utils/asyncHandler';
 import { toCsv, type CsvColumn } from '../utils/csv';
 import { dayKey } from '../utils/dates';
+import { toXlsx, type XlsxColumn } from '../utils/xlsx';
+import { REGIONS } from './schemas';
 
 const filterSchema = z.object({
   search: z.string().trim().max(100).optional(),
   locationId: z.coerce.number().int().positive().optional(),
+  region: z.enum(REGIONS).optional(),
   category: z.string().trim().max(50).optional(),
   status: z.enum(STOCK_STATUSES).optional(),
   sort: z.enum(INVENTORY_SORT_FIELDS).default('productName'),
@@ -51,14 +57,29 @@ const CSV_COLUMNS: CsvColumn<InventoryRow>[] = [
   { header: 'Last Updated', value: (r) => r.lastUpdated.toISOString() },
 ];
 
+/** The Excel export: same columns as the CSV, with number formats. */
+const XLSX_COLUMNS: XlsxColumn<InventoryRow>[] = CSV_COLUMNS.map((c) => ({
+  header: c.header,
+  value: c.value,
+  numFmt: c.header.includes('(INR)') ? '#,##0.00' : undefined,
+  width: c.header === 'Product' ? 32 : c.header === 'Location' ? 30 : undefined,
+}));
+
+/** Validates the filters, applies role scope and region, and loads the matching rows. */
+async function loadFilteredRows(req: Request): Promise<{ rows: InventoryRow[]; filters: z.infer<typeof filterSchema> }> {
+  const filters = filterSchema.parse(req.query);
+  const scope = await applyRegion(resolveLocationScope(getAuthUser(req), filters.locationId), filters.region);
+  return { rows: await queryInventory({ ...filters, locationId: scope }), filters };
+}
+
 export const inventoryRouter = Router();
 
 inventoryRouter.get(
   '/',
   asyncHandler(async (req, res) => {
     const { page, pageSize, ...filters } = listSchema.parse(req.query);
-    const locationId = resolveLocationScope(getAuthUser(req), filters.locationId);
-    const rows = await queryInventory({ ...filters, locationId });
+    const scope = await applyRegion(resolveLocationScope(getAuthUser(req), filters.locationId), filters.region);
+    const rows = await queryInventory({ ...filters, locationId: scope });
     res.json(paginate(rows, page, pageSize));
   }),
 );
@@ -66,13 +87,32 @@ inventoryRouter.get(
 inventoryRouter.get(
   '/export',
   asyncHandler(async (req, res) => {
-    const filters = filterSchema.parse(req.query);
-    const locationId = resolveLocationScope(getAuthUser(req), filters.locationId);
-    const rows = await queryInventory({ ...filters, locationId });
+    const { rows } = await loadFilteredRows(req);
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="inventory-${dayKey(new Date())}.csv"`);
     // The BOM (﻿) tells Excel the file is UTF-8, so names with special characters display correctly.
     res.send(`﻿${toCsv(CSV_COLUMNS, rows)}`);
+  }),
+);
+
+inventoryRouter.get(
+  '/export.xlsx',
+  asyncHandler(async (req, res) => {
+    const { rows, filters } = await loadFilteredRows(req);
+    const file = await toXlsx('Inventory', XLSX_COLUMNS, rows);
+    const fileName = `inventory-${dayKey(new Date())}.xlsx`;
+
+    const { sort, order, ...applied } = filters;
+    await recordAudit(getAuthUser(req), {
+      action: 'export.inventory',
+      entityType: 'Inventory',
+      summary: `Exported ${rows.length.toLocaleString('en-IN')} inventory rows to Excel`,
+      details: { fileName, rows: rows.length, filters: applied, sort, order },
+    });
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.send(file);
   }),
 );

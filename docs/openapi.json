@@ -2,405 +2,3524 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Inventory Visibility Dashboard API",
-    "version": "1.1.0",
+    "version": "1.4.0",
     "summary": "Stock across warehouses and stores, alerts, KPIs and a grounded AI assistant.",
     "description": "REST API behind the Inventory Visibility Dashboard.\n\n* Every endpoint except `POST /auth/login` and `GET /health` needs `Authorization: Bearer <token>`.\n* **Location scope:** endpoints that read stock accept an optional `locationId`. Planners and Operations Heads may pass any location (or none = all locations). Store Managers are always limited to their own location; passing another `locationId` returns `403`.\n* All input is validated (Zod). Money is INR at cost unless stated; dates are ISO 8601 (UTC).\n* Errors always use the `Error` shape.\n\nHuman-readable guide with real examples: `docs/API.md`. This file is checked against the running API by `server/tests/openapi.contract.test.ts`."
   },
-  "servers": [{ "url": "http://localhost:4000/api", "description": "Local development" }],
-  "security": [{ "bearerAuth": [] }],
+  "servers": [
+    {
+      "url": "http://localhost:4000/api",
+      "description": "Local development"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
   "tags": [
-    { "name": "Auth" }, { "name": "Dashboard" }, { "name": "Inventory" }, { "name": "Products" },
-    { "name": "Alerts" }, { "name": "Reference" }, { "name": "AI Insights" }, { "name": "System" }
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Dashboard"
+    },
+    {
+      "name": "Inventory"
+    },
+    {
+      "name": "Products"
+    },
+    {
+      "name": "Alerts"
+    },
+    {
+      "name": "Reference"
+    },
+    {
+      "name": "AI Insights"
+    },
+    {
+      "name": "System"
+    },
+    {
+      "name": "Transfers"
+    },
+    {
+      "name": "Purchase orders"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "Activity"
+    },
+    {
+      "name": "Import"
+    },
+    {
+      "name": "Analytics"
+    },
+    {
+      "name": "Status"
+    }
   ],
   "paths": {
     "/auth/login": {
       "post": {
-        "tags": ["Auth"], "summary": "Sign in and get a token", "operationId": "login", "security": [],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["email", "password"], "additionalProperties": false,
-          "properties": { "email": { "type": "string", "format": "email" }, "password": { "type": "string", "minLength": 1, "maxLength": 200 } }
-        } } } },
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in and get a token",
+        "operationId": "login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Signed in", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginResponse" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" },
-          "401": { "description": "Wrong email or password (same message for both)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
-        }
+          "200": {
+            "description": "Signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "description": "Wrong email or password (same message for both)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": " Also sets an httpOnly, SameSite=Strict session cookie (ivd_token, 8 hours) that the browser app uses instead of storing the token; every other endpoint accepts that cookie or the Bearer header."
       }
     },
     "/auth/me": {
       "get": {
-        "tags": ["Auth"], "summary": "Current user (restores a session)", "operationId": "me",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Current user (restores a session)",
+        "operationId": "me",
         "responses": {
-          "200": { "description": "The signed-in user", "content": { "application/json": { "schema": {
-            "type": "object", "required": ["user"], "properties": { "user": { "$ref": "#/components/schemas/User" } } } } } },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "200": {
+            "description": "The signed-in user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "user"
+                  ],
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/dashboard/kpis": {
       "get": {
-        "tags": ["Dashboard"], "summary": "KPI cards (vs 30 days ago) and the top 5 at-risk items", "operationId": "getKpis",
-        "parameters": [{ "$ref": "#/components/parameters/LocationId" }],
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "KPI cards (vs 30 days ago) and the top 5 at-risk items",
+        "operationId": "getKpis",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          }
+        ],
         "responses": {
-          "200": { "description": "KPIs", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DashboardKpis" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }
+          "200": {
+            "description": "KPIs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardKpis"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         }
       }
     },
     "/dashboard/trends": {
       "get": {
-        "tags": ["Dashboard"], "summary": "90-day stock value trend, health by category, stock by location", "operationId": "getTrends",
-        "parameters": [{ "$ref": "#/components/parameters/LocationId" }],
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "90-day stock value trend, health by category, stock by location",
+        "operationId": "getTrends",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          },
+          {
+            "$ref": "#/components/parameters/Days"
+          }
+        ],
         "responses": {
-          "200": { "description": "Trends", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DashboardTrends" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }
+          "200": {
+            "description": "Trends",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardTrends"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         }
       }
     },
     "/inventory": {
       "get": {
-        "tags": ["Inventory"], "summary": "Filter, sort and paginate stock positions", "operationId": "listInventory",
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Filter, sort and paginate stock positions",
+        "operationId": "listInventory",
         "parameters": [
-          { "$ref": "#/components/parameters/Search" }, { "$ref": "#/components/parameters/LocationId" },
-          { "$ref": "#/components/parameters/Category" }, { "$ref": "#/components/parameters/StatusFilter" },
-          { "$ref": "#/components/parameters/Sort" }, { "$ref": "#/components/parameters/Order" },
-          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          },
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Order"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          }
         ],
         "responses": {
-          "200": { "description": "One page of rows", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/InventoryPage" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }
+          "200": {
+            "description": "One page of rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         }
       }
     },
     "/inventory/export": {
       "get": {
-        "tags": ["Inventory"], "summary": "CSV of the filtered view (same filters as /inventory, no paging)", "operationId": "exportInventory",
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "CSV of the filtered view (same filters as /inventory, no paging)",
+        "operationId": "exportInventory",
         "description": "UTF-8 with BOM so Excel opens it correctly. Cells starting with = + - @ are neutralised (CSV injection).",
         "parameters": [
-          { "$ref": "#/components/parameters/Search" }, { "$ref": "#/components/parameters/LocationId" },
-          { "$ref": "#/components/parameters/Category" }, { "$ref": "#/components/parameters/StatusFilter" },
-          { "$ref": "#/components/parameters/Sort" }, { "$ref": "#/components/parameters/Order" }
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          },
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Order"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          }
         ],
         "responses": {
-          "200": { "description": "CSV file (attachment; filename=\"inventory-YYYY-MM-DD.csv\")", "content": { "text/csv": { "schema": { "type": "string" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }
+          "200": {
+            "description": "CSV file (attachment; filename=\"inventory-YYYY-MM-DD.csv\")",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         }
       }
     },
     "/products/{id}": {
       "get": {
-        "tags": ["Products"], "summary": "Product, totals and stock per location", "operationId": "getProduct",
-        "parameters": [{ "$ref": "#/components/parameters/Id" }, { "$ref": "#/components/parameters/LocationId" }],
+        "tags": [
+          "Products"
+        ],
+        "summary": "Product, totals and stock per location",
+        "operationId": "getProduct",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/LocationId"
+          }
+        ],
         "responses": {
-          "200": { "description": "Product detail", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProductDetail" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }
+          "200": {
+            "description": "Product detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/products/{id}/movements": {
       "get": {
-        "tags": ["Products"], "summary": "Daily movement chart and the most recent movements", "operationId": "getProductMovements",
+        "tags": [
+          "Products"
+        ],
+        "summary": "Daily movement chart and the most recent movements",
+        "operationId": "getProductMovements",
         "parameters": [
-          { "$ref": "#/components/parameters/Id" }, { "$ref": "#/components/parameters/LocationId" },
-          { "name": "days", "in": "query", "schema": { "type": "integer", "minimum": 7, "maximum": 90, "default": 90 } }
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 7,
+              "maximum": 90,
+              "default": 90
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Movements", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProductMovements" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }
+          "200": {
+            "description": "Movements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMovements"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/alerts": {
       "get": {
-        "tags": ["Alerts"], "summary": "Alerts (most urgent first) and summary counts", "operationId": "listAlerts",
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Alerts (most urgent first) and summary counts",
+        "operationId": "listAlerts",
         "description": "`summary` counts all alerts in scope; the filters only narrow `alerts`.",
         "parameters": [
-          { "$ref": "#/components/parameters/LocationId" },
-          { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/AlertStatus" } },
-          { "name": "severity", "in": "query", "schema": { "$ref": "#/components/schemas/AlertSeverity" } },
-          { "name": "type", "in": "query", "schema": { "$ref": "#/components/schemas/AlertType" } }
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AlertStatus"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AlertSeverity"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AlertType"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Alerts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AlertList" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }
+          "200": {
+            "description": "Alerts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         }
       }
     },
     "/alerts/{id}": {
       "patch": {
-        "tags": ["Alerts"], "summary": "Acknowledge or resolve an alert", "operationId": "updateAlert",
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Acknowledge or resolve an alert",
+        "operationId": "updateAlert",
         "description": "Allowed: Open → Acknowledged → Resolved (Resolved is final). Only Planners and Operations Heads may resolve. Managers can only change alerts at their own location; other alerts return 404.",
-        "parameters": [{ "$ref": "#/components/parameters/Id" }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["status"], "additionalProperties": false,
-          "properties": { "status": { "type": "string", "enum": ["Acknowledged", "Resolved"] } } } } } },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "Acknowledged",
+                      "Resolved"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "The updated alert", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AlertView" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" },
-          "409": { "description": "Status change not allowed (e.g. resolving twice)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "The updated alert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Status change not allowed (e.g. resolving twice)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/locations": {
       "get": {
-        "tags": ["Reference"], "summary": "Locations you may see (Managers get one), warehouses first", "operationId": "listLocations",
+        "tags": [
+          "Reference"
+        ],
+        "summary": "Locations you may see (Managers get one), warehouses first",
+        "operationId": "listLocations",
         "responses": {
-          "200": { "description": "Locations", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Location" } } } } },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "200": {
+            "description": "Locations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Location"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/categories": {
       "get": {
-        "tags": ["Reference"], "summary": "Product categories (alphabetical)", "operationId": "listCategories",
+        "tags": [
+          "Reference"
+        ],
+        "summary": "Product categories (alphabetical)",
+        "operationId": "listCategories",
         "responses": {
-          "200": { "description": "Category names", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "string" } } } } },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "200": {
+            "description": "Category names",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/ai/status": {
       "get": {
-        "tags": ["AI Insights"], "summary": "Which AI writer is active", "operationId": "aiStatus",
+        "tags": [
+          "AI Insights"
+        ],
+        "summary": "Which AI writer is active",
+        "operationId": "aiStatus",
         "responses": {
-          "200": { "description": "Status", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AIStatus" } } } },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/ai/summary": {
       "post": {
-        "tags": ["AI Insights"], "summary": "Daily inventory summary, grounded in the user's data", "operationId": "aiSummary",
-        "requestBody": { "required": false, "content": { "application/json": { "schema": {
-          "type": "object", "properties": { "locationId": { "type": "integer", "minimum": 1 } } } } } },
+        "tags": [
+          "AI Insights"
+        ],
+        "summary": "Daily inventory summary, grounded in the user's data",
+        "operationId": "aiSummary",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "locationId": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Summary and the data it used", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AIInsightResponse" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" }, "429": { "$ref": "#/components/responses/RateLimited" }
+          "200": {
+            "description": "Summary and the data it used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIInsightResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
         }
       }
     },
     "/ai/ask": {
       "post": {
-        "tags": ["AI Insights"], "summary": "Answer a free-text question about the inventory", "operationId": "aiAsk",
+        "tags": [
+          "AI Insights"
+        ],
+        "summary": "Answer a free-text question about the inventory",
+        "operationId": "aiAsk",
         "description": "Send `previousQuestion` (the question asked just before) so follow-ups such as \"what about Pune?\" keep the earlier question's type and filters. Off-topic and help questions never reach the LLM.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["question"],
-          "properties": {
-            "question": { "type": "string", "minLength": 3, "maxLength": 500 },
-            "locationId": { "type": "integer", "minimum": 1 },
-            "previousQuestion": { "type": "string", "maxLength": 500 }
-          } } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "question"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  },
+                  "locationId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "previousQuestion": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Answer and the data it used", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AIInsightResponse" } } } },
-          "400": { "$ref": "#/components/responses/ValidationError" }, "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" }, "429": { "$ref": "#/components/responses/RateLimited" }
+          "200": {
+            "description": "Answer and the data it used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIInsightResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
         }
       }
     },
     "/health": {
       "get": {
-        "tags": ["System"], "summary": "Liveness check", "operationId": "health", "security": [],
+        "tags": [
+          "System"
+        ],
+        "summary": "Liveness check",
+        "operationId": "health",
+        "security": [],
         "responses": {
-          "200": { "description": "Server is up", "content": { "application/json": { "schema": {
-            "type": "object", "required": ["status", "aiProvider", "time"],
-            "properties": { "status": { "const": "ok" }, "aiProvider": { "type": "string", "enum": ["mock", "llm"] }, "time": { "type": "string", "format": "date-time" } } } } } }
+          "200": {
+            "description": "Server is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "aiProvider",
+                    "time"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "aiProvider": {
+                      "type": "string",
+                      "enum": [
+                        "mock",
+                        "llm"
+                      ]
+                    },
+                    "time": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign out: clears the session cookie",
+        "operationId": "logout",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Cookie cleared",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory/export.xlsx": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Excel file of the filtered view (same filters as /inventory/export)",
+        "operationId": "exportInventoryXlsx",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          },
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Order"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Excel file; recorded in the activity log",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/transfers/suggestions": {
+      "get": {
+        "tags": [
+          "Transfers"
+        ],
+        "summary": "Suggested transfers from locations with surplus to locations that are short",
+        "operationId": "transferSuggestions",
+        "description": "One suggestion per short item (best donor). summary counts every suggestion in scope, even beyond `limit`. A Store Manager sees suggestions to or from their own store.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suggestions, most urgent first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferSuggestionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/transfers": {
+      "post": {
+        "tags": [
+          "Transfers"
+        ],
+        "summary": "Move stock between two locations",
+        "operationId": "createTransfer",
+        "description": "Planner and Operations Head only (a Store Manager gets 403). Writes two Transfer movements with one TRF- reference, updates both stock levels and alerts, and records the activity log, all in one transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "productId",
+                  "fromLocationId",
+                  "toLocationId",
+                  "quantity"
+                ],
+                "properties": {
+                  "productId": {
+                    "type": "integer"
+                  },
+                  "fromLocationId": {
+                    "type": "integer"
+                  },
+                  "toLocationId": {
+                    "type": "integer"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transfer done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/purchase-orders/draft": {
+      "get": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "Draft purchase orders grouped by supplier",
+        "operationId": "purchaseOrderDraft",
+        "description": "Items at or below their reorder point, minus what suggested transfers already cover.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Draft orders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/purchase-orders/draft.xlsx": {
+      "get": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "Draft purchase orders as Excel",
+        "operationId": "purchaseOrderDraftXlsx",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Excel file; recorded in the activity log",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/purchase-orders/draft.csv": {
+      "get": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "Draft purchase orders as CSV",
+        "operationId": "purchaseOrderDraftCsv",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file; recorded in the activity log",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Alert notifications sent or kept in the outbox",
+        "operationId": "listNotifications",
+        "description": "Planner and Operations Head only (a Store Manager gets 403).",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/notifications/settings": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Which channels are configured (never the secrets)",
+        "operationId": "notificationSettings",
+        "description": "Planner and Operations Head only (a Store Manager gets 403).",
+        "responses": {
+          "200": {
+            "description": "Channel status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/notifications/test": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Send a test message on every configured channel (or the outbox)",
+        "operationId": "testNotification",
+        "description": "Planner and Operations Head only (a Store Manager gets 403).",
+        "responses": {
+          "200": {
+            "description": "What was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sent"
+                  ],
+                  "properties": {
+                    "sent": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Notification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/audit": {
+      "get": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "Activity log: who did what, when",
+        "operationId": "listAudit",
+        "description": "Planner and Operations Head only (a Store Manager gets 403).",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "auth.login",
+                "alert.acknowledge",
+                "alert.resolve",
+                "transfer.create",
+                "purchaseOrder.export",
+                "import.stock",
+                "export.inventory",
+                "notification.send"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/import/template.csv": {
+      "get": {
+        "tags": [
+          "Import"
+        ],
+        "summary": "CSV template for the stock import",
+        "operationId": "importTemplate",
+        "responses": {
+          "200": {
+            "description": "Header SKU,Location,OnHand,Reserved,ReorderPoint,MaxStock and two example rows",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/import/stock": {
+      "post": {
+        "tags": [
+          "Import"
+        ],
+        "summary": "Preview or apply a stock file (CSV or Excel)",
+        "operationId": "importStock",
+        "description": "Planner and Operations Head only (a Store Manager gets 403). Preview saves nothing. Apply works only when there are no errors and writes one Adjustment movement per changed row (IMP- reference), in one transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fileName",
+                  "contentBase64",
+                  "mode"
+                ],
+                "properties": {
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "contentBase64": {
+                    "type": "string",
+                    "description": "File bytes, base64 (max 2 MB decoded)"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "preview",
+                      "apply"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preview or applied result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/analytics/aging": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Stock ageing: days of inventory, value by days of cover, slow movers",
+        "operationId": "agingReport",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ageing report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgingReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/analytics/regions": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Stock value and health per region",
+        "operationId": "regionSummary",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Regions, largest value first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/status/freshness": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "When stock last moved or was imported",
+        "operationId": "dataFreshness",
+        "responses": {
+          "200": {
+            "description": "stale = no update for more than 24 hours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataFreshness"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     }
   },
   "components": {
-    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "parameters": {
-      "Id": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
-      "LocationId": { "name": "locationId", "in": "query", "description": "Limit to one location. Managers may only pass their own.", "schema": { "type": "integer", "minimum": 1 } },
-      "Search": { "name": "search", "in": "query", "description": "Product name or SKU, case-insensitive", "schema": { "type": "string", "maxLength": 100 } },
-      "Category": { "name": "category", "in": "query", "schema": { "type": "string", "maxLength": 50 } },
-      "StatusFilter": { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/StockStatus" } },
-      "Sort": { "name": "sort", "in": "query", "schema": { "type": "string", "default": "productName",
-        "enum": ["productName", "sku", "category", "locationName", "quantityOnHand", "available", "stockValue", "daysOfCover", "status", "lastUpdated"] } },
-      "Order": { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"], "default": "asc" } }
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "LocationId": {
+        "name": "locationId",
+        "in": "query",
+        "description": "Limit to one location. Managers may only pass their own.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "Search": {
+        "name": "search",
+        "in": "query",
+        "description": "Product name or SKU, case-insensitive",
+        "schema": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "Category": {
+        "name": "category",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "maxLength": 50
+        }
+      },
+      "StatusFilter": {
+        "name": "status",
+        "in": "query",
+        "schema": {
+          "$ref": "#/components/schemas/StockStatus"
+        }
+      },
+      "Sort": {
+        "name": "sort",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "default": "productName",
+          "enum": [
+            "productName",
+            "sku",
+            "category",
+            "locationName",
+            "quantityOnHand",
+            "available",
+            "stockValue",
+            "daysOfCover",
+            "status",
+            "lastUpdated"
+          ]
+        }
+      },
+      "Order": {
+        "name": "order",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc"
+        }
+      },
+      "Region": {
+        "name": "region",
+        "in": "query",
+        "required": false,
+        "description": "Only locations in this region (combined with locationId and the user's own scope).",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "North",
+            "South",
+            "East",
+            "West",
+            "Central"
+          ]
+        }
+      },
+      "Days": {
+        "name": "days",
+        "in": "query",
+        "required": false,
+        "description": "Length of the value trend in days (7–180, default 90).",
+        "schema": {
+          "type": "integer",
+          "minimum": 7,
+          "maximum": 180,
+          "default": 90
+        }
+      }
     },
     "responses": {
-      "ValidationError": { "description": "Invalid query, body or JSON (code VALIDATION_ERROR)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "Unauthorized": { "description": "Missing, invalid or expired token (code UNAUTHORIZED)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "Forbidden": { "description": "Role or location not allowed (code FORBIDDEN)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "NotFound": { "description": "Not found, or outside your scope (code NOT_FOUND)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "RateLimited": { "description": "Too many AI requests (code RATE_LIMITED); see the Retry-After header", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+      "ValidationError": {
+        "description": "Invalid query, body or JSON (code VALIDATION_ERROR)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing, invalid or expired token (code UNAUTHORIZED)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Role or location not allowed (code FORBIDDEN)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not found, or outside your scope (code NOT_FOUND)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many AI requests (code RATE_LIMITED); see the Retry-After header",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
     },
     "schemas": {
       "Error": {
-        "type": "object", "required": ["error"],
-        "properties": { "error": { "type": "object", "required": ["code", "message"], "properties": {
-          "code": { "type": "string", "enum": ["VALIDATION_ERROR", "UNAUTHORIZED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "RATE_LIMITED", "INTERNAL_ERROR"] },
-          "message": { "type": "string" } } } }
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "VALIDATION_ERROR",
+                  "UNAUTHORIZED",
+                  "FORBIDDEN",
+                  "NOT_FOUND",
+                  "CONFLICT",
+                  "RATE_LIMITED",
+                  "INTERNAL_ERROR"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
       },
-      "Role": { "type": "string", "enum": ["Planner", "Manager", "OpsHead"] },
-      "LocationType": { "type": "string", "enum": ["Warehouse", "Store"] },
-      "StockStatus": { "type": "string", "enum": ["Healthy", "Low", "OutOfStock", "Overstock"] },
-      "MovementType": { "type": "string", "enum": ["Inbound", "Outbound", "Transfer", "Adjustment"] },
-      "AlertType": { "type": "string", "enum": ["LowStock", "OutOfStock", "Overstock"] },
-      "AlertSeverity": { "type": "string", "enum": ["High", "Medium", "Low"] },
-      "AlertStatus": { "type": "string", "enum": ["Open", "Acknowledged", "Resolved"] },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "Planner",
+          "Manager",
+          "OpsHead"
+        ]
+      },
+      "LocationType": {
+        "type": "string",
+        "enum": [
+          "Warehouse",
+          "Store"
+        ]
+      },
+      "StockStatus": {
+        "type": "string",
+        "enum": [
+          "Healthy",
+          "Low",
+          "OutOfStock",
+          "Overstock"
+        ]
+      },
+      "MovementType": {
+        "type": "string",
+        "enum": [
+          "Inbound",
+          "Outbound",
+          "Transfer",
+          "Adjustment"
+        ]
+      },
+      "AlertType": {
+        "type": "string",
+        "enum": [
+          "LowStock",
+          "OutOfStock",
+          "Overstock"
+        ]
+      },
+      "AlertSeverity": {
+        "type": "string",
+        "enum": [
+          "High",
+          "Medium",
+          "Low"
+        ]
+      },
+      "AlertStatus": {
+        "type": "string",
+        "enum": [
+          "Open",
+          "Acknowledged",
+          "Resolved"
+        ]
+      },
       "User": {
-        "type": "object", "required": ["id", "name", "email", "role", "locationId"],
-        "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "email": { "type": "string" },
-          "role": { "$ref": "#/components/schemas/Role" }, "locationId": { "type": ["integer", "null"], "description": "Managers only" } }
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "locationId"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "locationId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Managers only"
+          }
+        }
       },
       "LoginResponse": {
-        "type": "object", "required": ["token", "user"],
-        "properties": { "token": { "type": "string", "description": "JWT, send as Bearer" }, "user": { "$ref": "#/components/schemas/User" } }
+        "type": "object",
+        "required": [
+          "token",
+          "user"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT, send as Bearer"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
       },
       "Location": {
-        "type": "object", "required": ["id", "name", "type", "city", "region"],
-        "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "type": { "$ref": "#/components/schemas/LocationType" },
-          "city": { "type": "string" }, "region": { "type": "string" } }
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "city",
+          "region"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/LocationType"
+          },
+          "city": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          }
+        }
       },
       "InventoryRow": {
         "type": "object",
-        "required": ["id", "productId", "sku", "productName", "category", "supplier", "locationId", "locationName", "locationType", "quantityOnHand", "quantityReserved", "available", "reorderPoint", "maxStock", "unitCost", "unitPrice", "stockValue", "status", "avgDailyOutbound", "daysOfCover", "suggestedReorderQty", "lastUpdated"],
+        "required": [
+          "id",
+          "productId",
+          "sku",
+          "productName",
+          "category",
+          "supplier",
+          "locationId",
+          "locationName",
+          "locationType",
+          "quantityOnHand",
+          "quantityReserved",
+          "available",
+          "reorderPoint",
+          "maxStock",
+          "unitCost",
+          "unitPrice",
+          "stockValue",
+          "status",
+          "avgDailyOutbound",
+          "daysOfCover",
+          "suggestedReorderQty",
+          "lastUpdated"
+        ],
         "properties": {
-          "id": { "type": "integer" }, "productId": { "type": "integer" }, "sku": { "type": "string" }, "productName": { "type": "string" },
-          "category": { "type": "string" }, "supplier": { "type": "string" }, "locationId": { "type": "integer" }, "locationName": { "type": "string" },
-          "locationType": { "$ref": "#/components/schemas/LocationType" },
-          "quantityOnHand": { "type": "integer" }, "quantityReserved": { "type": "integer" },
-          "available": { "type": "integer", "description": "on hand minus reserved" },
-          "reorderPoint": { "type": "integer" }, "maxStock": { "type": "integer" },
-          "unitCost": { "type": "number" }, "unitPrice": { "type": "number" },
-          "stockValue": { "type": "number", "description": "on hand x unit cost (INR)" },
-          "status": { "$ref": "#/components/schemas/StockStatus" },
-          "avgDailyOutbound": { "type": "number", "description": "average units sold per day, last 30 days" },
-          "daysOfCover": { "type": ["number", "null"], "description": "available / avgDailyOutbound; null = no sales in 30 days" },
-          "suggestedReorderQty": { "type": "integer" }, "lastUpdated": { "type": "string", "format": "date-time" }
+          "id": {
+            "type": "integer"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "supplier": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "integer"
+          },
+          "locationName": {
+            "type": "string"
+          },
+          "locationType": {
+            "$ref": "#/components/schemas/LocationType"
+          },
+          "quantityOnHand": {
+            "type": "integer"
+          },
+          "quantityReserved": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer",
+            "description": "on hand minus reserved"
+          },
+          "reorderPoint": {
+            "type": "integer"
+          },
+          "maxStock": {
+            "type": "integer"
+          },
+          "unitCost": {
+            "type": "number"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "stockValue": {
+            "type": "number",
+            "description": "on hand x unit cost (INR)"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StockStatus"
+          },
+          "avgDailyOutbound": {
+            "type": "number",
+            "description": "average units sold per day, last 30 days"
+          },
+          "daysOfCover": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "available / avgDailyOutbound; null = no sales in 30 days"
+          },
+          "suggestedReorderQty": {
+            "type": "integer"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "InventoryPage": {
-        "type": "object", "required": ["items", "page", "pageSize", "total", "totalPages"],
-        "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/InventoryRow" } },
-          "page": { "type": "integer" }, "pageSize": { "type": "integer" }, "total": { "type": "integer" }, "totalPages": { "type": "integer" } }
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryRow"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        }
       },
       "KpiValue": {
-        "type": "object", "required": ["value", "previous", "change", "changePercent"],
-        "properties": { "value": { "type": "number" }, "previous": { "type": "number" }, "change": { "type": "number" },
-          "changePercent": { "type": ["number", "null"], "description": "null when the previous value was 0" } }
+        "type": "object",
+        "required": [
+          "value",
+          "previous",
+          "change",
+          "changePercent"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "previous": {
+            "type": "number"
+          },
+          "change": {
+            "type": "number"
+          },
+          "changePercent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "null when the previous value was 0"
+          }
+        }
       },
       "DashboardKpis": {
-        "type": "object", "required": ["asOf", "periodDays", "kpis", "topAtRisk"],
+        "type": "object",
+        "required": [
+          "asOf",
+          "periodDays",
+          "kpis",
+          "topAtRisk"
+        ],
         "properties": {
-          "asOf": { "type": "string", "format": "date-time" }, "periodDays": { "type": "integer" },
-          "kpis": { "type": "object", "required": ["totalSkus", "totalStockValue", "lowStockItems", "outOfStockItems", "overstockItems", "inventoryTurnover"],
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "periodDays": {
+            "type": "integer"
+          },
+          "kpis": {
+            "type": "object",
+            "required": [
+              "totalSkus",
+              "totalStockValue",
+              "lowStockItems",
+              "outOfStockItems",
+              "overstockItems",
+              "inventoryTurnover"
+            ],
             "properties": {
-              "totalSkus": { "$ref": "#/components/schemas/KpiValue" }, "totalStockValue": { "$ref": "#/components/schemas/KpiValue" },
-              "lowStockItems": { "$ref": "#/components/schemas/KpiValue" }, "outOfStockItems": { "$ref": "#/components/schemas/KpiValue" },
-              "overstockItems": { "$ref": "#/components/schemas/KpiValue" }, "inventoryTurnover": { "$ref": "#/components/schemas/KpiValue" } } },
-          "topAtRisk": { "type": "array", "maxItems": 5, "items": { "$ref": "#/components/schemas/InventoryRow" } }
+              "totalSkus": {
+                "$ref": "#/components/schemas/KpiValue"
+              },
+              "totalStockValue": {
+                "$ref": "#/components/schemas/KpiValue"
+              },
+              "lowStockItems": {
+                "$ref": "#/components/schemas/KpiValue"
+              },
+              "outOfStockItems": {
+                "$ref": "#/components/schemas/KpiValue"
+              },
+              "overstockItems": {
+                "$ref": "#/components/schemas/KpiValue"
+              },
+              "inventoryTurnover": {
+                "$ref": "#/components/schemas/KpiValue"
+              }
+            }
+          },
+          "topAtRisk": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/InventoryRow"
+            }
+          }
         }
       },
       "DashboardTrends": {
-        "type": "object", "required": ["stockValueTrend", "healthByCategory", "stockByLocation"],
+        "type": "object",
+        "required": [
+          "stockValueTrend",
+          "healthByCategory",
+          "stockByLocation"
+        ],
         "properties": {
-          "stockValueTrend": { "type": "array", "items": { "type": "object", "required": ["date", "value", "units"],
-            "properties": { "date": { "type": "string", "format": "date" }, "value": { "type": "number" }, "units": { "type": "integer" } } } },
-          "healthByCategory": { "type": "array", "items": { "type": "object", "required": ["category", "Healthy", "Low", "OutOfStock", "Overstock"],
-            "properties": { "category": { "type": "string" }, "Healthy": { "type": "integer" }, "Low": { "type": "integer" },
-              "OutOfStock": { "type": "integer" }, "Overstock": { "type": "integer" } } } },
-          "stockByLocation": { "type": "array", "items": { "type": "object", "required": ["locationId", "locationName", "locationType", "units", "value"],
-            "properties": { "locationId": { "type": "integer" }, "locationName": { "type": "string" }, "locationType": { "$ref": "#/components/schemas/LocationType" },
-              "units": { "type": "integer" }, "value": { "type": "number" } } } }
+          "stockValueTrend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "value",
+                "units"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "units": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "healthByCategory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "category",
+                "Healthy",
+                "Low",
+                "OutOfStock",
+                "Overstock"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "Healthy": {
+                  "type": "integer"
+                },
+                "Low": {
+                  "type": "integer"
+                },
+                "OutOfStock": {
+                  "type": "integer"
+                },
+                "Overstock": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "stockByLocation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "locationId",
+                "locationName",
+                "locationType",
+                "units",
+                "value"
+              ],
+              "properties": {
+                "locationId": {
+                  "type": "integer"
+                },
+                "locationName": {
+                  "type": "string"
+                },
+                "locationType": {
+                  "$ref": "#/components/schemas/LocationType"
+                },
+                "units": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          }
         }
       },
       "ProductDetail": {
-        "type": "object", "required": ["product", "totals", "locations"],
+        "type": "object",
+        "required": [
+          "product",
+          "totals",
+          "locations"
+        ],
         "properties": {
-          "product": { "type": "object", "required": ["id", "sku", "name", "category", "supplier", "unitCost", "unitPrice"],
-            "properties": { "id": { "type": "integer" }, "sku": { "type": "string" }, "name": { "type": "string" }, "category": { "type": "string" },
-              "supplier": { "type": "string" }, "unitCost": { "type": "number" }, "unitPrice": { "type": "number" } } },
-          "totals": { "type": "object", "required": ["quantityOnHand", "quantityReserved", "available", "stockValue", "avgDailyOutbound", "daysOfCover", "suggestedReorderQty"],
-            "properties": { "quantityOnHand": { "type": "integer" }, "quantityReserved": { "type": "integer" }, "available": { "type": "integer" },
-              "stockValue": { "type": "number" }, "avgDailyOutbound": { "type": "number" }, "daysOfCover": { "type": ["number", "null"] },
-              "suggestedReorderQty": { "type": "integer" } } },
-          "locations": { "type": "array", "items": { "$ref": "#/components/schemas/InventoryRow" } }
+          "product": {
+            "type": "object",
+            "required": [
+              "id",
+              "sku",
+              "name",
+              "category",
+              "supplier",
+              "unitCost",
+              "unitPrice"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "supplier": {
+                "type": "string"
+              },
+              "unitCost": {
+                "type": "number"
+              },
+              "unitPrice": {
+                "type": "number"
+              }
+            }
+          },
+          "totals": {
+            "type": "object",
+            "required": [
+              "quantityOnHand",
+              "quantityReserved",
+              "available",
+              "stockValue",
+              "avgDailyOutbound",
+              "daysOfCover",
+              "suggestedReorderQty"
+            ],
+            "properties": {
+              "quantityOnHand": {
+                "type": "integer"
+              },
+              "quantityReserved": {
+                "type": "integer"
+              },
+              "available": {
+                "type": "integer"
+              },
+              "stockValue": {
+                "type": "number"
+              },
+              "avgDailyOutbound": {
+                "type": "number"
+              },
+              "daysOfCover": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "suggestedReorderQty": {
+                "type": "integer"
+              }
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryRow"
+            }
+          }
         }
       },
       "ProductMovements": {
-        "type": "object", "required": ["days", "daily", "recent"],
+        "type": "object",
+        "required": [
+          "days",
+          "daily",
+          "recent"
+        ],
         "properties": {
-          "days": { "type": "integer" },
-          "daily": { "type": "array", "items": { "type": "object", "required": ["date", "inbound", "outbound", "transferIn", "transferOut", "adjustment", "stockLevel"],
-            "properties": { "date": { "type": "string", "format": "date" }, "inbound": { "type": "integer" }, "outbound": { "type": "integer" },
-              "transferIn": { "type": "integer" }, "transferOut": { "type": "integer" }, "adjustment": { "type": "integer" }, "stockLevel": { "type": "integer" } } } },
-          "recent": { "type": "array", "items": { "type": "object", "required": ["id", "type", "quantity", "timestamp", "reference", "locationId", "locationName"],
-            "properties": { "id": { "type": "integer" }, "type": { "$ref": "#/components/schemas/MovementType" },
-              "quantity": { "type": "integer", "description": "signed: + in, - out" }, "timestamp": { "type": "string", "format": "date-time" },
-              "reference": { "type": "string" }, "locationId": { "type": "integer" }, "locationName": { "type": "string" } } } }
+          "days": {
+            "type": "integer"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "inbound",
+                "outbound",
+                "transferIn",
+                "transferOut",
+                "adjustment",
+                "stockLevel"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "inbound": {
+                  "type": "integer"
+                },
+                "outbound": {
+                  "type": "integer"
+                },
+                "transferIn": {
+                  "type": "integer"
+                },
+                "transferOut": {
+                  "type": "integer"
+                },
+                "adjustment": {
+                  "type": "integer"
+                },
+                "stockLevel": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "type",
+                "quantity",
+                "timestamp",
+                "reference",
+                "locationId",
+                "locationName"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "type": {
+                  "$ref": "#/components/schemas/MovementType"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "description": "signed: + in, - out"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "locationId": {
+                  "type": "integer"
+                },
+                "locationName": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       },
       "AlertView": {
         "type": "object",
-        "required": ["id", "type", "severity", "status", "createdAt", "updatedAt", "resolvedAt", "inventoryItemId", "productId", "sku", "productName", "category", "locationId", "locationName", "quantityOnHand", "available", "reorderPoint", "maxStock"],
+        "required": [
+          "id",
+          "type",
+          "severity",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "resolvedAt",
+          "inventoryItemId",
+          "productId",
+          "sku",
+          "productName",
+          "category",
+          "locationId",
+          "locationName",
+          "quantityOnHand",
+          "available",
+          "reorderPoint",
+          "maxStock"
+        ],
         "properties": {
-          "id": { "type": "integer" }, "type": { "$ref": "#/components/schemas/AlertType" }, "severity": { "$ref": "#/components/schemas/AlertSeverity" },
-          "status": { "$ref": "#/components/schemas/AlertStatus" }, "createdAt": { "type": "string", "format": "date-time" },
-          "updatedAt": { "type": "string", "format": "date-time" }, "resolvedAt": { "type": ["string", "null"], "format": "date-time" },
-          "inventoryItemId": { "type": "integer" }, "productId": { "type": "integer" }, "sku": { "type": "string" }, "productName": { "type": "string" },
-          "category": { "type": "string" }, "locationId": { "type": "integer" }, "locationName": { "type": "string" },
-          "quantityOnHand": { "type": "integer" }, "available": { "type": "integer" }, "reorderPoint": { "type": "integer" }, "maxStock": { "type": "integer" }
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AlertType"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AlertStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "inventoryItemId": {
+            "type": "integer"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "integer"
+          },
+          "locationName": {
+            "type": "string"
+          },
+          "quantityOnHand": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer"
+          },
+          "reorderPoint": {
+            "type": "integer"
+          },
+          "maxStock": {
+            "type": "integer"
+          }
         }
       },
       "AlertList": {
-        "type": "object", "required": ["summary", "alerts"],
+        "type": "object",
+        "required": [
+          "summary",
+          "alerts"
+        ],
         "properties": {
-          "summary": { "type": "object", "required": ["open", "acknowledged", "resolved", "high", "medium", "low"],
+          "summary": {
+            "type": "object",
+            "required": [
+              "open",
+              "acknowledged",
+              "resolved",
+              "high",
+              "medium",
+              "low"
+            ],
             "description": "high/medium/low count active (not resolved) alerts only",
-            "properties": { "open": { "type": "integer" }, "acknowledged": { "type": "integer" }, "resolved": { "type": "integer" },
-              "high": { "type": "integer" }, "medium": { "type": "integer" }, "low": { "type": "integer" } } },
-          "alerts": { "type": "array", "items": { "$ref": "#/components/schemas/AlertView" } }
+            "properties": {
+              "open": {
+                "type": "integer"
+              },
+              "acknowledged": {
+                "type": "integer"
+              },
+              "resolved": {
+                "type": "integer"
+              },
+              "high": {
+                "type": "integer"
+              },
+              "medium": {
+                "type": "integer"
+              },
+              "low": {
+                "type": "integer"
+              }
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertView"
+            }
+          }
         }
       },
       "AIStatus": {
-        "type": "object", "required": ["provider", "model", "warning"],
-        "properties": { "provider": { "type": "string", "enum": ["mock", "llm"] }, "model": { "type": ["string", "null"] }, "warning": { "type": ["string", "null"] } }
+        "type": "object",
+        "required": [
+          "provider",
+          "model",
+          "warning"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "llm"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warning": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       },
       "InsightIntent": {
         "type": "string",
-        "enum": ["runOutSoon", "outOfStock", "lowStock", "overstock", "reorder", "stockValue", "product", "topSellers", "slowMoving", "alerts", "locationBreakdown", "categoryBreakdown", "overview", "help", "offTopic"]
+        "enum": [
+          "runOutSoon",
+          "outOfStock",
+          "lowStock",
+          "overstock",
+          "reorder",
+          "stockValue",
+          "product",
+          "topSellers",
+          "slowMoving",
+          "alerts",
+          "locationBreakdown",
+          "categoryBreakdown",
+          "overview",
+          "help",
+          "offTopic"
+        ]
       },
       "GroundingItem": {
         "type": "object",
-        "required": ["productId", "sku", "productName", "category", "locationName", "status", "onHand", "available", "reorderPoint", "maxStock", "avgDailySales", "daysOfCover", "suggestedReorderQty", "stockValue", "unitPrice"],
+        "required": [
+          "productId",
+          "sku",
+          "productName",
+          "category",
+          "locationName",
+          "status",
+          "onHand",
+          "available",
+          "reorderPoint",
+          "maxStock",
+          "avgDailySales",
+          "daysOfCover",
+          "suggestedReorderQty",
+          "stockValue",
+          "unitPrice"
+        ],
         "properties": {
-          "productId": { "type": "integer" }, "sku": { "type": "string" }, "productName": { "type": "string" }, "category": { "type": "string" },
-          "locationName": { "type": "string" }, "status": { "$ref": "#/components/schemas/StockStatus" }, "onHand": { "type": "integer" },
-          "available": { "type": "integer" }, "reorderPoint": { "type": "integer" }, "maxStock": { "type": "integer" },
-          "avgDailySales": { "type": "number" }, "daysOfCover": { "type": ["number", "null"] }, "suggestedReorderQty": { "type": "integer" },
-          "stockValue": { "type": "number" }, "unitPrice": { "type": "number" },
-          "excessUnits": { "type": "integer", "description": "overstock only" }, "excessValue": { "type": "number", "description": "overstock only" },
-          "alertSeverity": { "$ref": "#/components/schemas/AlertSeverity" }, "alertStatus": { "$ref": "#/components/schemas/AlertStatus" }
+          "productId": {
+            "type": "integer"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "locationName": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StockStatus"
+          },
+          "onHand": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer"
+          },
+          "reorderPoint": {
+            "type": "integer"
+          },
+          "maxStock": {
+            "type": "integer"
+          },
+          "avgDailySales": {
+            "type": "number"
+          },
+          "daysOfCover": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "suggestedReorderQty": {
+            "type": "integer"
+          },
+          "stockValue": {
+            "type": "number"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "excessUnits": {
+            "type": "integer",
+            "description": "overstock only"
+          },
+          "excessValue": {
+            "type": "number",
+            "description": "overstock only"
+          },
+          "alertSeverity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "alertStatus": {
+            "$ref": "#/components/schemas/AlertStatus"
+          }
         }
       },
       "AIInsightResponse": {
         "type": "object",
-        "required": ["answer", "provider", "model", "usedFallback", "notice", "basedOn", "generatedAt", "disclaimer", "intent", "understoodAs", "followUp", "suggestions"],
+        "required": [
+          "answer",
+          "provider",
+          "model",
+          "usedFallback",
+          "notice",
+          "basedOn",
+          "generatedAt",
+          "disclaimer",
+          "intent",
+          "understoodAs",
+          "followUp",
+          "suggestions"
+        ],
         "properties": {
-          "answer": { "type": "string", "description": "Plain text; lines starting with \"- \" are bullets" },
-          "provider": { "type": "string", "enum": ["mock", "llm"] }, "model": { "type": ["string", "null"] },
-          "usedFallback": { "type": "boolean", "description": "true when the LLM failed and the offline writer answered" },
-          "notice": { "type": ["string", "null"] },
-          "basedOn": { "type": "object", "required": ["description", "scope", "itemCount", "totalMatching", "metrics", "items"],
+          "answer": {
+            "type": "string",
+            "description": "Plain text; lines starting with \"- \" are bullets"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "llm"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usedFallback": {
+            "type": "boolean",
+            "description": "true when the LLM failed and the offline writer answered"
+          },
+          "notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "basedOn": {
+            "type": "object",
+            "required": [
+              "description",
+              "scope",
+              "itemCount",
+              "totalMatching",
+              "metrics",
+              "items"
+            ],
             "properties": {
-              "description": { "type": "string" }, "scope": { "type": "string" }, "itemCount": { "type": "integer" },
-              "totalMatching": { "type": "integer" },
-              "metrics": { "type": "array", "items": { "type": "object", "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": { "type": "string" } } } },
-              "items": { "type": "array", "maxItems": 25, "items": { "$ref": "#/components/schemas/GroundingItem" } } } },
-          "generatedAt": { "type": "string", "format": "date-time" }, "disclaimer": { "type": "string" },
-          "intent": { "$ref": "#/components/schemas/InsightIntent" },
-          "understoodAs": { "type": ["string", "null"], "description": "How the question was read (ask only), e.g. \"Low stock · Grocery · Pune Koregaon Park Store\"" },
-          "followUp": { "type": "boolean" },
-          "suggestions": { "type": "array", "maxItems": 3, "items": { "type": "string" } }
+              "description": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "itemCount": {
+                "type": "integer"
+              },
+              "totalMatching": {
+                "type": "integer"
+              },
+              "metrics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "items": {
+                "type": "array",
+                "maxItems": 25,
+                "items": {
+                  "$ref": "#/components/schemas/GroundingItem"
+                }
+              }
+            }
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "intent": {
+            "$ref": "#/components/schemas/InsightIntent"
+          },
+          "understoodAs": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How the question was read (ask only), e.g. \"Low stock · Grocery · Pune Koregaon Park Store\""
+          },
+          "followUp": {
+            "type": "boolean"
+          },
+          "suggestions": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TransferSuggestion": {
+        "type": "object",
+        "required": [
+          "id",
+          "productId",
+          "sku",
+          "productName",
+          "category",
+          "fromLocationId",
+          "fromLocationName",
+          "fromAvailable",
+          "fromStatus",
+          "toLocationId",
+          "toLocationName",
+          "toAvailable",
+          "toReorderPoint",
+          "toStatus",
+          "quantity",
+          "unitCost",
+          "value",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "fromLocationId": {
+            "type": "integer"
+          },
+          "fromLocationName": {
+            "type": "string"
+          },
+          "fromAvailable": {
+            "type": "integer"
+          },
+          "fromStatus": {
+            "$ref": "#/components/schemas/StockStatus"
+          },
+          "toLocationId": {
+            "type": "integer"
+          },
+          "toLocationName": {
+            "type": "string"
+          },
+          "toAvailable": {
+            "type": "integer"
+          },
+          "toReorderPoint": {
+            "type": "integer"
+          },
+          "toStatus": {
+            "type": "string",
+            "enum": [
+              "OutOfStock",
+              "Low"
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "unitCost": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "TransferSuggestionList": {
+        "type": "object",
+        "required": [
+          "items",
+          "summary"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferSuggestion"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "count",
+              "units",
+              "value"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "units": {
+                "type": "integer"
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "TransferResult": {
+        "type": "object",
+        "required": [
+          "reference",
+          "productId",
+          "fromLocationId",
+          "toLocationId",
+          "quantity",
+          "movedAt"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "fromLocationId": {
+            "type": "integer"
+          },
+          "toLocationId": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "movedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PurchaseOrderDraft": {
+        "type": "object",
+        "required": [
+          "generatedAt",
+          "totalUnits",
+          "totalValue",
+          "lineCount",
+          "suppliers"
+        ],
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalUnits": {
+            "type": "integer"
+          },
+          "totalValue": {
+            "type": "number"
+          },
+          "lineCount": {
+            "type": "integer"
+          },
+          "suppliers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "supplier",
+                "totalUnits",
+                "totalValue",
+                "lines"
+              ],
+              "properties": {
+                "supplier": {
+                  "type": "string"
+                },
+                "totalUnits": {
+                  "type": "integer"
+                },
+                "totalValue": {
+                  "type": "number"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "productId",
+                      "sku",
+                      "productName",
+                      "category",
+                      "locationId",
+                      "locationName",
+                      "status",
+                      "available",
+                      "reorderPoint",
+                      "quantity",
+                      "unitCost",
+                      "lineValue"
+                    ],
+                    "properties": {
+                      "productId": {
+                        "type": "integer"
+                      },
+                      "sku": {
+                        "type": "string"
+                      },
+                      "productName": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "locationId": {
+                        "type": "integer"
+                      },
+                      "locationName": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/StockStatus"
+                      },
+                      "available": {
+                        "type": "integer"
+                      },
+                      "reorderPoint": {
+                        "type": "integer"
+                      },
+                      "quantity": {
+                        "type": "integer"
+                      },
+                      "unitCost": {
+                        "type": "number"
+                      },
+                      "lineValue": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "required": [
+          "id",
+          "channel",
+          "recipient",
+          "subject",
+          "body",
+          "status",
+          "error",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "Email",
+              "Webhook",
+              "Outbox"
+            ]
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Sent",
+              "Failed",
+              "Logged"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "NotificationSettings": {
+        "type": "object",
+        "required": [
+          "email",
+          "webhook",
+          "minSeverity"
+        ],
+        "properties": {
+          "email": {
+            "type": "object",
+            "required": [
+              "configured",
+              "recipients"
+            ],
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "recipients": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "webhook": {
+            "type": "object",
+            "required": [
+              "configured"
+            ],
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minSeverity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          }
+        }
+      },
+      "AuditEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "userName",
+          "role",
+          "action",
+          "entityType",
+          "entityId",
+          "summary",
+          "details"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "details": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      },
+      "AuditPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "ImportResult": {
+        "type": "object",
+        "required": [
+          "mode",
+          "fileName",
+          "reference",
+          "summary",
+          "rows"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "apply"
+            ]
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "rows",
+              "valid",
+              "errors",
+              "unchanged",
+              "unitsChange",
+              "newItems"
+            ],
+            "properties": {
+              "rows": {
+                "type": "integer"
+              },
+              "valid": {
+                "type": "integer"
+              },
+              "errors": {
+                "type": "integer"
+              },
+              "unchanged": {
+                "type": "integer"
+              },
+              "unitsChange": {
+                "type": "integer"
+              },
+              "newItems": {
+                "type": "integer"
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "line",
+                "sku",
+                "location",
+                "productName",
+                "currentOnHand",
+                "newOnHand",
+                "change",
+                "status",
+                "error"
+              ],
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "currentOnHand": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "newOnHand": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "change": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "update",
+                    "new",
+                    "unchanged",
+                    "error"
+                  ]
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "AgingReport": {
+        "type": "object",
+        "required": [
+          "dio",
+          "tiedUpValue",
+          "buckets",
+          "slowMovers"
+        ],
+        "properties": {
+          "dio": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tiedUpValue": {
+            "type": "number"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label",
+                "items",
+                "value"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "0-7",
+                    "8-30",
+                    "31-60",
+                    "61-90",
+                    "90+",
+                    "no-sales"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "slowMovers": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "productId",
+                "sku",
+                "productName",
+                "category",
+                "locationId",
+                "locationName",
+                "onHand",
+                "value",
+                "daysOfCover",
+                "lastSaleAt",
+                "daysSinceLastSale"
+              ],
+              "properties": {
+                "productId": {
+                  "type": "integer"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "locationId": {
+                  "type": "integer"
+                },
+                "locationName": {
+                  "type": "string"
+                },
+                "onHand": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "daysOfCover": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "lastSaleAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "daysSinceLastSale": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "RegionSummary": {
+        "type": "object",
+        "required": [
+          "regions"
+        ],
+        "properties": {
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "region",
+                "locations",
+                "value",
+                "units",
+                "healthy",
+                "low",
+                "outOfStock",
+                "overstock"
+              ],
+              "properties": {
+                "region": {
+                  "type": "string"
+                },
+                "locations": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "units": {
+                  "type": "integer"
+                },
+                "healthy": {
+                  "type": "integer"
+                },
+                "low": {
+                  "type": "integer"
+                },
+                "outOfStock": {
+                  "type": "integer"
+                },
+                "overstock": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DataFreshness": {
+        "type": "object",
+        "required": [
+          "lastMovementAt",
+          "lastImportAt",
+          "lastUpdatedAt",
+          "minutesSinceUpdate",
+          "stale"
+        ],
+        "properties": {
+          "lastMovementAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "lastImportAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "lastUpdatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "minutesSinceUpdate": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          }
         }
       }
     }

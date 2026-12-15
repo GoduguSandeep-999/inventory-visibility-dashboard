@@ -8,6 +8,45 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
 
 ---
 
+## 1.4.0 · 15 Dec 2026: From seeing problems to acting on them
+
+### Added
+- **Home page** (replaces the dashboard at `/`): greeting and data freshness, a **"Needs action
+  today"** panel (suggested transfers, reorders to place, high-severity alerts), a 30/60/90-day value
+  trend, clickable category and location charts, **stock ageing** (days of inventory, cash tied up in
+  slow stock) and a **regions** summary. **Clicking the logo always returns to Home.**
+- **Transfers**: suggested moves from surplus to shortage, approved in one click
+  (`GET /api/transfers/suggestions`, `POST /api/transfers`).
+- **Purchase orders**: draft orders by supplier, minus what transfers already cover; Excel / CSV.
+- **Reports**: a one-page stock report you can print or save as PDF.
+- **Import stock**: upload CSV or Excel, preview every row, then apply (Planner, Ops Head).
+- **Notifications**: new high-severity alerts by email (SMTP) or chat webhook, or the in-app outbox.
+- **Activity log**: who did what and when (new `AuditLog` table).
+- **Region filter** across the app, and **Excel export** of the inventory list.
+- Menu grouped into Overview / Act / Admin; each role sees only what it may use.
+
+### Changed
+- **Sign-in uses a secure httpOnly cookie**; the token is no longer stored in the browser. A new
+  `POST /api/auth/logout` clears it. The Bearer header still works for API clients.
+- Demo data: 30 unsaved warm-up days and stock corrections spread over the last 45 days, so the
+  value trend no longer crashes at the start or jumps on the last day. Figures changed
+  (2,264 stock lines, ₹5.54 Cr); docs and decks still quote the 1.3.0 figures.
+- 313 tests (219 server, 94 client); `docs/openapi.json` documents all 32 endpoints.
+
+### Upgrade steps
+1. Stop the app, then `npm install` (adds `exceljs` and `nodemailer`) and **`npm run seed`**.
+2. Everyone signs in again once (old browser sessions held the token, not the cookie).
+3. Optional: set `SMTP_URL`, `ALERT_EMAIL_FROM`, `ALERT_EMAIL_TO`, `ALERT_WEBHOOK_URL`,
+   `NOTIFY_MIN_SEVERITY` in `server/.env` to send alert notifications.
+
+### Known issues
+- `npm audit` reports a moderate advisory in `uuid` (used by `exceljs`). It affects a buffer
+  argument this app never uses.
+- Not included, because they need accounts or people outside the project: hosting with HTTPS,
+  PostgreSQL, Finance sign-off of the KPI formulas, and live Claude answers (needs an API key).
+
+---
+
 ## 1.3.0 · 15 Dec 2026: 18 locations, 180 products, a range per store
 
 ### Added

@@ -46,8 +46,20 @@ export interface InventoryRow {
   lastUpdated: Date;
 }
 
+/**
+ * Which locations to include: one id, a list of ids (e.g. every location in a region; an
+ * empty list matches nothing), or undefined for all locations.
+ */
+export type LocationFilter = number | number[] | undefined;
+
+/** Prisma `where` fragment for a LocationFilter on a model with a locationId column. */
+export function locationWhere(filter: LocationFilter): { locationId?: number | { in: number[] } } {
+  if (filter === undefined) return {};
+  return typeof filter === 'number' ? { locationId: filter } : { locationId: { in: filter } };
+}
+
 export interface RowScope {
-  locationId?: number;
+  locationId?: LocationFilter;
   productId?: number;
   category?: string;
 }
@@ -57,7 +69,7 @@ const toLocationType = (value: string): LocationType =>
 
 /** Load enriched rows for the given scope (location / product / category filters). */
 export async function loadInventoryRows(scope: RowScope, now = new Date()): Promise<InventoryRow[]> {
-  const locationFilter = scope.locationId !== undefined ? { locationId: scope.locationId } : {};
+  const locationFilter = locationWhere(scope.locationId);
   const productFilter = scope.productId !== undefined ? { productId: scope.productId } : {};
 
   const [items, outboundTotals] = await Promise.all([
@@ -135,7 +147,7 @@ export const INVENTORY_SORT_FIELDS = [
 export type InventorySortField = (typeof INVENTORY_SORT_FIELDS)[number];
 
 export interface InventoryFilters {
-  locationId?: number;
+  locationId?: LocationFilter;
   category?: string;
   status?: StockStatus;
   search?: string;

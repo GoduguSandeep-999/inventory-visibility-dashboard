@@ -1,19 +1,25 @@
 /**
  * components/layout/TopBar.tsx
  * The bar across the top of every page:
- *   [☰ menu (mobile)]  Section title     [🔍 Global search]  [📍 Location switcher]  [User menu]
+ *   [☰ menu + logo (mobile)]  Section title  [freshness] [🔍 Search] [📍 Location] [Region] [User menu]
  *
  * - Global search jumps to the Inventory explorer with the search applied
  *   (/inventory?search=...), so it works from any page.
  * - The location switcher sets the location for every page (see state/LocationScope.tsx).
- *   Managers see their location with a lock icon instead of a dropdown.
+ *   Managers see their location with a lock icon instead of a dropdown. When a region is
+ *   chosen, the location list only offers that region's locations.
+ * - The region switcher and the data-freshness pill live in ScopeControls.tsx. On phones the
+ *   region switcher moves into the navigation drawer.
+ * - On phones (no sidebar) the logo mark appears here and links to Home.
  */
 import { ChevronDown, Lock, LogOut, MapPin, Menu, Search } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ROLE_LABELS, useAuth, useCurrentUser } from '../../auth/AuthContext';
 import { useLocationScope } from '../../state/LocationScope';
+import { LogoLink } from './Logo';
 import { findNavItem } from './navigation';
+import { DataFreshness, RegionSwitcher } from './ScopeControls';
 
 function GlobalSearch() {
   const navigate = useNavigate();
@@ -54,7 +60,8 @@ function GlobalSearch() {
 }
 
 function LocationSwitcher() {
-  const { locationId, setLocationId, locations, currentLocation, isLocked, isLoading } = useLocationScope();
+  const { locationId, setLocationId, locations, currentLocation, isLocked, isLoading, region } = useLocationScope();
+  const visible = region ? locations.filter((l) => l.region === region) : locations;
   const selectId = useId();
 
   if (isLocked) {
@@ -85,10 +92,10 @@ function LocationSwitcher() {
         onChange={(e) => setLocationId(e.target.value ? Number(e.target.value) : undefined)}
         className="h-9 w-full max-w-[11rem] cursor-pointer truncate rounded-lg border border-slate-300 bg-white pl-9 pr-8 text-sm text-slate-700 sm:max-w-none"
       >
-        <option value="">All locations</option>
+        <option value="">{region ? `All ${region} locations` : 'All locations'}</option>
         {(['Warehouse', 'Store'] as const).map((type) => (
           <optgroup key={type} label={`${type}s`}>
-            {locations
+            {visible
               .filter((l) => l.type === type)
               .map((l) => (
                 <option key={l.id} value={l.id}>
@@ -213,6 +220,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
+      <LogoLink markOnly className="lg:hidden" />
       <div className="hidden min-w-0 leading-tight sm:block">
         <p className="truncate text-xs font-medium text-slate-500">
           Inventory Visibility <span aria-hidden="true">/</span> <span className="text-slate-900">{section}</span>
@@ -220,8 +228,10 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <p className="truncate text-xs text-slate-400">{today}</p>
       </div>
       <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+        <DataFreshness className="hidden 2xl:inline-flex" />
         <GlobalSearch />
         <LocationSwitcher />
+        <RegionSwitcher className="hidden w-40 shrink-0 sm:block" />
         <UserMenu />
       </div>
     </header>

@@ -2,6 +2,8 @@
  * lib/storage.ts
  * Safe wrappers around localStorage. Storage can be unavailable (private browsing, blocked
  * site data), so every call is wrapped in try/catch and the app keeps working without it.
+ * Only for preferences and non-secret hints: NEVER store tokens or passwords here (any script
+ * on the page can read localStorage). The session itself lives in an httpOnly cookie.
  */
 
 export function readStorage(key: string): string | null {

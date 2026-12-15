@@ -1,7 +1,11 @@
 /**
  * lib/api.ts
  * The one place the client talks to the server.
- *   - Adds "Authorization: Bearer <token>" to every request once the user is logged in.
+ *   - Authentication rides on the httpOnly session cookie the server sets at login
+ *     (`credentials: 'same-origin'`, so the browser sends it with every /api request and page
+ *     scripts can never read it). As a fallback for the current tab only, the token returned by
+ *     the login call is kept IN MEMORY and sent as "Authorization: Bearer <token>". It is never
+ *     written to localStorage/sessionStorage, so a reload relies on the cookie alone.
  *   - Builds query strings, skipping empty filters (?search=&status= -> nothing).
  *   - Turns the server's { error: { code, message } } into a typed ApiError, so screens can
  *     show the server's friendly message.
@@ -28,7 +32,7 @@ export type QueryParams = Record<string, QueryValue>;
 let authToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 
-/** Called by AuthProvider when the user logs in or out. */
+/** Called by AuthProvider when the user logs in or out (in-memory only, never persisted). */
 export function setAuthToken(token: string | null): void {
   authToken = token;
 }
@@ -74,6 +78,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal,
+      credentials: 'same-origin', // send the httpOnly session cookie
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
@@ -97,7 +102,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   return (await response.json()) as T;
 }
 
-/** Download a file (e.g. the CSV export) with the auth header, then save it in the browser. */
+/** Download a file (e.g. the CSV export) with the session cookie, then save it in the browser. */
 export async function apiDownload(path: string, query: QueryParams, fallbackName: string): Promise<void> {
   const response = await send(path, { query, auth: true });
   const blob = await response.blob();

@@ -34,13 +34,18 @@ It runs fully offline with a built-in rule-based assistant; add an Anthropic API
 
 ## Features
 
-1. **Login**: branded sign-in, clear errors, show/hide password. JWT authentication with role-based access.
-2. **Dashboard**: 6 KPI cards (SKUs in stock, stock value, low / out-of-stock / overstock counts, inventory turnover), each with change vs the last 30 days; 90-day stock value trend; stock health by category; stock by location; **top 5 at-risk items** with quick actions.
-3. **Inventory explorer**: search, filter (location, category, status), sort, paginate, and **export the filtered view to CSV**. Filters live in the URL, so views can be bookmarked and shared.
+1. **Login**: branded sign-in, clear errors, show/hide password. The session lives in a secure **httpOnly cookie** (the token is never stored in the browser), with role-based access.
+2. **Home**: greeting, data-freshness indicator and 6 KPI cards with change vs the last 30 days; a **"Needs action today"** panel (suggested transfers, reorders to place, high-severity alerts); a stock value trend with a **30 / 60 / 90-day** switch; stock health by category and stock by location (click a bar to open those items); **stock ageing** (days of inventory, cash tied up in slow stock); a **regions** summary; top 5 at-risk items. Clicking the logo always returns here.
+3. **Inventory explorer**: search, filter (region, location, category, status), sort, paginate, and **export the filtered view to Excel or CSV**. Filters live in the URL, so views can be bookmarked and shared.
 4. **Product detail**: stock at each location that carries the product, **days of cover**, **suggested reorder quantity**, closing-stock and daily in/out charts (30/60/90 days), recent movements.
-5. **Alerts center**: alerts generated automatically from reorder-point / max-stock rules, grouped by severity, with **Acknowledge** and **Resolve** (Resolve is Planner/OpsHead only).
-6. **AI Insights**: a daily inventory summary and an "Ask your inventory" chat. Answers use only data from the API, show the data used ("Based on 12 items…"), and carry a visible "review before acting" label.
-7. **Role-based access**: Managers only ever see their own location, enforced by the API on every request (a product their store doesn't stock returns "not found").
+5. **Transfers**: suggested moves from locations with surplus to locations that are short, with the reason; approve one (editable quantity) and stock, alerts and the dashboard update at once.
+6. **Purchase orders**: draft orders grouped by supplier for everything at or below its reorder point, minus what transfers already cover; download as **Excel or CSV**, or print.
+7. **Reports**: a one-page stock report for the current scope, **printable / saveable as PDF**.
+8. **Alerts center**: alerts generated automatically from reorder-point / max-stock rules, grouped by severity, with **Acknowledge** and **Resolve** (Resolve is Planner/OpsHead only). New high-severity alerts are **sent by email or to a chat webhook** when configured, or kept in an in-app outbox.
+9. **Import stock** (Planner, Ops Head): upload a CSV or Excel stock file, **preview** every row with clear errors, then apply; each change is recorded as an adjustment.
+10. **Activity log** (Planner, Ops Head): who did what and when: sign-ins, alert actions, transfers, imports, exports and notifications.
+11. **AI Insights**: a daily inventory summary and an "Ask your inventory" chat. Answers use only data from the API, show the data used ("Based on 12 items…"), and carry a visible "review before acting" label.
+12. **Role-based access**: Managers only ever see their own location, enforced by the API on every request (a product their store doesn't stock returns "not found"); the menu shows each role only what it may use.
 
 Plus: responsive layout (sidebar becomes a drawer on phones), WCAG 2.2 AA checks with axe (0 violations
 on every page), keyboard navigation, skeleton loaders, empty/error states, toasts and code-split pages.
@@ -51,6 +56,7 @@ on every page), keyboard navigation, skeleton loaders, empty/error states, toast
 |---|---|
 | **Login**, with demo accounts<br>![Login](docs/screenshots/login.png) | **Inventory explorer**: low stock, soonest to run out first<br>![Inventory](docs/screenshots/inventory.png) |
 | **Alerts center**: grouped by severity<br>![Alerts](docs/screenshots/alerts.png) | **AI Insights**: summary and a grounded answer<br>![AI Insights](docs/screenshots/ai-insights.png) |
+| **Transfers**: surplus to shortage, with the reason<br>![Transfers](docs/screenshots/transfers.png) | **Purchase orders**: drafts by supplier, Excel / CSV<br>![Purchase orders](docs/screenshots/purchase-orders.png) |
 | **Product detail**<br>![Product](docs/screenshots/product.png) | **Mobile** (Store Manager, locked to one store)<br>![Mobile](docs/screenshots/mobile-dashboard.png) ![Menu](docs/screenshots/mobile-menu.png) |
 
 Re-create them any time with `npm run screenshots` while `npm run dev` is running.
@@ -104,13 +110,13 @@ npm test             # all tests: server (Vitest + Supertest) then client (Vites
 npm run typecheck    # TypeScript checks for both projects
 ```
 
-- **Server (157 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
-  scoping, CSV escaping, every API route, the seed data (unique product names, 5 warehouses and 13 stores), an **OpenAPI contract test** (every route documented in
+- **Server (219 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
+  scoping, CSV escaping, every API route (including transfers, purchase-order drafts, imports, analytics, notifications, the activity log and cookie sign-in), the seed data (unique product names, 5 warehouses and 13 stores), an **OpenAPI contract test** (every route documented in
   [docs/openapi.json](docs/openapi.json), real responses match it), and the AI feature (question interpretation, grounding,
   prompt building, the Claude provider with a fake network, LLM-failure fallback). API tests run
   against a separate `server/prisma/test.db` that is rebuilt and seeded before each run, so your
   dev data is never touched.
-- **Client (46 tests):** components, formatting, URL filters, login, dashboard, alerts and AI pages,
+- **Client (94 tests):** components, formatting, URL filters, login and cookie sessions, the home page and navigation, alerts, AI, transfers, purchase orders, reports, import, notifications and activity pages,
   plus automated **axe** accessibility checks.
 
 ## Environment variables
@@ -129,6 +135,12 @@ All variables live in `server/.env` (created from [`server/.env.example`](server
 | `ANTHROPIC_API_KEY` | *(empty)* | Needed only for `AI_PROVIDER=llm`. Keep it secret |
 | `LLM_MODEL` | `claude-opus-5-5` | Claude model used when `AI_PROVIDER=llm` |
 | `AI_REQUESTS_PER_MINUTE` | `20` | Per-user limit on AI requests |
+| `SMTP_URL` | *(empty)* | Optional. Mail server for alert emails, e.g. `smtps://user:pass@smtp.example.com:465` |
+| `ALERT_EMAIL_FROM` / `ALERT_EMAIL_TO` | *(empty)* | Optional. Sender, and comma-separated recipients, of alert emails |
+| `ALERT_WEBHOOK_URL` | *(empty)* | Optional. Slack / Teams-style incoming webhook for alert messages |
+| `NOTIFY_MIN_SEVERITY` | `High` | Lowest alert severity that triggers a notification |
+
+With no email or webhook configured, notifications are kept in the in-app outbox (Notifications page).
 
 The server validates these at startup and refuses to start with a clear message if one is invalid.
 

@@ -123,3 +123,36 @@ model User {
 
   location Location? @relation(fields: [locationId], references: [id])
 }
+
+/// Who did what, and when: alert actions, transfers, purchase-order drafts, imports, sign-ins.
+/// Rows are only ever added, never changed, so the history can be trusted.
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  userName   String
+  role       String
+  action     String // e.g. "alert.acknowledge", "transfer.create", "import.stock", "auth.login"
+  entityType String // e.g. "Alert", "Transfer", "PurchaseOrder", "Import", "User"
+  entityId   String?
+  summary    String // one plain-English line, shown in the Activity page
+  details    String? // optional JSON with the specifics
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+}
+
+/// An alert notification: sent by email or to a chat webhook, or kept in the outbox
+/// when no channel is configured (so the demo works without any account).
+model Notification {
+  id        Int      @id @default(autoincrement())
+  channel   String // "Email" | "Webhook" | "Outbox"
+  recipient String
+  subject   String
+  body      String
+  status    String // "Sent" | "Failed" | "Logged"
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

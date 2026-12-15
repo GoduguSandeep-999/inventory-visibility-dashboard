@@ -1,7 +1,7 @@
 /**
  * services/dashboardService.ts
- * Data for the Dashboard page: KPI cards (with change vs last period), the 90-day stock value
- * trend, stock health by category, stock by location, and the top 5 at-risk items.
+ * Data for the Dashboard page: KPI cards (with change vs last period), the stock value trend
+ * (90 days by default, 7-180 on request), stock health by category, stock by location, and the top 5 at-risk items.
  *
  * HOW PAST VALUES ARE CALCULATED
  * We only store TODAY's stock, plus every movement. To know the stock on an earlier day we
@@ -15,7 +15,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import type { StockStatus } from '../domain/constants';
 import { addDays, dayKeysEndingToday, startOfDay } from '../utils/dates';
-import { loadInventoryRows, type InventoryRow } from './inventoryService';
+import { loadInventoryRows, locationWhere, type InventoryRow, type LocationFilter } from './inventoryService';
 import {
   average,
   inventoryTurnover,
@@ -27,6 +27,9 @@ import {
 
 export const KPI_PERIOD_DAYS = 30;
 export const TREND_DAYS = 90;
+/** Allowed range for the ?days= option of the value trend. */
+export const MIN_TREND_DAYS = 7;
+export const MAX_TREND_DAYS = 180;
 
 export interface DailyStockPoint {
   date: string;
@@ -44,7 +47,7 @@ const DAY_MS = 86_400_000;
  */
 async function dailyStockSeries(
   rows: InventoryRow[],
-  locationId: number | undefined,
+  locationId: LocationFilter,
   days: number,
   now: Date,
 ): Promise<DailyStockPoint[]> {
@@ -60,7 +63,7 @@ async function dailyStockSeries(
     FROM StockMovement m
     JOIN Product p ON p.id = m.productId
     WHERE m.timestamp >= ${from}
-      ${locationId !== undefined ? Prisma.sql`AND m.locationId = ${locationId}` : Prisma.empty}
+      ${locationSql(locationId)}
     GROUP BY day`;
 
   const valueChange = new Map<string, number>();
@@ -83,9 +86,17 @@ async function dailyStockSeries(
   return points;
 }
 
+/** SQL condition for a LocationFilter on StockMovement `m` (an empty list matches nothing). */
+function locationSql(filter: LocationFilter): Prisma.Sql {
+  if (filter === undefined) return Prisma.empty;
+  if (typeof filter === 'number') return Prisma.sql`AND m.locationId = ${filter}`;
+  if (filter.length === 0) return Prisma.sql`AND 0`;
+  return Prisma.sql`AND m.locationId IN (${Prisma.join(filter)})`;
+}
+
 /** Cost of goods sold: Σ units sold × unit cost, within [from, to). */
-async function costOfGoodsSold(
-  locationId: number | undefined,
+export async function costOfGoodsSold(
+  locationId: LocationFilter,
   unitCost: Map<number, number>,
   from: Date,
   to: Date,
@@ -95,7 +106,7 @@ async function costOfGoodsSold(
     where: {
       type: 'Outbound',
       timestamp: { gte: from, lt: to },
-      ...(locationId !== undefined ? { locationId } : {}),
+      ...locationWhere(locationId),
     },
     _sum: { quantity: true },
   });
@@ -119,7 +130,7 @@ export interface DashboardKpis {
   topAtRisk: InventoryRow[];
 }
 
-export async function getKpis(locationId: number | undefined, now = new Date()): Promise<DashboardKpis> {
+export async function getKpis(locationId: LocationFilter, now = new Date()): Promise<DashboardKpis> {
   const rows = await loadInventoryRows({ locationId }, now);
   const periodStart = addDays(now, -KPI_PERIOD_DAYS);
   const previousStart = addDays(now, -2 * KPI_PERIOD_DAYS);
@@ -131,7 +142,7 @@ export async function getKpis(locationId: number | undefined, now = new Date()):
       by: ['productId', 'locationId'],
       where: {
         timestamp: { gte: periodStart },
-        ...(locationId !== undefined ? { locationId } : {}),
+        ...locationWhere(locationId),
       },
       _sum: { quantity: true },
     }),
@@ -196,9 +207,13 @@ export interface DashboardTrends {
   stockByLocation: LocationStock[];
 }
 
-export async function getTrends(locationId: number | undefined, now = new Date()): Promise<DashboardTrends> {
+export async function getTrends(
+  locationId: LocationFilter,
+  now = new Date(),
+  days = TREND_DAYS,
+): Promise<DashboardTrends> {
   const rows = await loadInventoryRows({ locationId }, now);
-  const stockValueTrend = await dailyStockSeries(rows, locationId, TREND_DAYS, now);
+  const stockValueTrend = await dailyStockSeries(rows, locationId, days, now);
 
   const byCategory = new Map<string, CategoryHealth>();
   const byLocation = new Map<number, LocationStock>();

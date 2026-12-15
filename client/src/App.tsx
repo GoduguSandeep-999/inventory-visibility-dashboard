@@ -3,11 +3,17 @@
  * The route map: which page shows for which URL.
  *   /login                 public
  *   everything else        requires login, rendered inside AppLayout (sidebar + top bar)
- *     /                    Dashboard
+ *     /                    Home (dashboard); the logo links here
  *     /inventory           Inventory explorer
  *     /products/:productId Product detail
  *     /alerts              Alerts center
  *     /ai                  AI Insights
+ *     /transfers           Suggested transfers between locations
+ *     /purchase-orders     Draft purchase orders by supplier (Excel / CSV)
+ *     /reports             Printable reports (save as PDF)
+ *     /import              Upload stock from CSV / Excel (Planner, Ops Head)
+ *     /notifications       Alert notifications and outbox (Planner, Ops Head)
+ *     /activity            Audit trail (Planner, Ops Head)
  *     /styleguide          Design system catalogue (not in the menu)
  *
  * CODE SPLITTING: each signed-in page is loaded with React.lazy, so its code (and heavy
@@ -29,6 +35,16 @@ const InventoryPage = lazy(() => import('./pages/inventory/InventoryPage').then(
 const ProductPage = lazy(() => import('./pages/ProductPage').then((m) => ({ default: m.ProductPage })));
 const AlertsPage = lazy(() => import('./pages/alerts/AlertsPage').then((m) => ({ default: m.AlertsPage })));
 const AiInsightsPage = lazy(() => import('./pages/ai/AiInsightsPage').then((m) => ({ default: m.AiInsightsPage })));
+const TransfersPage = lazy(() => import('./pages/transfers/TransfersPage').then((m) => ({ default: m.TransfersPage })));
+const PurchaseOrdersPage = lazy(() =>
+  import('./pages/purchaseOrders/PurchaseOrdersPage').then((m) => ({ default: m.PurchaseOrdersPage })),
+);
+const ReportsPage = lazy(() => import('./pages/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const ImportPage = lazy(() => import('./pages/import/ImportPage').then((m) => ({ default: m.ImportPage })));
+const NotificationsPage = lazy(() =>
+  import('./pages/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })),
+);
+const ActivityPage = lazy(() => import('./pages/activity/ActivityPage').then((m) => ({ default: m.ActivityPage })));
 const StyleguidePage = lazy(() => import('./pages/StyleguidePage').then((m) => ({ default: m.StyleguidePage })));
 
 export default function App() {
@@ -49,6 +65,12 @@ export default function App() {
         <Route path="products/:productId" element={<ProductPage />} />
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="ai" element={<AiInsightsPage />} />
+        <Route path="transfers" element={<TransfersPage />} />
+        <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="import" element={<ImportPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="activity" element={<ActivityPage />} />
         <Route path="styleguide" element={<StyleguidePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

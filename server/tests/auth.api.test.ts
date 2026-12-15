@@ -1,10 +1,11 @@
 /**
  * tests/auth.api.test.ts
- * Login, token checks and the /auth/me endpoint.
+ * Login, token checks, the session cookie, logout, sign-in audit and the /auth/me endpoint.
  */
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import { prisma } from '../src/db/prisma';
 import { app, DEMO_CREDENTIALS, loginAs } from './helpers';
 
 describe('POST /api/auth/login', () => {
@@ -83,5 +84,43 @@ describe('token checks', () => {
     const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
     expect(res.body.user.role).toBe('OpsHead');
+  });
+});
+
+describe('session cookie, logout and sign-in audit', () => {
+  it('login sets an httpOnly, SameSite=Strict ivd_token cookie on /api', async () => {
+    const res = await request(app).post('/api/auth/login').send(DEMO_CREDENTIALS.OpsHead);
+    const cookie = ([] as string[]).concat(res.headers['set-cookie'] ?? []).find((c) => c.startsWith('ivd_token='));
+    expect(cookie).toBeDefined();
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('SameSite=Strict');
+    expect(cookie).toContain('Path=/api');
+    expect(cookie).toContain('Max-Age=28800');
+    expect(cookie).not.toContain('Secure'); // only in production
+  });
+
+  it('the cookie alone authenticates a request', async () => {
+    const { token } = await loginAs('Planner');
+    const res = await request(app).get('/api/auth/me').set('Cookie', `other=1; ivd_token=${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.user.role).toBe('Planner');
+    expect((await request(app).get('/api/auth/me').set('Cookie', 'ivd_token=garbage')).status).toBe(401);
+  });
+
+  it('logout is public and clears the cookie', async () => {
+    const res = await request(app).post('/api/auth/logout');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true });
+    const cookie = ([] as string[]).concat(res.headers['set-cookie'] ?? []).find((c) => c.startsWith('ivd_token='));
+    expect(cookie).toMatch(/Expires=Thu, 01 Jan 1970/);
+  });
+
+  it('records each successful sign-in in the audit trail (not failed ones)', async () => {
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: DEMO_CREDENTIALS.Planner.email } });
+    const count = () => prisma.auditLog.count({ where: { action: 'auth.login', userId: user.id } });
+    const before = await count();
+    await request(app).post('/api/auth/login').send(DEMO_CREDENTIALS.Planner);
+    await request(app).post('/api/auth/login').send({ email: DEMO_CREDENTIALS.Planner.email, password: 'wrong' });
+    expect(await count()).toBe(before + 1);
   });
 });

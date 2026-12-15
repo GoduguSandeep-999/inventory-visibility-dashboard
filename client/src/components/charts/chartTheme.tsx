@@ -4,6 +4,11 @@
  *   - quiet grid and axes (slate), 12px tick labels, 2px lines, 4px rounded bar ends
  *   - SERIES colours: a validated blue/orange pair for non-status data (stock in/out,
  *     warehouse/store). Status data uses STATUS_META colours instead.
+ *   - LOCATION_TYPE_COLOR: warehouse = blue, store = orange, the same on every chart.
+ *   - AGING_COLOR: a single-hue blue ramp for "how many days of cover" (light = sells fast,
+ *     dark = slow), with orange reserved for the stock that is tying up cash (over 90 days or
+ *     no recent sales), so the problem buckets stand out without a second legend.
+ *   - CURSOR_FILL / REFERENCE_COLOR: hover band and dashed reference lines.
  *   - ChartTooltip: one tooltip card design; text uses ink colours, and a small swatch
  *     next to each row carries the series identity (text is never coloured).
  *   - ChartLegend: a legend in plain HTML (swatch + label), used by every multi-series chart.
@@ -22,6 +27,21 @@ export const ANIMATE =
 
 /** Validated categorical pair (light mode): distinct for normal and colour-blind vision. */
 export const SERIES = { blue: '#2A78D6', orange: '#EB6834' };
+
+export const LOCATION_TYPE_COLOR = { Warehouse: SERIES.blue, Store: SERIES.orange } as const;
+
+/** Days-of-cover buckets: sequential blues for normal stock, orange for slow / unsold stock. */
+export const AGING_COLOR: Record<string, string> = {
+  '0-7': '#93C5FD',
+  '8-30': '#60A5FA',
+  '31-60': '#2A78D6',
+  '61-90': '#1E40AF',
+  '90+': SERIES.orange,
+  'no-sales': '#B4441C',
+};
+
+export const CURSOR_FILL = '#F1F5F9';
+export const REFERENCE_COLOR = '#64748B';
 
 export interface TooltipRow {
   label: string;

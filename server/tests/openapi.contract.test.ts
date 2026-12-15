@@ -135,6 +135,14 @@ describe('real responses match the documented schemas', () => {
     ['/locations', '/api/locations'],
     ['/categories', '/api/categories'],
     ['/ai/status', '/api/ai/status'],
+    ['/transfers/suggestions', '/api/transfers/suggestions?limit=20'],
+    ['/purchase-orders/draft', '/api/purchase-orders/draft'],
+    ['/notifications', '/api/notifications'],
+    ['/notifications/settings', '/api/notifications/settings'],
+    ['/audit', '/api/audit'],
+    ['/analytics/aging', '/api/analytics/aging'],
+    ['/analytics/regions', '/api/analytics/regions'],
+    ['/status/freshness', '/api/status/freshness'],
   ];
   it.each(reads)('GET %s', async (specPath, url) => {
     expectMatches(await getAs('Planner', url), specPath, 'get');
@@ -167,6 +175,13 @@ describe('real responses match the documented schemas', () => {
       '/ai/ask',
       'post',
     );
+  });
+
+  it('Store Manager scope and role rules use the documented shapes', async () => {
+    expectMatches(await getAs('Manager', '/api/transfers/suggestions'), '/transfers/suggestions', 'get');
+    expectMatches(await getAs('Manager', '/api/audit'), '/audit', 'get'); // 403
+    expectMatches(await getAs('Planner', '/api/dashboard/kpis?region=South'), '/dashboard/kpis', 'get');
+    expectMatches(await getAs('Planner', '/api/dashboard/trends?days=30'), '/dashboard/trends', 'get');
   });
 
   it('documented error responses use the Error shape', async () => {

@@ -29,6 +29,10 @@ import { CATEGORIES, DEMO_USERS, LOCATIONS, MIN_STORES_PER_PRODUCT, type SeedLoc
 const prisma = new PrismaClient();
 
 const DAYS = 90;
+/** Days simulated BEFORE the 90 saved days and then thrown away, so the saved history starts
+ *  from a settled, realistic stock level instead of the random opening stock (which used to
+ *  make the value trend fall steeply in its first two weeks). */
+const WARMUP_DAYS = 30;
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -52,6 +56,8 @@ function createRandom(seed: number) {
   };
 }
 const rand = createRandom(20261205);
+/** A separate sequence for dating corrections, so the main sequence (and every count) is unchanged. */
+const correctionRand = createRandom(20261216);
 
 // ─── Dates ──────────────────────────────────────────────────────
 // Day 0 is 89 days ago, day 89 is today.
@@ -65,6 +71,9 @@ function timeOn(day: number, hour: number, minute = 0): Date {
   date.setHours(hour, minute, 0, 0);
   return date > now ? new Date(now.getTime() - 60_000) : date;
 }
+
+/** Start of day 0: the first day whose movements are saved. */
+const historyStart = timeOn(0, 0);
 
 /** "20261105" for use in sales-order references. */
 function dateCode(day: number): string {
@@ -128,6 +137,8 @@ interface SimState {
   reserved: number;
   pending: PendingOrder[];
   lastMovementAt: Date | null;
+  /** Stock at the end of each saved day (index = day), used to date the final correction. */
+  dayEnd: number[];
 }
 
 interface MovementRow {
@@ -182,6 +193,7 @@ function simulateProduct(
       reserved: 0,
       pending: [],
       lastMovementAt: null,
+      dayEnd: [],
     };
   });
 
@@ -195,12 +207,15 @@ function simulateProduct(
     timestamp: Date,
     reference: string,
   ): void => {
-    rows.push({ productId, locationId: s.site.id, type, quantity, timestamp, reference });
+    // Warm-up days only move the running stock; their movements are not saved.
+    if (timestamp >= historyStart) {
+      rows.push({ productId, locationId: s.site.id, type, quantity, timestamp, reference });
+    }
     s.stock += quantity;
     if (!s.lastMovementAt || timestamp > s.lastMovementAt) s.lastMovementAt = timestamp;
   };
 
-  for (let day = 0; day < DAYS; day++) {
+  for (let day = -WARMUP_DAYS; day < DAYS; day++) {
     const weekday = timeOn(day, 12).getDay();
     const isWeekend = weekday === 0 || weekday === 6;
 
@@ -261,6 +276,8 @@ function simulateProduct(
           }
         }
       }
+
+      if (day >= 0) s.dayEnd[day] = s.stock;
     }
   }
 
@@ -296,11 +313,28 @@ function simulateProduct(
         break;
     }
     if (target !== s.stock) {
-      record(s, 'Adjustment', target - s.stock, timeOn(DAYS - 1, 8), nextRef('ADJ'));
+      const change = target - s.stock;
+      record(s, 'Adjustment', change, timeOn(correctionDay(s, change), 8), nextRef('ADJ'));
     }
   }
 
   return states;
+}
+
+/**
+ * The day a cycle-count correction is dated. Dating every correction "today" made the value
+ * trend jump on its last day, so each one gets a random day in the last 45 days instead, but
+ * only a day from which the corrected stock never dips below zero (the history is rebuilt
+ * backwards from today's stock, so an early negative correction could otherwise go negative).
+ */
+function correctionDay(s: SimState, change: number): number {
+  const first = DAYS - 45;
+  const valid: number[] = [];
+  for (let d = first; d < DAYS; d++) {
+    const lowest = Math.min(...s.dayEnd.slice(d));
+    if (lowest + change >= 0) valid.push(d);
+  }
+  return valid.length > 0 ? valid[correctionRand.int(0, valid.length - 1)] : DAYS - 1;
 }
 
 async function main(): Promise<void> {
@@ -309,6 +343,8 @@ async function main(): Promise<void> {
   // Clear tables (children first, because of foreign keys). `migrate reset` already
   // empties the database; this makes `tsx prisma/seed.ts` safe to run directly too.
   await prisma.$transaction([
+    prisma.auditLog.deleteMany(),
+    prisma.notification.deleteMany(),
     prisma.alert.deleteMany(),
     prisma.stockMovement.deleteMany(),
     prisma.inventoryItem.deleteMany(),

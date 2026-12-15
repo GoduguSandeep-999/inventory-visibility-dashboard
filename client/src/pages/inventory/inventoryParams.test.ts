@@ -15,6 +15,7 @@ describe('inventory URL params', () => {
       search: 'rice',
       category: 'Grocery',
       status: 'Low',
+      region: '',
       sort: 'available',
       order: 'desc',
       page: 3,
@@ -23,7 +24,9 @@ describe('inventory URL params', () => {
   });
 
   it('falls back to defaults for invalid values', () => {
-    const state = parseInventoryParams(new URLSearchParams('status=Banana&sort=password&page=-2&pageSize=7&order=up'));
+    const state = parseInventoryParams(
+      new URLSearchParams('status=Banana&region=Mars&sort=password&page=-2&pageSize=7&order=up'),
+    );
     expect(state).toEqual(DEFAULT_INVENTORY_STATE);
   });
 
@@ -32,6 +35,11 @@ describe('inventory URL params', () => {
     expect(toInventoryParams({ ...DEFAULT_INVENTORY_STATE, status: 'OutOfStock', page: 2 }).toString()).toBe(
       'status=OutOfStock&page=2',
     );
+  });
+
+  it('reads and writes a valid region', () => {
+    expect(parseInventoryParams(new URLSearchParams('region=South')).region).toBe('South');
+    expect(toInventoryParams({ ...DEFAULT_INVENTORY_STATE, region: 'East' }).toString()).toBe('region=East');
   });
 
   it('round-trips', () => {
