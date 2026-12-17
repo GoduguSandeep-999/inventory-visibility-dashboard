@@ -99,8 +99,8 @@ These are demo-only accounts created by the seed script.
 
 **Demo data:** 18 locations (5 warehouses, 13 stores) and 180 products in 6 categories, with no
 product name repeated. Warehouses stock every product and each store carries its own range, giving
-2,264 stock lines (the Bengaluru store carries 149 products). Also ~215,000 stock movements over
-90 days and 595 active alerts. The seed is deterministic: every run produces the same numbers
+2,253 stock lines (the Bengaluru store carries 150 products). Also ~214,000 stock movements over
+90 days and 680 active alerts. The seed is deterministic: every run produces the same numbers
 (reseeding takes about 1 minute). Browse the raw tables with `npm run db:studio -w server`.
 
 ## Running tests

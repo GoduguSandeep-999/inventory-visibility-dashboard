@@ -7,7 +7,7 @@
 | **Author** | [Intern Name] · Mentor: [Mentor Name] · Manager: [Manager Name] |
 | **Date** | [Presentation date] |
 
-> Updated for **version 1.4.0** (15 Dec 2026). Figures marked *(as of 15 Dec 2026)* come from the live demo dataset; some KPIs move as days pass, so re-check them on presentation day.
+> Updated for **version 1.4.0** (15 Dec 2026). Figures marked *(as of 17 Dec 2026)* come from the live demo dataset. The demo data is the same whatever day it is generated, so running `npm run seed` on presentation day refreshes the dates without changing these figures.
 
 ---
 
@@ -32,8 +32,8 @@ drafts, alert notifications by email or chat webhook, stock import and an activi
 | Problem | Consequence |
 |---|---|
 | Stock data scattered across locations | No one sees the full picture; different teams quote different numbers |
-| Stockouts discovered late | Lost sales. In the demo data, 117 items are out of stock right now *(as of 15 Dec 2026)* |
-| Overstock unnoticed | Cash and space tied up: 249 overstocked items; ₹16.3 L above max in Electronics alone; ₹76.1 L (13.7% of stock value) in slow stock |
+| Stockouts discovered late | Lost sales. In the demo data, 120 items are out of stock right now *(as of 17 Dec 2026)* |
+| Overstock unnoticed | Cash and space tied up: 281 overstocked items; ₹26.9 L above max in Electronics alone; ₹73.3 L (13.8% of stock value) in slow stock |
 | Manual reporting | Hours of spreadsheet work; reports out of date when sent |
 
 ## 3. Solution overview
@@ -69,7 +69,7 @@ flowchart LR
 
 - **Frontend:** React 18, TypeScript, Vite, Tailwind, TanStack Query, Recharts; pages load on demand (code-split per page).
 - **Backend:** Express + TypeScript, Zod validation, JWT login held in an httpOnly, SameSite=Strict cookie (Bearer header still accepted for API clients), role checks on every request; all business logic in tested services. Transfers and imports run in one database transaction each; every action is written to an append-only activity log. Excel in/out with `exceljs`, email with `nodemailer`.
-- **Data:** SQLite through Prisma, 8 tables (incl. `AuditLog` and `Notification`, new in v1.4); a 90-day simulation (2,14,782 stock movements; two covering indexes keep KPIs and lists fast at this size) so charts, KPIs and days of cover all agree.
+- **Data:** SQLite through Prisma, 8 tables (incl. `AuditLog` and `Notification`, new in v1.4); a 90-day simulation (2,14,034 stock movements; two covering indexes keep KPIs and lists fast at this size) so charts, KPIs and days of cover all agree.
 - **AI, grounded by design:** the server decides which data answers a question and fetches it; the AI only writes the wording. It runs offline by default, or uses Claude with an API key and falls back to offline if the service fails.
 
 Details: `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`.
@@ -79,8 +79,8 @@ Details: `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`.
 | Area | Result |
 |---|---|
 | Automated tests | **313 / 313 pass** (219 server, 94 client): rules, KPIs, every API route (incl. transfers, PO drafts, import, notifications, activity log, cookie sign-in), role restrictions, seed data, AI grounding, OpenAPI contract, UI |
-| Data reconciliation | **29 / 29 checks, 0 variance** (re-run on v1.4 data, 15 Dec 2026): total stock value ₹5,54,37,453, every status count, alert counts and all 18 location values match independent SQL queries |
-| Data integrity | 0 duplicate rows, 0 negative quantities, 4,431 / 4,431 transfers balanced (0 unbalanced) |
+| Data reconciliation | **29 / 29 checks, 0 variance** (re-run on v1.4 data, 17 Dec 2026): total stock value ₹5,29,56,461, every status count, alert counts and all 18 location values match independent SQL queries |
+| Data integrity | 0 duplicate rows, 0 negative quantities, 4,390 / 4,390 transfers balanced (0 unbalanced) |
 | Accessibility | **0 axe violations** on every page and interaction state; checks run in the test suite |
 | Responsiveness | Verified at 1440, 1100, 768 and 375 px |
 | Bugs | 11 logged, 10 fixed (2 were P1), 1 open P3 (environment: Wi-Fi blocking phone access, not a code defect) |
@@ -91,17 +91,17 @@ Full detail: `06-qa-test-plan-and-reconciliation.md`.
 ## 6. Impact
 
 **Demonstrated in the system:**
-- **One view instead of many:** 18 locations and 180 SKUs (2,264 stock positions: warehouses stock every product, each store its own range) in one screen, filtered by role.
-- **Problems surface automatically:** 595 active alerts generated from rules, ranked by severity, with no manual checking; Home lists what needs action today (272 suggested transfers, a ₹73,11,765 purchase-order draft across 12 suppliers, 153 open high-severity alerts) *(as of 15 Dec 2026)*.
+- **One view instead of many:** 18 locations and 180 SKUs (2,253 stock positions: warehouses stock every product, each store its own range) in one screen, filtered by role.
+- **Problems surface automatically:** 680 active alerts generated from rules, ranked by severity, with no manual checking; Home lists what needs action today (308 suggested transfers, a ₹99,15,005 purchase-order draft across 12 suppliers, 158 open high-severity alerts) *(as of 17 Dec 2026)*.
 - **Reporting in seconds:** any filtered view exports to Excel or CSV in one click, and the Reports page prints a one-page report or saves it as PDF (previously a manual compile).
-- **Faster decisions, made for you:** days of cover and suggested reorder quantities are calculated for every item. E.g. Sugar 1kg has 18.1 days of cover overall, which hides a stock-out at Chennai T. Nagar Store while Nagpur Sitabuldi Store holds 464 (133 above max). The Transfers page suggests moving **205 units Nagpur → Chennai**; after one-click approval the purchase-order draft orders only the **remaining 290** for Chennai (FreshFields Foods, ₹11,020) instead of 495, and the Activity log records who did it.
+- **Faster decisions, made for you:** days of cover and suggested reorder quantities are calculated for every item. E.g. Sugar 1kg has 19.1 days of cover overall, which hides a stock-out at Lucknow Amausi Warehouse while Mumbai Central Warehouse holds 2,314 (554 above max). The Transfers page suggests moving **535 units Mumbai → Lucknow**; after one-click approval the purchase-order draft orders only the **remaining 520** for Lucknow (FreshFields Foods, ₹19,760) instead of 1,055, and the Activity log records who did it.
 - **Trusted numbers:** reconciliation at 0% variance.
 
 **Expected business impact** (to be measured after rollout with real data; baselines needed from Operations):
 
 | Metric | How to measure | Target (proposed) |
 |---|---|---|
-| Stockout rate | Out-of-stock items ÷ items (demo: 5.2%) | −30% within 3 months |
+| Stockout rate | Out-of-stock items ÷ items (demo: 5.3%) | −30% within 3 months |
 | Time to produce a stock report | Before vs after (minutes) | From ~[2 h] to < 5 min |
 | Overstock value | Σ value above max stock | −20% within 6 months |
 | Time from "Low" to reorder | Alert created → resolved | < 1 working day |
@@ -141,14 +141,14 @@ reconciling numbers to earn trust, writing for non-technical users.]
 | # | Title | Bullets | Visual | Speaker notes |
 |---|---|---|---|---|
 | 1 | **Inventory Visibility Dashboard** | One view of stock across every location · Automatic alerts · Act on them: transfers, purchase-order drafts · GenAI insights · [Name], [Internship], [Date] | Home page screenshot | "In the next 15 minutes I'll show how operations can spot shortages and overstock before they cost money." |
-| 2 | **The problem** | Data scattered across locations · Stockouts found too late · Overstock ties up cash · Manual reporting | Icons for the 4 pains; 117 out of stock, 249 overstocked | Tell it as a story: a store runs out of Toor Dal and nobody notices until customers ask. |
+| 2 | **The problem** | Data scattered across locations · Stockouts found too late · Overstock ties up cash · Manual reporting | Icons for the 4 pains; 120 out of stock, 281 overstocked | Tell it as a story: a store runs out of Toor Dal and nobody notices until customers ask. |
 | 3 | **Who it's for** | Inventory Planner: plan reorders · Store Manager: own store only · Operations Head: KPIs and trends | 3 persona cards with roles | Emphasise that access is enforced by the server, not just hidden in the UI. |
 | 4 | **The solution** | See: Home, Inventory explorer + Excel/CSV, Product drill-down, Alerts, AI Insights · Act: Transfers, Purchase orders, Reports · Admin: Import, Notifications, Activity log | 3×3 grid of screenshots, grouped Overview / Act / Admin | Keep it brief: the demo will show it live. |
 | 5 | **Live demo (3 min)** | See the demo flow below | Switch to the browser | Have screenshots ready as backup if the network fails. |
 | 6 | **How it works** | React app → secure API (httpOnly cookie) → services → database · Alert sync every 5 min, notifications by email / webhook / outbox · Pages load on demand | Architecture diagram (Part 1 §4) | One sentence per box; avoid jargon for leadership. |
 | 7 | **GenAI done responsibly** | Server picks the facts; AI only writes · "Based on N items" evidence · Review-before-acting label · Works offline; LLM optional with fallback | Pipeline: Question → Interpret → Fetch facts → Write → Answer + evidence | The key message: the AI cannot invent numbers it was never given. |
 | 8 | **Quality and trust** | 313 tests passing · 29/29 reconciliation checks, 0 variance · 0 accessibility violations · Fresh-machine install verified | Reconciliation table excerpt; test summary | "Trust is the whole point of a dashboard, so I proved the numbers match the database." |
-| 9 | **Impact and limitations** | One view of 2,264 stock positions · Reports in seconds (Excel, CSV, PDF) · Transfers suggested before purchases · Limits: simulated data, not deployed (no HTTPS hosting), SQLite not PostgreSQL, KPIs pending sign-off, Claude needs an API key | Before/after table; limitations box | Be honest about limits; it builds credibility. |
+| 9 | **Impact and limitations** | One view of 2,253 stock positions · Reports in seconds (Excel, CSV, PDF) · Transfers suggested before purchases · Limits: simulated data, not deployed (no HTTPS hosting), SQLite not PostgreSQL, KPIs pending sign-off, Claude needs an API key | Before/after table; limitations box | Be honest about limits; it builds credibility. |
 | 10 | **Phase 2 and thank you** | ERP/WMS integration · Deployment with HTTPS + PostgreSQL · Full KPI set · Forecasting | Roadmap timeline | Ask for: Finance KPI review, an API key, an ERP data contact. Then take questions. |
 
 ### 3-minute live demo flow
@@ -156,10 +156,10 @@ reconciling numbers to earn trust, writing for non-technical users.]
 | Time | Action | What to say |
 |---|---|---|
 | 0:00 | Sign in as **Sandeep (Planner)** by typing the demo login | "Three roles; I'm the planner." |
-| 0:20 | **Home**: KPI cards and their 30-day changes, **Needs action today**, top 5 at-risk list | "117 items out of stock; the most urgent is Packaged Drinking Water 1L at Ahmedabad Naroda Warehouse. Today the app suggests 272 transfers before we buy anything." |
-| 0:45 | Open **Sugar 1kg** → **Product page**: days of cover, stock by location | "Overall 18.1 days of cover, but that hides a stock-out at Chennai T. Nagar Store, while Nagpur Sitabuldi Store is 133 above max." |
-| 1:05 | **Transfers**: find the Sugar suggestion (205 units Nagpur → Chennai, with the reason) → **Approve transfer** | "One click: both stocks update, the alert closes, and it gets a TRF- reference." |
-| 1:25 | **Purchase orders**: the Sugar line for Chennai is now 290, not 495 → **Download Excel** | "We only buy what a transfer can't cover." |
+| 0:20 | **Home**: KPI cards and their 30-day changes, **Needs action today**, top 5 at-risk list | "120 items out of stock; the most urgent is Potato Chips 100g at Delhi North Warehouse. Today the app suggests 308 transfers before we buy anything." |
+| 0:45 | Open **Sugar 1kg** (#4 on the at-risk list) → **Product page**: days of cover, stock by location | "Overall 19.1 days of cover, but that hides a stock-out at Lucknow Amausi Warehouse, while Mumbai Central Warehouse is 554 above max." |
+| 1:05 | **Transfers**: find the Sugar suggestion (535 units Mumbai Central Warehouse → Lucknow Amausi Warehouse, with the reason) → **Approve transfer** | "One click: both stocks update, the alert closes, and it gets a TRF- reference." |
+| 1:25 | **Purchase orders**: the Sugar line for Lucknow is now 520, not 1,055 → **Download Excel** | "We only buy what a transfer can't cover." |
 | 1:45 | **Activity log** (or **Alerts**: acknowledge / resolve one) | "Every action is recorded: who, what, when." |
 | 2:10 | **AI Insights**: click "Which items will run out this week?" → expand "Based on N items" | "Plain English, but every number traces back to real data, and it says to review before acting." |
 | 2:40 | Sign out → sign in as **Naruto (Store Manager)**: location locked, no region filter, no Admin menu, no Resolve button | "Same app, but a store manager only ever sees their own store." |

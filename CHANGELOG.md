@@ -8,6 +8,24 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
 
 ---
 
+## Unreleased · 17 Dec 2026: Demo data that stays the same on any day
+
+### Fixed
+- **Demo data no longer changes with the day it is generated.** The seed's weekend sales dip used the
+  real calendar, so each `npm run seed` on a different day moved the weekends and every figure (stock
+  value, alerts, the Sugar example). It now counts weekdays as if today were a Thursday: a reseed on any
+  day gives identical stock, movements and alerts, and only the dates move forward
+  ([D-06](docs/DECISIONS.md#d-06-seeded-90-day-simulation-not-random-snapshots)).
+
+### Changed
+- Demo data regenerated on 17 Dec 2026 (2,253 stock lines, ₹5.30 Cr). Tests, documents, screenshots and
+  all decks updated to the new figures; reconciliation re-run: 29 / 29, 0 variance.
+
+### Upgrade
+- Run `npm run seed` once to get the new data.
+
+---
+
 ## 1.4.0 · 15 Dec 2026: From seeing problems to acting on them
 
 ### Added

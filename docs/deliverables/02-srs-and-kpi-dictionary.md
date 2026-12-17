@@ -5,7 +5,7 @@
 | **Document** | SRS / BRD and KPI Dictionary (Deliverable 2 of 9) |
 | **System** | Inventory Visibility Dashboard |
 | **Author** | [Intern Name] |
-| **Version / Date** | 1.4 / 15 Dec 2026 (requirements added in v1.4 are marked *v1.4*) |
+| **Version / Date** | 1.4 / 17 Dec 2026 (requirements added in v1.4 are marked *v1.4*) |
 | **Reviewers** | Product: [Name] · Finance: [Name] · Operations: [Name] |
 
 Each requirement has a **status**: ✅ implemented · 🟡 partly implemented · ⏭ Phase 2 (agreed out of scope, see the Charter).
@@ -56,7 +56,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | ID | Requirement | Status | Notes |
 |---|---|---|---|
 | FR-01 | Users sign in with email and password; sessions expire (default 8 h); users can sign out | ✅ | JWT in an httpOnly, SameSite=Strict cookie (`ivd_token`) since v1.4; bcrypt-hashed passwords; `POST /api/auth/logout` |
-| FR-02 | **Multi-location stock tracking**: on hand, reserved, available per product per location | ✅ | 18 locations (5 warehouses, 13 stores) and 180 products: warehouses stock every product, each store its own range, giving 2,264 stock lines |
+| FR-02 | **Multi-location stock tracking**: on hand, reserved, available per product per location | ✅ | 18 locations (5 warehouses, 13 stores) and 180 products: warehouses stock every product, each store its own range, giving 2,253 stock lines |
 | FR-03 | Stock status per item: Healthy, Low, Out of stock, Overstock (rules in §6) | ✅ | Calculated, never stored |
 | FR-04 | Home page with 6 KPI cards, each with change vs previous 30 days | ✅ | The Dashboard became the Home page in v1.4 |
 | FR-05 | Charts: stock value trend, health by category, stock by location | ✅ | v1.4: 30 / 60 / 90-day switch with an average line; clicking a category segment or location bar opens those items |
@@ -96,7 +96,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | NFR-01 | Data freshness | Pages show current data on load; Home has a manual Refresh; "Data updated N min ago" shown (amber when older than 24 h) | ✅ | Client cache 30 s; alerts re-evaluated every 5 min; `GET /api/status/freshness` (last movement or import) |
 | NFR-02 | Data refresh SLA (source systems) | Source data synced at least every [15] min | ⏭ | No external source in this phase |
 | NFR-03 | Performance: first load | Login screen loads quickly on a normal connection | ✅ | Main bundle 86 kB compressed (pages load on demand) |
-| NFR-04 | Performance: API | Inventory list < 200 ms; dashboard KPIs < 1.5 s (local) | ✅ | Measured 15 Dec 2026 on v1.4 data (median of 7): inventory list 74 ms, KPIs 0.42 s |
+| NFR-04 | Performance: API | Inventory list < 200 ms; dashboard KPIs < 1.5 s (local) | ✅ | Measured 17 Dec 2026 on v1.4 data (median of 7): inventory list 85 ms, KPIs 0.22 s |
 | NFR-05 | Security: authentication | Hashed passwords; signed, expiring tokens; generic login errors; token not readable by page scripts | ✅ | bcrypt; JWT HS256; v1.4: httpOnly, SameSite=Strict cookie (8 h), token no longer stored in the browser; Bearer header still accepted for API clients |
 | NFR-06 | Security: authorisation | Role and location checks on every request | ✅ | API tests cover forbidden cases |
 | NFR-07 | Security: input | All input validated; consistent error format | ✅ | Zod; `{ error: { code, message } }` |
@@ -120,30 +120,31 @@ Data sources (database tables/fields) are described in the Data Dictionary (`03`
 | **Low-stock Items** | Count of items where 0 < available ≤ reorderPoint | `reorderPoint` + available | On load; alerts every 5 min | Severity High if available ≤ ½ reorderPoint, else Medium | ✅ |
 | **Out-of-stock Items** | Count of items where available = 0 | available | On load; alerts every 5 min | Always High severity | ✅ |
 | **Overstock Items** | Count of items where quantityOnHand > maxStock | `quantityOnHand`, `maxStock` | On load; alerts every 5 min | Medium if > 1.5 × maxStock, else Low | ✅ |
-| **Inventory Turnover** (annualised) | (Cost of goods sold in period ÷ average daily stock value in period) × 365 ÷ 30. COGS = Σ units sold × unitCost | `StockMovement` (type Outbound), `Product.unitCost`, daily stock value | On load | Investigate if < 8× / year | ✅ Home (now 17× / year) |
-| **Days of Inventory (DIO)** (*v1.4*) | Total stock value ÷ average daily cost of goods sold over the last 30 days (COGS = Σ units sold × unitCost). Tells how many days the current stock would last at the recent selling rate | `InventoryItem.quantityOnHand`, `Product.unitCost`, `StockMovement` (Outbound, 30 days) | On load | Investigate if > 45 days | ✅ Home → Stock ageing (now 20.4 days) |
+| **Inventory Turnover** (annualised) | (Cost of goods sold in period ÷ average daily stock value in period) × 365 ÷ 30. COGS = Σ units sold × unitCost | `StockMovement` (type Outbound), `Product.unitCost`, daily stock value | On load | Investigate if < 8× / year | ✅ Home (now 17.1× / year) |
+| **Days of Inventory (DIO)** (*v1.4*) | Total stock value ÷ average daily cost of goods sold over the last 30 days (COGS = Σ units sold × unitCost). Tells how many days the current stock would last at the recent selling rate | `InventoryItem.quantityOnHand`, `Product.unitCost`, `StockMovement` (Outbound, 30 days) | On load | Investigate if > 45 days | ✅ Home → Stock ageing (now 19.9 days) |
 | **Days of Cover** (per item) | available ÷ average daily units sold (last 30 days); "no recent sales" if nothing sold | `StockMovement` (Outbound), available | On load | ≤ 7 days = at risk | ✅ Inventory, Product, AI |
 | **Suggested Reorder Qty** (per item) | If available ≤ reorderPoint: (maxStock − available) rounded down to packs of 5 (minimum 5); else 0 | `reorderPoint`, `maxStock`, available | On load | — | ✅ Inventory, Product |
-| **Stockout Rate** | Out-of-stock items ÷ all inventory items × 100 | Status counts | On load | Investigate if > 3% | 🟡 Derivable (now 117 ÷ 2,264 = 5.2%); not shown as a card |
+| **Stockout Rate** | Out-of-stock items ÷ all inventory items × 100 | Status counts | On load | Investigate if > 3% | 🟡 Derivable (now 120 ÷ 2,253 = 5.3%); not shown as a card |
 | **Inventory Accuracy** | Items where system quantity = physically counted quantity ÷ items counted × 100 | Requires cycle-count records | — | Target ≥ 98% | ⏭ No physical-count data in this phase |
 | **Stock ageing (by days of cover)** (*v1.4*) | Stock value of in-stock items grouped by days of cover: 0–7, 8–30, 31–60, 61–90, over 90 days, and "no sales in 30 days" (out-of-stock items excluded) | Days of cover, `quantityOnHand`, `unitCost` | On load | Review items over 90 days | ✅ Home → Stock ageing |
-| **Value tied up in slow stock** (*v1.4*) | Σ (quantityOnHand × unitCost) for items with more than 90 days of cover **or** no sales in the last 30 days; also shown as % of total stock value | Days of cover, `StockMovement` (Outbound, 30 days), `quantityOnHand`, `unitCost` | On load | Review the top slow movers | ✅ Home → Stock ageing (now ₹76,06,172, 13.7% of stock value) |
+| **Value tied up in slow stock** (*v1.4*) | Σ (quantityOnHand × unitCost) for items with more than 90 days of cover **or** no sales in the last 30 days; also shown as % of total stock value | Days of cover, `StockMovement` (Outbound, 30 days), `quantityOnHand`, `unitCost` | On load | Review the top slow movers | ✅ Home → Stock ageing (now ₹73,26,131, 13.8% of stock value) |
 
-**Worked example (Days of Cover):** Sugar 1kg (GRO-007), stocked at 13 of 18 locations (5 warehouses,
-8 stores), all locations together: 5,381 available ÷ 297.1 units sold per day = **18.1 days**. Suggested
-reorder 495 units = the sum of each location at or below its reorder point. The overall figure hides a
-problem: Sugar is **out of stock at Chennai T. Nagar Store** (0 available, ~14.1 sold a day, reorder point
-139, suggested order 495), while **Nagpur Sitabuldi Store is overstocked** (464 on hand vs max 331, 133
-above max, only ~10.4 sold a day, 42.9 days of cover). That is why days of cover is also shown per
-location. Since v1.4 the Transfers page suggests moving **205 units from Nagpur to Chennai**, and the
-purchase-order draft then orders only the remaining **290** for Chennai instead of 495.
+**Worked example (Days of Cover):** Sugar 1kg (GRO-007), stocked at 14 of 18 locations (5 warehouses,
+9 stores), all locations together: 5,990 available ÷ 313.0 units sold per day = **19.1 days**. Suggested
+reorder 2,620 units = the sum of each location at or below its reorder point. The overall figure hides a
+problem: Sugar is **out of stock at Lucknow Amausi Warehouse** (0 available, ~19.6 sold a day, reorder point
+264, suggested order 1,055), while **Mumbai Central Warehouse is overstocked** (2,314 on hand vs max 1,760,
+554 above max, ~32.7 sold a day, 70.5 days of cover). That is why days of cover is also shown per
+location. Since v1.4 the Transfers page suggests moving **535 units from Mumbai Central Warehouse to Lucknow
+Amausi Warehouse**, and the purchase-order draft then orders only the remaining **520** for Lucknow instead
+of 1,055.
 
 ## 6. Business rules
 
 1. **Status priority:** Out of stock → Low → Overstock → Healthy (the first rule that matches wins).
 2. **Alerts:** at most one active alert per item. A problem that changes type (Low → Out of stock) closes the old alert and opens a new one; a cleared problem is resolved automatically.
 3. **Cooldown:** after a person resolves an alert, the same problem on that item isn't raised again for 24 hours.
-4. **Money** is in INR at cost price; values are shown in Indian format (₹1,23,456 / ₹5.54 Cr).
+4. **Money** is in INR at cost price; values are shown in Indian format (₹1,23,456 / ₹5.30 Cr).
 5. **Transfers before purchases** (*v1.4*): a receiver is an item that is out of stock or low; it needs enough to reach its reorder point plus 14 days of its average daily sales, capped at max stock. A donor is another location stocking the product with available stock above its own reorder point plus 14 days of sales; overstocked donors first, then the largest surplus. Quantities are multiples of 5 (minimum 5); one suggestion per receiver. A transfer can never exceed the donor's available stock.
 6. **Purchase-order draft** (*v1.4*): suggested reorder quantity per item minus what a suggested transfer already covers; a fully covered item is left out.
 7. **Import** (*v1.4*): on hand is required (whole number ≥ 0); reserved is optional (0 to on hand); reorder point and max stock are required for a product not yet stocked at that location. Any error blocks the whole file.

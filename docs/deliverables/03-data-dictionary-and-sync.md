@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Architecture, Data Dictionary & API Spec (Deliverable 3 of 9) |
-| **Author / Date** | [Intern Name] / 15 Dec 2026 (v1.4: 8 tables, adds `AuditLog` and `Notification`) |
+| **Author / Date** | [Intern Name] / 17 Dec 2026 (v1.4: 8 tables, adds `AuditLog` and `Notification`) |
 
 This deliverable has three parts. Two already exist as maintained project docs; this file adds the rest.
 
@@ -146,43 +146,43 @@ update or delete endpoint.
 | `error` | Text | Nullable | Why a send failed |
 | `createdAt` | DateTime | Default now, indexed | When it was attempted |
 
-### Volumes (demo dataset, verified 15 Dec 2026, v1.4)
+### Volumes (demo dataset, verified 17 Dec 2026, v1.4)
 
 | Table | Rows |
 |---|---|
 | Location | 18 (5 warehouses, 13 stores) |
 | Product | 180 (6 categories × 30; no name repeated) |
-| InventoryItem | 2,264 (900 at warehouses, 1,364 at stores); 117 with zero quantity |
-| StockMovement | 2,14,782 (90 days): 1,94,814 outbound, 8,915 inbound, 8,862 transfer (4,431 transfers, 0 unbalanced), 2,191 adjustment |
-| Alert | 625 (595 active: 422 open, 173 acknowledged; 30 resolved history) |
+| InventoryItem | 2,253 (900 at warehouses, 1,353 at stores); 120 with zero quantity |
+| StockMovement | 2,14,034 (90 days): 1,94,192 outbound, 8,818 inbound, 8,780 transfer (4,390 transfers, 0 unbalanced), 2,244 adjustment |
+| Alert | 710 (680 active: 468 open, 212 acknowledged; 30 resolved history) |
 | User | 3 |
 | AuditLog | 0 after `npm run seed` (the seed empties it); grows as people use the app |
 | Notification | 0 after `npm run seed` (the seed never sends); grows with each alert digest or test |
 
-InventoryItem rows per location (= products stocked there). Each product is stocked at 8–17 (average 12.6) of the
+InventoryItem rows per location (= products stocked there). Each product is stocked at 8–16 (average 12.5) of the
 18 locations (all 5 warehouses plus at least 3 stores).
 
 | Location | Type | Rows |
 |---|---|---:|
 | Mumbai Central Warehouse | Warehouse | 180 |
-| Delhi North Warehouse | Warehouse | 180 |
 | Hyderabad Gachibowli Warehouse | Warehouse | 180 |
-| Lucknow Amausi Warehouse | Warehouse | 180 |
+| Delhi North Warehouse | Warehouse | 180 |
 | Ahmedabad Naroda Warehouse | Warehouse | 180 |
-| Bengaluru Indiranagar Store | Store | 149 |
-| Chennai T. Nagar Store | Store | 131 |
-| Pune Koregaon Park Store | Store | 127 |
-| Kolkata Park Street Store | Store | 118 |
-| Jaipur MI Road Store | Store | 110 |
-| Surat Adajan Store | Store | 104 |
-| Chandigarh Sector 17 Store | Store | 100 |
-| Kochi MG Road Store | Store | 95 |
-| Coimbatore RS Puram Store | Store | 95 |
-| Indore Vijay Nagar Store | Store | 89 |
-| Nagpur Sitabuldi Store | Store | 87 |
-| Bhubaneswar Saheed Nagar Store | Store | 85 |
-| Guwahati Paltan Bazaar Store | Store | 74 |
-| **Total** | | **2,264** |
+| Lucknow Amausi Warehouse | Warehouse | 180 |
+| Bengaluru Indiranagar Store | Store | 150 |
+| Chennai T. Nagar Store | Store | 136 |
+| Pune Koregaon Park Store | Store | 125 |
+| Surat Adajan Store | Store | 108 |
+| Kochi MG Road Store | Store | 105 |
+| Kolkata Park Street Store | Store | 102 |
+| Chandigarh Sector 17 Store | Store | 102 |
+| Jaipur MI Road Store | Store | 100 |
+| Indore Vijay Nagar Store | Store | 88 |
+| Coimbatore RS Puram Store | Store | 88 |
+| Bhubaneswar Saheed Nagar Store | Store | 87 |
+| Guwahati Paltan Bazaar Store | Store | 83 |
+| Nagpur Sitabuldi Store | Store | 79 |
+| **Total** | | **2,253** |
 
 ## 3. Data sync strategy
 

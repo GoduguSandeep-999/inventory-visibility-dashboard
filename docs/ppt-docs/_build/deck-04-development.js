@@ -19,7 +19,7 @@ module.exports = async function build() {
   });
 
   d.section('Summary');
-  let s = content('Build at a glance', null, 'Figures counted from the repository on 15 Dec 2026.');
+  let s = content('Build at a glance', null, 'Figures counted from the repository on 17 Dec 2026.');
   d.stats(s, [
     { value: '13', label: 'feature areas delivered (6 added in v1.4)' },
     { value: '32', label: 'documented REST API endpoints' },
@@ -37,7 +37,7 @@ module.exports = async function build() {
   s = content('Build plan as delivered (4 weeks, 8 increments)', null, 'Two increments a week; each ended with a working build and passing tests, and each week with a status report.');
   d.table(s, ['Week', 'Increment', 'What was delivered', 'Status'], [
     ['1', 'Project setup', 'npm workspaces monorepo; dev, test, seed, build scripts; vulnerable packages upgraded', 'Done'],
-    ['1', 'Database and seed', 'Prisma schema and migrations; deterministic 90-day simulation (214,782 movements in v1.4)', 'Done'],
+    ['1', 'Database and seed', 'Prisma schema and migrations; deterministic 90-day simulation (214,034 movements in v1.4)', 'Done'],
     ['2', 'API and security', 'JWT login, role and location scoping, Zod validation, Supertest API tests', 'Done'],
     ['2', 'Design system and shell', 'Reusable UI components, sidebar / drawer, top bar, location switcher', 'Done'],
     ['3', 'Core pages', 'Dashboard, Inventory explorer with CSV export, Product detail with charts', 'Done'],

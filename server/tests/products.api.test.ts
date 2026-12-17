@@ -38,10 +38,10 @@ describe('GET /api/products/:id', () => {
   });
 
   it('gives a Manager 404 for a product their store does not stock', async () => {
-    // The Bengaluru store stocks 149 of the 180 products (ids 1-180): find one it doesn't.
+    // The Bengaluru store stocks 150 of the 180 products (ids 1-180): find one it doesn't.
     const pages = await Promise.all([1, 2].map((p) => getAs('Manager', `/api/inventory?pageSize=100&page=${p}`)));
     const mine = new Set(pages.flatMap((r) => (r.body.items as { productId: number }[]).map((i) => i.productId)));
-    expect(mine.size).toBe(149);
+    expect(mine.size).toBe(150);
     const notCarried = Array.from({ length: 180 }, (_, i) => i + 1).find((id) => !mine.has(id));
     expect(notCarried).toBeDefined();
     expect((await getAs('Manager', `/api/products/${notCarried}`)).status).toBe(404);

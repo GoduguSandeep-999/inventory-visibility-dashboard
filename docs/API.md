@@ -2,7 +2,7 @@
 
 Base URL: `http://localhost:4000/api` (in development the web app calls `/api/...` and Vite proxies it).
 
-Examples use the v1.4.0 demo data (seeded 15 Dec 2026). They are shortened where marked `…`; ids,
+Examples use the v1.4.0 demo data (seeded 17 Dec 2026). They are shortened where marked `…`; ids,
 timestamps and fields not shown are omitted. 32 endpoints are documented.
 
 **Machine-readable spec:** [openapi.json](openapi.json) (OpenAPI 3.1). Import it into Postman,
@@ -134,9 +134,9 @@ When the stock data last changed (newest stock movement or stock-file import). T
 `200 OK` (shape)
 ```json
 {
-  "lastMovementAt": "2026-12-15T…Z",
+  "lastMovementAt": "2026-12-17T…Z",
   "lastImportAt": null,
-  "lastUpdatedAt": "2026-12-15T…Z",
+  "lastUpdatedAt": "2026-12-17T…Z",
   "minutesSinceUpdate": "…",
   "stale": false
 }
@@ -158,24 +158,24 @@ GET /api/dashboard/kpis
 `200 OK`
 ```json
 {
-  "asOf": "2026-12-15T…Z",
+  "asOf": "2026-12-17T…Z",
   "periodDays": 30,
   "kpis": {
     "totalSkus":         { "value": 180,      "previous": 180,      "change": 0,       "changePercent": 0 },
-    "totalStockValue":   { "value": 55437453, "previous": 52627776, "change": 2809677, "changePercent": 5.3 },
-    "lowStockItems":     { "value": 229,      "previous": 537,      "change": -308,    "…": "…" },
-    "outOfStockItems":   { "value": 117,      "previous": 14,       "change": 103,     "…": "…" },
-    "overstockItems":    { "value": 249,      "previous": 142,      "change": 107,     "…": "…" },
-    "inventoryTurnover": { "value": 17,       "previous": 25,       "…": "…",          "changePercent": -32 }
+    "totalStockValue":   { "value": 52956461, "previous": 48234312, "change": 4722149, "changePercent": 9.8 },
+    "lowStockItems":     { "value": 279,      "previous": 501,      "change": -222,    "…": "…" },
+    "outOfStockItems":   { "value": 120,      "previous": 13,       "change": 107,     "…": "…" },
+    "overstockItems":    { "value": 281,      "previous": 141,      "change": 140,     "…": "…" },
+    "inventoryTurnover": { "value": 17.1,     "previous": 25.1,     "…": "…",          "changePercent": -31.9 }
   },
   "topAtRisk": [
     {
-      "productName": "Packaged Drinking Water 1L", "category": "Beverages & Snacks",
-      "locationId": 4, "locationName": "Ahmedabad Naroda Warehouse", "locationType": "Warehouse",
-      "quantityOnHand": 0, "available": 0, "reorderPoint": 390, "stockValue": 0, "status": "OutOfStock",
-      "avgDailyOutbound": 35, "daysOfCover": 0, "suggestedReorderQty": 1560, "…": "…"
+      "productName": "Potato Chips 100g", "category": "Beverages & Snacks",
+      "locationId": 2, "locationName": "Delhi North Warehouse", "locationType": "Warehouse",
+      "available": 0, "reorderPoint": 400, "status": "OutOfStock",
+      "avgDailyOutbound": 42, "daysOfCover": 0, "suggestedReorderQty": 1600, "…": "…"
     },
-    "… 4 more: Digestive Biscuits 250g (Mumbai Central Warehouse), Cola 750ml (Ahmedabad Naroda Warehouse), Packaged Drinking Water 1L (Bengaluru Indiranagar Store), Toor Dal 1kg (Ahmedabad Naroda Warehouse)"
+    "… 4 more: Mango Juice 1L (Hyderabad Gachibowli Warehouse), Banana Chips 200g (Mumbai Central Warehouse), Sugar 1kg (Lucknow Amausi Warehouse), Sunflower Oil 1L (Surat Adajan Store)"
   ]
 }
 ```
@@ -196,20 +196,21 @@ offers 30 / 60 / 90).
 {
   "stockValueTrend": [
     "…",
-    { "date": "2026-12-15", "value": 55437453, "units": 249822 }
+    { "date": "2026-12-17", "value": 52956461, "units": 246807 }
   ],
   "healthByCategory": [
-    { "category": "Apparel",            "Healthy": 281, "Low": 32, "OutOfStock": 14, "Overstock": 41 },
-    { "category": "Beverages & Snacks", "Healthy": 268, "Low": 41, "OutOfStock": 29, "Overstock": 38 }
+    { "category": "Apparel",            "Healthy": 270, "Low": 43, "OutOfStock": 23, "Overstock": 35 },
+    { "category": "Beverages & Snacks", "Healthy": 260, "Low": 52, "OutOfStock": 22, "Overstock": 54 }
   ],
   "stockByLocation": [
-    { "locationId": 1, "locationName": "Mumbai Central Warehouse", "locationType": "Warehouse", "units": 39744, "value": 8136921 },
-    { "locationId": 2, "locationName": "Delhi North Warehouse",    "locationType": "Warehouse", "units": 34278, "value": 7783961 }
+    { "locationId": 1, "locationName": "Mumbai Central Warehouse",       "locationType": "Warehouse", "units": 41651, "value": 8228735 },
+    { "locationId": 3, "locationName": "Hyderabad Gachibowli Warehouse", "locationType": "Warehouse", "units": 29298, "value": 7256529 }
   ]
 }
 ```
 `stockValueTrend` has `days` points (oldest first); the last point equals today's stock value. Over 90
-days the demo trend rises smoothly from about ₹3.73 Cr to ₹5.54 Cr, peaking at ₹6.08 Cr in early December.
+days the demo trend goes from about ₹3.87 Cr (19 Sep) to ₹5.30 Cr (17 Dec), with a low of ₹3.79 Cr
+(24 Oct) and a peak of ₹5.99 Cr (4 Dec).
 `stockByLocation` has one row per location you may see (18 for a Planner, 1 for a Manager).
 
 ---
@@ -223,27 +224,27 @@ Query: `locationId?`, `region?`. Out-of-stock items are left out of the buckets.
 `200 OK` (all locations; `slowMovers` shortened)
 ```json
 {
-  "dio": 20.4,
-  "tiedUpValue": 7606172,
+  "dio": 19.9,
+  "tiedUpValue": 7326131,
   "buckets": [
-    { "key": "0-7",      "label": "0–7 days",        "items": 211,  "value": 1113818 },
-    { "key": "8-30",     "label": "8–30 days",       "items": 1610, "value": 34388691 },
-    { "key": "31-60",    "label": "31–60 days",      "items": 156,  "value": 6239535 },
-    { "key": "61-90",    "label": "61–90 days",      "items": 86,   "value": 6089237 },
-    { "key": "90+",      "label": "Over 90 days",    "items": 60,   "value": 6053072 },
-    { "key": "no-sales", "label": "No sales (30 d)", "items": 24,   "value": 1553100 }
+    { "key": "0-7",      "label": "0–7 days",        "items": 250,  "value": 1431659 },
+    { "key": "8-30",     "label": "8–30 days",       "items": 1530, "value": 30917090 },
+    { "key": "31-60",    "label": "31–60 days",      "items": 183,  "value": 6550609 },
+    { "key": "61-90",    "label": "61–90 days",      "items": 89,   "value": 6730972 },
+    { "key": "90+",      "label": "Over 90 days",    "items": 61,   "value": 6382331 },
+    { "key": "no-sales", "label": "No sales (30 d)", "items": 20,   "value": 943800 }
   ],
   "slowMovers": [
-    { "productName": "Smartwatch", "category": "Electronics", "locationName": "Delhi North Warehouse", "value": 380800, "daysOfCover": 110, "…": "…" },
-    { "productName": "Running Shoes", "locationName": "Mumbai Central Warehouse", "value": 339600, "daysOfCover": 108, "…": "…" },
-    { "productName": "Desi Ghee 1L", "locationName": "Delhi North Warehouse", "value": 277680, "daysOfCover": 114, "…": "…" },
+    { "productName": "Bluetooth Earbuds", "category": "Electronics", "locationName": "Mumbai Central Warehouse", "value": 564200, "daysOfCover": 100.5, "…": "…" },
+    { "productName": "Tablet 10-inch", "locationName": "Mumbai Central Warehouse", "value": 456000, "daysOfCover": 97.9, "…": "…" },
+    { "productName": "Tablet 10-inch", "locationName": "Delhi North Warehouse", "value": 437000, "daysOfCover": 102.3, "…": "…" },
     "…"
   ]
 }
 ```
 - `dio` (days of inventory) = stock value ÷ average daily cost of goods sold over 30 days; `null` with no sales.
 - `tiedUpValue` = value of items with more than 90 days of cover **or** no sales in 30 days (here
-  ₹76,06,172, 13.7% of stock value).
+  ₹73,26,131, 13.8% of stock value).
 - `slowMovers`: the top 10 of those items by value.
 
 ### GET /analytics/regions
@@ -254,15 +255,15 @@ Query: `locationId?`. One row per region you may see, largest value first.
 ```json
 {
   "regions": [
-    { "region": "West",    "locations": 4, "value": 17611821, "units": "…", "healthy": "…", "low": "…", "outOfStock": "…", "overstock": "…" },
-    { "region": "North",   "locations": 4, "value": 17248722, "…": "…" },
-    { "region": "South",   "locations": 5, "value": 14953610, "…": "…" },
-    { "region": "East",    "locations": 3, "value": 3590297,  "…": "…" },
-    { "region": "Central", "locations": 2, "value": 2033003,  "…": "…" }
+    { "region": "West",    "locations": 4, "value": 17333562, "units": "…", "healthy": "…", "low": "…", "outOfStock": "…", "overstock": "…" },
+    { "region": "South",   "locations": 5, "value": 15168302, "…": "…" },
+    { "region": "North",   "locations": 4, "value": 15034897, "…": "…" },
+    { "region": "East",    "locations": 3, "value": 3383697,  "…": "…" },
+    { "region": "Central", "locations": 2, "value": 2036003,  "…": "…" }
   ]
 }
 ```
-Shares of stock value: West 31.8%, North 31.1%, South 27.0%, East 6.5%, Central 3.7%.
+Shares of stock value: West 32.7%, South 28.6%, North 28.4%, East 6.4%, Central 3.8%.
 
 ---
 
@@ -283,7 +284,7 @@ Shares of stock value: West 31.8%, North 31.1%, South 27.0%, East 6.5%, Central 
 | `pageSize` | 1–100 | 20 | |
 
 ```http
-GET /api/inventory?search=Sugar&locationId=7
+GET /api/inventory?search=Sugar&locationId=5
 ```
 
 `200 OK` (fields not shown are omitted)
@@ -293,10 +294,10 @@ GET /api/inventory?search=Sugar&locationId=7
     {
       "productId": 67, "sku": "GRO-007", "productName": "Sugar 1kg",
       "category": "Grocery", "supplier": "FreshFields Foods",
-      "locationId": 7, "locationName": "Chennai T. Nagar Store", "locationType": "Store",
-      "quantityOnHand": 0, "available": 0, "reorderPoint": 139,
-      "unitCost": 38, "stockValue": 0, "status": "OutOfStock",
-      "avgDailyOutbound": 14.1, "daysOfCover": 0, "suggestedReorderQty": 495, "…": "…"
+      "locationId": 5, "locationName": "Lucknow Amausi Warehouse", "locationType": "Warehouse",
+      "available": 0, "reorderPoint": 264,
+      "unitCost": 38, "status": "OutOfStock",
+      "avgDailyOutbound": 19.6, "daysOfCover": 0, "suggestedReorderQty": 1055, "…": "…"
     }
   ],
   "page": 1, "pageSize": 20, "total": 1, "totalPages": 1
@@ -320,16 +321,16 @@ Manager asking for another location (`?locationId=1`) → `403`:
 ### GET /inventory/export
 
 Same filters as `/inventory`, including `region` (no paging). Returns **all** matching rows as CSV
-(e.g. 377 rows for `category=Grocery`).
+(e.g. 386 rows for `category=Grocery`).
 
 ```http
 GET /api/inventory/export?category=Grocery&status=OutOfStock
 ```
 
-`200 OK`, `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="inventory-2026-12-15.csv"`
+`200 OK`, `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="inventory-2026-12-17.csv"`
 ```csv
 SKU,Product,Category,Location,Status,On Hand,Reserved,Available,Reorder Point,Max Stock,Unit Cost (INR),Stock Value (INR),Avg Daily Outbound,Days of Cover,Suggested Reorder Qty,Last Updated
-GRO-007,Sugar 1kg,Grocery,Chennai T. Nagar Store,OutOfStock,0,…
+GRO-007,Sugar 1kg,Grocery,Lucknow Amausi Warehouse,OutOfStock,…
 …
 ```
 The file starts with a UTF-8 byte-order mark so Excel shows ₹ and special characters correctly;
@@ -339,8 +340,8 @@ text starting with `= + - @` is prefixed with `'` (CSV-injection protection).
 
 Same filters and columns as the CSV export, as an Excel workbook (built with `exceljs`).
 `200 OK`, `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
-`Content-Disposition: attachment; filename="inventory-2026-12-15.xlsx"`. Each download is recorded in
-the activity log (`export.inventory`, e.g. "Exported 377 inventory rows to Excel").
+`Content-Disposition: attachment; filename="inventory-2026-12-17.xlsx"`. Each download is recorded in
+the activity log (`export.inventory`, e.g. "Exported 386 inventory rows to Excel").
 
 ---
 
@@ -356,24 +357,24 @@ store carries its own range, so a Store Manager gets `404` for a product their s
 GET /api/products/67
 ```
 
-`200 OK` (Sugar 1kg; `locations` shortened to 2 of 13)
+`200 OK` (Sugar 1kg; `locations` shortened to 2 of 14)
 ```json
 {
   "product": { "id": 67, "sku": "GRO-007", "name": "Sugar 1kg", "category": "Grocery", "supplier": "FreshFields Foods", "unitCost": 38, "…": "…" },
   "totals": {
-    "quantityOnHand": 5477, "quantityReserved": 96, "available": 5381, "stockValue": 208126,
-    "avgDailyOutbound": 297.1, "daysOfCover": 18.1, "suggestedReorderQty": 495
+    "quantityOnHand": 6075, "quantityReserved": 85, "available": 5990, "stockValue": 230850,
+    "avgDailyOutbound": 313.0, "daysOfCover": 19.1, "suggestedReorderQty": 2620
   },
   "locations": [
     {
-      "locationId": 7, "locationName": "Chennai T. Nagar Store", "locationType": "Store",
-      "quantityOnHand": 0, "available": 0, "reorderPoint": 139,
-      "status": "OutOfStock", "avgDailyOutbound": 14.1, "daysOfCover": 0, "suggestedReorderQty": 495, "…": "…"
+      "locationId": 5, "locationName": "Lucknow Amausi Warehouse", "locationType": "Warehouse",
+      "available": 0, "reorderPoint": 264,
+      "status": "OutOfStock", "avgDailyOutbound": 19.6, "daysOfCover": 0, "suggestedReorderQty": 1055, "…": "…"
     },
     {
-      "locationId": 16, "locationName": "Nagpur Sitabuldi Store", "locationType": "Store",
-      "quantityOnHand": 464, "available": 447, "maxStock": 331,
-      "status": "Overstock", "avgDailyOutbound": 10.4, "daysOfCover": 42.9, "suggestedReorderQty": 0, "…": "…"
+      "locationId": 1, "locationName": "Mumbai Central Warehouse", "locationType": "Warehouse",
+      "quantityOnHand": 2314, "maxStock": 1760,
+      "status": "Overstock", "avgDailyOutbound": 32.7, "daysOfCover": 70.5, "suggestedReorderQty": 0, "…": "…"
     }
   ]
 }
@@ -384,7 +385,7 @@ GET /api/products/67
 Query: `locationId?`, `days?` (7–90, default 90).
 
 ```http
-GET /api/products/67/movements?days=7&locationId=7
+GET /api/products/67/movements?days=7&locationId=5
 ```
 
 `200 OK` (shape; values shortened)
@@ -393,10 +394,10 @@ GET /api/products/67/movements?days=7&locationId=7
   "days": 7,
   "daily": [
     "…",
-    { "date": "2026-12-15", "inbound": "…", "outbound": "…", "transferIn": "…", "transferOut": "…", "adjustment": "…", "stockLevel": "…" }
+    { "date": "2026-12-17", "inbound": "…", "outbound": "…", "transferIn": "…", "transferOut": "…", "adjustment": "…", "stockLevel": "…" }
   ],
   "recent": [
-    { "type": "Transfer", "quantity": 205, "reference": "TRF-…", "locationId": 7, "locationName": "Chennai T. Nagar Store", "…": "…" }
+    { "type": "Transfer", "quantity": 535, "reference": "TRF-…", "locationId": 5, "locationName": "Lucknow Amausi Warehouse", "…": "…" }
   ]
 }
 ```
@@ -420,21 +421,21 @@ GET /api/alerts?status=Open&severity=High
 `200 OK` (alerts shortened)
 ```json
 {
-  "summary": { "open": 422, "acknowledged": 173, "resolved": 30, "high": 206, "medium": 271, "low": 118 },
+  "summary": { "open": 468, "acknowledged": 212, "resolved": 30, "high": 226, "medium": 312, "low": 142 },
   "alerts": [
     {
       "id": 37, "type": "OutOfStock", "severity": "High", "status": "Open",
       "productId": 67, "sku": "GRO-007", "productName": "Sugar 1kg",
-      "category": "Grocery", "locationId": 7, "locationName": "Chennai T. Nagar Store",
-      "quantityOnHand": 0, "available": 0, "reorderPoint": 139, "…": "…"
+      "category": "Grocery", "locationId": 5, "locationName": "Lucknow Amausi Warehouse",
+      "available": 0, "reorderPoint": 264, "…": "…"
     }
   ]
 }
 ```
 - `summary` ignores the status/severity/type filters (so filter chips can show totals); severity
   counts include Open + Acknowledged only.
-- Sorted: Open → Acknowledged → Resolved, then High → Low, then newest. In the demo data 153 alerts
-  are open and high severity (88 of them out of stock); 595 are active (Open + Acknowledged) of 625.
+- Sorted: Open → Acknowledged → Resolved, then High → Low, then newest. In the demo data 158 alerts
+  are open and high severity (83 of them out of stock); 680 are active (Open + Acknowledged) of 710.
 
 ### PATCH /alerts/:id
 
@@ -446,7 +447,7 @@ Content-Type: application/json
 ```
 
 `200 OK` → the updated alert (same shape as in `GET /alerts`). The change is recorded in the activity
-log (`alert.acknowledge` / `alert.resolve`, e.g. "Acknowledged: Sugar 1kg at Chennai T. Nagar Store
+log (`alert.acknowledge` / `alert.resolve`, e.g. "Acknowledged: Sugar 1kg at Lucknow Amausi Warehouse
 (Out of stock)").
 
 | Rule | Error |
@@ -487,7 +488,7 @@ How a suggestion is made (see [DECISIONS.md D-16](DECISIONS.md#d-16-suggest-tran
   suggestion per receiver. Sorted: out of stock first, then by value.
 
 ```http
-GET /api/transfers/suggestions?locationId=7
+GET /api/transfers/suggestions?locationId=5
 ```
 
 `200 OK` (shortened)
@@ -495,19 +496,19 @@ GET /api/transfers/suggestions?locationId=7
 {
   "items": [
     {
-      "id": "67-16-7", "productId": 67, "sku": "GRO-007", "productName": "Sugar 1kg", "category": "Grocery",
-      "fromLocationId": 16, "fromLocationName": "Nagpur Sitabuldi Store", "fromAvailable": 447, "fromStatus": "Overstock",
-      "toLocationId": 7, "toLocationName": "Chennai T. Nagar Store", "toAvailable": 0, "toReorderPoint": 139, "toStatus": "OutOfStock",
-      "quantity": 205, "unitCost": 38, "value": 7790,
-      "reason": "Chennai T. Nagar Store is out of stock (14/day); Nagpur Sitabuldi Store holds 464, 133 above max"
+      "id": "67-1-5", "productId": 67, "sku": "GRO-007", "productName": "Sugar 1kg", "category": "Grocery",
+      "fromLocationId": 1, "fromLocationName": "Mumbai Central Warehouse", "fromStatus": "Overstock",
+      "toLocationId": 5, "toLocationName": "Lucknow Amausi Warehouse", "toAvailable": 0, "toReorderPoint": 264, "toStatus": "OutOfStock",
+      "quantity": 535, "unitCost": 38, "value": 20330,
+      "reason": "Lucknow Amausi Warehouse is out of stock (20/day); Mumbai Central Warehouse holds 2,314, 554 above max"
     },
     "…"
   ],
   "summary": { "count": "…", "units": "…", "value": "…" }
 }
 ```
-For all locations the summary is 272 suggestions, 24,055 units, ₹45,64,800 at cost. The largest is
-20 × 27" LED Monitor, Lucknow Amausi Warehouse → Mumbai Central Warehouse (₹2,30,000).
+For all locations the summary is 308 suggestions, 25,840 units, ₹48,61,230 at cost. The largest is
+70 × Bluetooth Earbuds, Mumbai Central Warehouse → Bengaluru Indiranagar Store (₹91,000).
 
 ### POST /transfers
 
@@ -518,15 +519,15 @@ Planner/OpsHead (a Manager gets `403`). Body: `{ productId, fromLocationId, toLo
 POST /api/transfers
 Content-Type: application/json
 
-{ "productId": 67, "fromLocationId": 16, "toLocationId": 7, "quantity": 205 }
+{ "productId": 67, "fromLocationId": 1, "toLocationId": 5, "quantity": 535 }
 ```
 
 `201 Created`
 ```json
-{ "reference": "TRF-…", "productId": 67, "fromLocationId": 16, "toLocationId": 7, "quantity": 205, "movedAt": "2026-12-15T…Z" }
+{ "reference": "TRF-…", "productId": 67, "fromLocationId": 1, "toLocationId": 5, "quantity": 535, "movedAt": "2026-12-17T…Z" }
 ```
-In **one database transaction**: two `Transfer` movements sharing the `TRF-` reference (−205 at
-Nagpur, +205 at Chennai), both stock levels updated, alerts re-synced for both items (Chennai's
+In **one database transaction**: two `Transfer` movements sharing the `TRF-` reference (−535 at
+Mumbai, +535 at Lucknow), both stock levels updated, alerts re-synced for both items (Lucknow's
 out-of-stock alert closes), and an activity-log entry (`transfer.create`).
 
 | Rule | Error |
@@ -549,33 +550,34 @@ transfer suggestions already cover** (a fully covered line is skipped). Supplier
 `200 OK` (all locations, shortened)
 ```json
 {
-  "generatedAt": "2026-12-15T…Z",
-  "totalUnits": 37530,
-  "totalValue": 7311765,
-  "lineCount": 325,
+  "generatedAt": "2026-12-17T…Z",
+  "totalUnits": 44485,
+  "totalValue": 9915005,
+  "lineCount": 376,
   "suppliers": [
-    { "supplier": "Apex Tech Supply", "totalValue": 1394400, "…": "…", "lines": ["…"] },
-    { "supplier": "Zenith Electronics Distributors", "totalValue": 1350400, "…": "…", "lines": ["…"] },
+    { "supplier": "Threadline Apparel", "totalValue": 1502700, "…": "…", "lines": ["…"] },
+    { "supplier": "Sunrise Staples", "totalValue": 1420200, "…": "…", "lines": ["…"] },
+    { "supplier": "Zenith Electronics Distributors", "totalValue": 1365250, "…": "…", "lines": ["…"] },
     {
-      "supplier": "FreshFields Foods", "totalValue": 612595, "…": "…",
+      "supplier": "FreshFields Foods", "totalValue": "…", "…": "…",
       "lines": [
         { "productId": 67, "sku": "GRO-007", "productName": "Sugar 1kg", "category": "Grocery",
-          "locationId": 7, "locationName": "Chennai T. Nagar Store", "status": "OutOfStock",
-          "available": 0, "reorderPoint": 139, "quantity": 290, "unitCost": 38, "lineValue": 11020 },
+          "locationId": 5, "locationName": "Lucknow Amausi Warehouse", "status": "OutOfStock",
+          "available": 0, "reorderPoint": 264, "quantity": 520, "unitCost": 38, "lineValue": 19760 },
         "…"
       ]
     },
-    "… 9 more suppliers (12 in all)"
+    "… 8 more suppliers (12 in all)"
   ]
 }
 ```
-Sugar at Chennai needs 495; the suggested transfer covers 205, so the draft orders only the remaining **290**.
+Sugar at Lucknow needs 1,055; the suggested transfer covers 535, so the draft orders only the remaining **520**.
 
 ### GET /purchase-orders/draft.xlsx and draft.csv
 
 Same filters; one row per line with a `Supplier` column (Supplier, SKU, Product, Category, Location,
 Status, Available, Reorder Point, Order Qty, Unit Cost (INR), …). File name
-`purchase-order-draft-2026-12-15.xlsx` / `.csv`. Each download is recorded in the activity log
+`purchase-order-draft-2026-12-17.xlsx` / `.csv`. Each download is recorded in the activity log
 (`purchaseOrder.export`).
 
 ---
@@ -637,7 +639,7 @@ Query: `page?`, `pageSize?` (default 20). Newest first.
   "items": [
     { "id": 1, "channel": "Outbox", "recipient": "In-app outbox",
       "subject": "Test notification from the Inventory Visibility Dashboard",
-      "body": "…", "status": "Logged", "error": null, "createdAt": "2026-12-15T…Z" }
+      "body": "…", "status": "Logged", "error": null, "createdAt": "2026-12-17T…Z" }
   ],
   "total": 1, "page": 1, "pageSize": 20, "totalPages": 1
 }
@@ -671,7 +673,7 @@ append-only (see [DECISIONS.md D-18](DECISIONS.md#d-18-audit-trail-as-an-append-
 ```json
 {
   "items": [
-    { "id": "…", "at": "2026-12-15T…Z", "userName": "Sandeep Reddy", "role": "Planner",
+    { "id": "…", "at": "2026-12-17T…Z", "userName": "Sandeep Reddy", "role": "Planner",
       "action": "transfer.create", "entityType": "Transfer", "entityId": "TRF-…",
       "summary": "…", "details": { "…": "…" } }
   ],
@@ -730,14 +732,14 @@ Content-Type: application/json
 `200 OK` (`basedOn` shortened)
 ```json
 {
-  "answer": "Inventory summary for All locations on 2026-12-15:
-- Stock value is ₹5.54 Cr (+5.3% vs 30 days ago) across 180 SKUs in stock.
-- Out of stock: 117 (30 days ago: 14). Low stock: 229 (30 days ago: 537). Overstock: 249 (30 days ago: 142).
-- Alerts: 422 open, 173 acknowledged, 206 of them high severity.
+  "answer": "Inventory summary for All locations on 2026-12-17:
+- Stock value is ₹5.3 Cr (+9.8% vs 30 days ago) across 180 SKUs in stock.
+- Out of stock: 120 (30 days ago: 13). Low stock: 279 (30 days ago: 501). Overstock: 281 (30 days ago: 141).
+- Alerts: 468 open, 212 acknowledged, 226 of them high severity.
 - Inventory turnover is about 17 times a year (previous period: about 25).
-- Most urgent: Packaged Drinking Water 1L at Ahmedabad Naroda Warehouse (0 days of cover); …
+- Most urgent: Potato Chips 100g at Delhi North Warehouse (0 days of cover); …
 - Biggest overstock: …
-- Beverages & Snacks has the most items needing attention (108).
+- Beverages & Snacks has the most items needing attention (128).
 Suggested focus: reorder the out-of-stock and low items above first, then review overstocked items before placing new orders for them.",
   "provider": "mock",
   "model": null,
@@ -749,17 +751,17 @@ Suggested focus: reorder the out-of-stock and low items above first, then review
     "itemCount": 10,
     "totalMatching": 10,
     "metrics": [
-      { "label": "Total stock value (at cost)", "value": "₹5.54 Cr" },
-      { "label": "Stock value change vs 30 days ago", "value": "+5.3%" },
+      { "label": "Total stock value (at cost)", "value": "₹5.3 Cr" },
+      { "label": "Stock value change vs 30 days ago", "value": "+9.8%" },
       { "label": "SKUs in stock", "value": "180" },
       "…"
     ],
     "items": [
-      { "productName": "Packaged Drinking Water 1L", "category": "Beverages & Snacks", "locationName": "Ahmedabad Naroda Warehouse", "status": "OutOfStock", "onHand": 0, "available": 0, "reorderPoint": 390, "avgDailySales": 35, "daysOfCover": 0, "suggestedReorderQty": 1560, "stockValue": 0, "…": "…" },
+      { "productName": "Potato Chips 100g", "category": "Beverages & Snacks", "locationName": "Delhi North Warehouse", "status": "OutOfStock", "available": 0, "reorderPoint": 400, "avgDailySales": 42, "daysOfCover": 0, "suggestedReorderQty": 1600, "…": "…" },
       "…"
     ]
   },
-  "generatedAt": "2026-12-15T…Z",
+  "generatedAt": "2026-12-17T…Z",
   "disclaimer": "AI-generated from your inventory data. Review the numbers before acting on them."
 }
 ```
@@ -780,7 +782,7 @@ Content-Type: application/json
 `200 OK` (answer and items shortened)
 ```json
 {
-  "answer": "44 items are overstocked, with ₹16,31,950 held above max stock. Largest excess first:\n- 27\" LED Monitor at Lucknow Amausi Warehouse: 45 on hand vs max 30 (15 units, ₹1,72,500 above max)\n- Smartwatch at Delhi North Warehouse: 136 on hand vs max 78 (58 units, ₹1,62,400 above max)\n- …\nConsider pausing reorders for these items or transferring surplus to locations that are running low.\nShowing the top 5 of 44. The full list is in the data used below.",
+  "answer": "56 items are overstocked, with ₹26,94,520 held above max stock. Largest excess first:\n- Bluetooth Earbuds at Mumbai Central Warehouse: 434 on hand vs max 280 (154 units, ₹2,00,200 above max)\n- Tablet 10-inch at Delhi North Warehouse: 46 on hand vs max 27 (19 units, ₹1,80,500 above max)\n- …\nConsider pausing reorders for these items or transferring surplus to locations that are running low.\nShowing the top 5 of 56. The full list is in the data used below.",
   "provider": "mock",
   "model": null,
   "usedFallback": false,
@@ -789,18 +791,18 @@ Content-Type: application/json
     "description": "Overstocked items in Electronics (largest excess value first)",
     "scope": "All locations",
     "itemCount": 25,
-    "totalMatching": 44,
+    "totalMatching": 56,
     "metrics": [
-      { "label": "Matching items", "value": "44" },
-      { "label": "Value above max stock (at cost)", "value": "₹16,31,950" }
+      { "label": "Matching items", "value": "56" },
+      { "label": "Value above max stock (at cost)", "value": "₹26,94,520" }
     ],
     "items": [
       "…",
-      { "productName": "Smartwatch", "category": "Electronics", "locationName": "Delhi North Warehouse", "status": "Overstock", "onHand": 136, "maxStock": 78, "excessUnits": 58, "excessValue": 162400, "…": "…" },
+      { "productName": "Tablet 10-inch", "category": "Electronics", "locationName": "Delhi North Warehouse", "status": "Overstock", "onHand": 46, "maxStock": 27, "excessUnits": 19, "excessValue": 180500, "…": "…" },
       "…"
     ]
   },
-  "generatedAt": "2026-12-15T…Z",
+  "generatedAt": "2026-12-17T…Z",
   "disclaimer": "AI-generated from your inventory data. Review the numbers before acting on them.",
   "intent": "overstock",
   "understoodAs": "Overstock · Electronics",

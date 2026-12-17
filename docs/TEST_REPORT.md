@@ -1,7 +1,7 @@
 # Test Report: Requirements Traceability (RTM) and NFR Results
 
 **Product:** Inventory Visibility Dashboard · **Version tested:** 1.4.0 (see [CHANGELOG](../CHANGELOG.md))
-**Run date:** 15 Dec 2026 · **Environment:** Windows 11, Node.js, SQLite seeded demo data (180 products, 18 locations: 5 warehouses stock every product, each of 13 stores its own range = 2,264 stock lines)
+**Run date:** 17 Dec 2026 · **Environment:** Windows 11, Node.js, SQLite seeded demo data (180 products, 18 locations: 5 warehouses stock every product, each of 13 stores its own range = 2,253 stock lines)
 
 This report answers two questions: *is every requirement tested?* (the RTM) and *does the system
 meet its non-functional targets?* (NFR results). Test cases, the SQL reconciliation and the bug
@@ -17,7 +17,7 @@ are in the [SRS](deliverables/02-srs-and-kpi-dictionary.md).
 | Requirements with no test | **0** of the built ones |
 | NFRs | 12 met (NFR-09 now met by the activity log) · 1 not applicable yet (NFR-02) |
 | API contract | All 32 endpoints are in [openapi.json](openapi.json) and real responses match it (`openapi.contract.test.ts`) |
-| Data reconciliation | 29 / 29 checks (11 headline + 18 locations), 0 variance, re-run on the v1.4 data on 15 Dec 2026 (deliverable 06 §3.3) |
+| Data reconciliation | 29 / 29 checks (11 headline + 18 locations), 0 variance, re-run on the v1.4 data on 17 Dec 2026 (deliverable 06 §3.3) |
 | Accessibility | axe-core: 0 violations on every page (login, Home, layout, alerts, AI, tables, and the six v1.4 pages: transfers incl. the approve dialog, purchase orders, reports, import, notifications, activity log; WCAG 2.2 AA) |
 | Open defects | 1 (BUG-11, environment: public Wi-Fi blocks phone access; not a code defect) |
 
@@ -55,11 +55,11 @@ reconciliation, not an automated test.
 | Req | Requirement | Story | Implemented in | Verified by | Result |
 |---|---|---|---|---|---|
 | FR-01 | Email/password sign-in, sessions expire | US-01 | `authService.ts`, `middleware/auth.ts` | `auth.api`: token + user, any letter case, generic 401, same message for unknown email, 400 on bad input, no/foreign/expired token rejected; `LoginPage.test` | ✅ Pass |
-| RBAC | Role matrix: Planner, Manager, OpsHead | US-02, US-11, US-12 | `accessScope.ts`, `routes/index.ts` | `calculations`: role scoping (4); `inventory.api`: Manager sees only their store's range (149 items), 403 for another location; `products.api`: Manager gets 404 for a product their store doesn't stock; `alerts.api`: Manager can't resolve (403), 404 for other stores; `ai.api`: Manager scoped even if another city is named | ✅ Pass |
-| FR-02 | Stock per product per location (on hand, reserved, available) | US-09 | `inventoryService.ts`, `stockRules.ts` | `stockRules`: available = on hand − reserved, never < 0; `inventory.api`: Planner sees 2,264 items, warehouses stock every product; `seedData`: 5 warehouses and 13 stores, unique product names, every store a partial range, 180 products (30 per category); reconciliation checks 1–6 | ✅ Pass |
+| RBAC | Role matrix: Planner, Manager, OpsHead | US-02, US-11, US-12 | `accessScope.ts`, `routes/index.ts` | `calculations`: role scoping (4); `inventory.api`: Manager sees only their store's range (150 items), 403 for another location; `products.api`: Manager gets 404 for a product their store doesn't stock; `alerts.api`: Manager can't resolve (403), 404 for other stores; `ai.api`: Manager scoped even if another city is named | ✅ Pass |
+| FR-02 | Stock per product per location (on hand, reserved, available) | US-09 | `inventoryService.ts`, `stockRules.ts` | `stockRules`: available = on hand − reserved, never < 0; `inventory.api`: Planner sees 2,253 items, warehouses stock every product; `seedData`: 5 warehouses and 13 stores, unique product names, every store a partial range, 180 products (30 per category); reconciliation checks 1–6 | ✅ Pass |
 | FR-03 | Status: Healthy / Low / Out / Overstock | US-09 | `stockRules.getStockStatus` | `stockRules`: 5 boundary tests (reorder point inclusive, max exclusive, reservations count); `components`: badge always has a text label | ✅ Pass |
 | FR-04 | 6 KPI cards with change vs 30 days | US-03 | `dashboardService.ts`, `kpiCalculations.ts` | `calculations`: kpiChange, turnover, null % when previous = 0; `dashboard.api`: every KPI present, counts match inventory API; `DashboardPage.test`; reconciliation checks 7–10 | ✅ Pass |
-| FR-05 | Trend, category health, location charts | US-04 | `dashboardService.getTrends` | `dashboard.api`: 90 daily points ending at current value; `?days=` sets 7–180; 2,264 items across 6 categories; 18 locations for Planner, 1 for Manager; `DashboardPage.test`: 30/60/90 switch, top 10 locations with "Show all" | ✅ Pass |
+| FR-05 | Trend, category health, location charts | US-04 | `dashboardService.getTrends` | `dashboard.api`: 90 daily points ending at current value; `?days=` sets 7–180; 2,253 items across 6 categories; 18 locations for Planner, 1 for Manager; `DashboardPage.test`: 30/60/90 switch, top 10 locations with "Show all" | ✅ Pass |
 | FR-06 | Top 5 at-risk items | US-05 | `rankAtRisk` | `calculations`: out of stock first, then by days of cover, limit; `dashboard.api`: ≤ 5 items, out of stock first; `DashboardPage.test`: links to product | ✅ Pass |
 | FR-07 | Search by name or SKU | US-06 | `queryInventory` | `inventory.api`: case-insensitive name/SKU search | ✅ Pass |
 | FR-08 | Filter, sort, paginate | US-07 | `routes/inventory.ts`, `inventoryParams.ts` | `inventory.api`: status, category, location filters, numeric sort, paging, 400 on bad values; `inventoryParams.test` (URL state); `components`: DataTable sort + paging | ✅ Pass |
@@ -96,7 +96,7 @@ feature has at least one automated test. No built requirement relies on manual t
 
 ## 3. Non-functional requirement (NFR) results
 
-Performance was measured on 15 Dec 2026 on the v1.4 seeded database (2,264 stock lines, 2,14,782 movements),
+Performance was measured on 17 Dec 2026 on the v1.4 seeded database (2,253 stock lines, 2,14,034 movements),
 calling each endpoint 7 times and taking the median (maximum in brackets).
 
 | NFR | Target | Measured / evidence | Result |
@@ -104,7 +104,7 @@ calling each endpoint 7 times and taking the median (maximum in brackets).
 | NFR-01 Data freshness | Current data on load; manual refresh; "updated X ago" | Client cache 30 s; alerts re-evaluated every 5 min and at start-up; "Data updated N min ago" on Home and in the top bar, amber when older than 24 h (`GET /status/freshness`, v1.4) | ✅ Met |
 | NFR-02 Source refresh SLA | Synced every [15] min | No external source in this phase | ⏭ N/A |
 | NFR-03 First load | Login loads quickly | Small initial bundle; every page, including the v1.4 pages, loads on demand (code-split) | ✅ Met |
-| NFR-04 API performance | Inventory < 200 ms; KPIs < 1.5 s | Inventory list **74 ms** (77); KPIs **0.42 s** (0.46); trends 0.20 s (0.51); alerts 31 ms; product 10 ms; CSV export 78 ms; transfer suggestions 82 ms; PO draft 82 ms; ageing 115 ms; AI answer (offline) 83 ms. Two covering indexes on stock movements keep these within target ([D-15](DECISIONS.md#d-15-covering-indexes-for-movement-totals)) | ✅ Met |
+| NFR-04 API performance | Inventory < 200 ms; KPIs < 1.5 s | Inventory list **85 ms** (94); KPIs **0.22 s** (0.25); trends **0.22 s** (0.24); alerts 39 ms; product 9 ms; CSV export 88 ms; transfer suggestions 97 ms; PO draft 102 ms; ageing 134 ms; AI answer (offline) 78 ms. Two covering indexes on stock movements keep these within target ([D-15](DECISIONS.md#d-15-covering-indexes-for-movement-totals)) | ✅ Met |
 | NFR-05 Authentication | Hashed passwords; signed, expiring tokens; generic errors | bcrypt; JWT HS256 in an httpOnly, SameSite=Strict cookie (8 h), token not stored in the browser (v1.4); `auth.api` tests (expired/foreign token, same message, cookie flags, logout) | ✅ Met |
 | NFR-06 Authorisation | Role + location checks on every request | Server-side scoping; RBAC tests in 4 files | ✅ Met |
 | NFR-07 Input validation | All input validated; one error shape | Zod on every route; `Error` schema checked by contract test | ✅ Met |
@@ -128,7 +128,7 @@ npm test                                  # all 313 tests (server + client)
 npm run test -w server -- openapi         # only the API contract test
 ```
 
-Reconciliation SQL: deliverable 06 §3.1. Re-run it after reseeding, because figures change daily.
+Reconciliation SQL: deliverable 06 §3.1. Re-run it after reseeding. Since 17 Dec 2026 the seed gives the same figures whatever day it runs (only the dates move forward).
 
 ## 6. Sign-off
 

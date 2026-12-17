@@ -103,7 +103,7 @@ PostgreSQL, Finance sign-off and live Claude answers still need accounts or peop
 
 ### Completed
 - **Home page** replaces the dashboard; the logo always returns there. Menu grouped into Overview / Act / Admin by role.
-- **Transfers** suggested from surplus to shortage and approved in one click (e.g. 205 × Sugar 1kg from Nagpur Sitabuldi Store to Chennai T. Nagar Store); **purchase-order drafts** then order only the rest (290 instead of 495).
+- **Transfers** suggested from surplus to shortage and approved in one click (e.g. 535 × Sugar 1kg from Mumbai Central Warehouse to Lucknow Amausi Warehouse); **purchase-order drafts** then order only the rest (520 instead of 1,055).
 - **Import stock** with preview-then-apply; **notifications** by email or chat webhook (in-app outbox when not set up); **activity log** of who did what.
 - **Sign-in moved to an httpOnly cookie** (closes R-11).
 - Demo data reseeded: value trend now smooth (no crash at the start, no jump on the last day).

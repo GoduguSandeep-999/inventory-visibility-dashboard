@@ -5,7 +5,7 @@
 | **Document** | Technical Handover Guide & README (Deliverable 7 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Hand over to** | [Maintainer Name] |
-| **Version** | v1.4, 15 Dec 2026 (app 1.4.0) |
+| **Version** | v1.4, 17 Dec 2026 (app 1.4.0) |
 
 The repository's [`README.md`](../../README.md) is the **ready-to-commit README**: project overview, folder
 structure, prerequisites, local setup, demo logins, tests, environment variables, scripts and common

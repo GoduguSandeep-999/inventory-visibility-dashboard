@@ -2,7 +2,7 @@
 
 A requirement-by-requirement check of the project brief, with **how each item was verified**.
 Last full verification: **5 December 2026**, on a fresh copy of the project (no `node_modules`,
-no `.env`, no database). Data figures, test counts and the v1.4.0 features (§8) re-checked on **15 Dec 2026**.
+no `.env`, no database). Data figures, test counts and the v1.4.0 features (§8) re-checked on **17 Dec 2026**.
 
 Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 
@@ -11,7 +11,7 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Requirement | Status | How it was verified |
 |---|---|---|
 | `npm install` then `npm run dev` from the root starts both client and server | ✅ | Fresh copy: install (`server/.env` created automatically; since v1.4 `npm audit` reports one moderate advisory in `uuid` via `exceljs`, not reachable by this app), then `npm run dev` → API `:4000` and web `:5173` both respond, proxy works, login works |
-| `npm run seed` loads demo data | ✅ | 18 locations, 180 products, 2,264 items, 2,14,782 movements, 595 active alerts (deterministic; reseed takes about 1 minute) |
+| `npm run seed` loads demo data | ✅ | 18 locations, 180 products, 2,253 items, 2,14,034 movements, 680 active alerts (deterministic; reseed takes about 1 minute) |
 | `npm test` passes | ✅ | **313 tests** (219 server + 94 client), 0 failures; typecheck clean; production build clean |
 | All 7 feature areas work with seeded data for all 3 roles | ✅ | Browser checks as Planner and Manager on every page; OpsHead verified through login, inventory and AI on the fresh copy; role rules covered by API tests |
 | UI polished and consistent on desktop and mobile | ✅ | Checked at 1280–1440, 1100, 768 (tablet) and 375 (phone): no sideways page scroll anywhere |
@@ -43,9 +43,9 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Requirement | Status | Notes |
 |---|---|---|
 | Location, Product, InventoryItem, StockMovement, Alert, User with the listed fields | ✅ | Plus `Alert.updatedAt/resolvedAt`; enum-like fields stored as validated strings (SQLite has no enums). v1.4 adds `AuditLog` and `Notification` (8 tables) |
-| 6 locations, 5 categories, ~60 products | ✅ | Exceeded: 18 locations (5 warehouses + 13 stores); 6 categories × 30 = 180 products, no name repeated; warehouses stock every product, each store its own range (74–149 products; 2,264 stock lines) |
+| 6 locations, 5 categories, ~60 products | ✅ | Exceeded: 18 locations (5 warehouses + 13 stores); 6 categories × 30 = 180 products, no name repeated; warehouses stock every product, each store its own range (79–150 products; 2,253 stock lines) |
 | 90 days of stock movements | ✅ | Simulated trading: sales, reorders, transfers, adjustments |
-| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 1,669 / 229 / 117 / 249 |
+| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 1,573 / 279 / 120 / 281 |
 | One demo login per role, credentials in README | ✅ | |
 
 ## 4. Features
@@ -103,24 +103,24 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | `.env.example` with every variable documented | ✅ | |
 | Tests for KPI calculations, alert rules, role filtering, main API routes | ✅ | Plus AI, CSV, UI and accessibility; v1.4 routes each have API tests |
 
-## 8. Added in v1.4.0 (verified 15 Dec 2026)
+## 8. Added in v1.4.0 (verified 17 Dec 2026)
 
 | Feature | Status | How it was verified |
 |---|---|---|
 | **Home** replaces the dashboard; logo always returns to Home | ✅ | `DashboardPage` tests (9) and layout tests (9, incl. logo → Home); browser check for all 3 roles |
-| "Needs action today": suggested transfers, reorders to place, high-severity alerts | ✅ | Seeded data: 272 suggested transfers, PO draft ₹73,11,765 (325 lines, 12 suppliers), 153 open high-severity alerts |
-| **Transfers**: suggestions with a reason; approve with editable quantity (Planner / Ops Head) | ✅ | Transfers API tests (10): one transaction, TRF- reference, two movements, alerts re-synced, audit row, Manager 403 / own store only; client tests (8). Sugar 1kg: 205 units Nagpur Sitabuldi → Chennai T. Nagar suggested |
-| **Purchase orders**: draft by supplier minus transfers; Excel / CSV; print | ✅ | PO API tests (5); Sugar 1kg draft orders only the remaining 290 for Chennai; client tests (3) |
+| "Needs action today": suggested transfers, reorders to place, high-severity alerts | ✅ | Seeded data: 308 suggested transfers, PO draft ₹99,15,005 (376 lines, 12 suppliers), 158 open high-severity alerts |
+| **Transfers**: suggestions with a reason; approve with editable quantity (Planner / Ops Head) | ✅ | Transfers API tests (10): one transaction, TRF- reference, two movements, alerts re-synced, audit row, Manager 403 / own store only; client tests (8). Sugar 1kg: 535 units Mumbai Central Warehouse → Lucknow Amausi Warehouse suggested |
+| **Purchase orders**: draft by supplier minus transfers; Excel / CSV; print | ✅ | PO API tests (5); Sugar 1kg draft orders only the remaining 520 for Lucknow (instead of 1,055); client tests (3) |
 | **Reports**: one-page report, print / save as PDF | ✅ | Client tests (2); print preview checked in the browser |
 | **Import stock**: CSV / Excel, preview, apply only with 0 errors (Planner / Ops Head) | ✅ | Import API tests (10): template, row errors, CSV and Excel, refuses to apply with errors (nothing saved), Adjustment movement + audit row, Manager 403; client tests (5) |
 | **Notifications**: email / webhook / in-app outbox; test button; history | ✅ | Notifications API tests (5): outbox without configuration, one digest, a failing webhook recorded (not thrown), Manager 403; client tests (2) |
 | **Activity log** (`AuditLog`) | ✅ | Audit API tests (4) and actions recorded by sign-in, alert, transfer, import, export and notification tests; client tests (3) |
 | **Region filter** and **Excel export** | ✅ | Inventory, dashboard and analytics API tests; `inventoryParams` client tests |
-| **Stock ageing** and **regions** analytics | ✅ | Analytics API tests (6); days of inventory 20.4 days, ₹76,06,172 in slow stock on seeded data |
+| **Stock ageing** and **regions** analytics | ✅ | Analytics API tests (6); days of inventory 19.9 days, ₹73,26,131 in slow stock on seeded data |
 | **Cookie sign-in** + `POST /auth/logout` | ✅ | Auth API tests (14): cookie flags, Bearer still accepted, logout clears the cookie; client auth tests (5) |
 | Menu groups Overview / Act / Admin; Admin hidden from Store Managers | ✅ | Layout tests; browser check as Manager |
 | Accessibility of the new pages | ✅ | Built from the same accessible components (labelled controls, status icon + text); each new page test also runs axe (0 violations), including the transfer approve dialog |
-| Performance after the new features (NFR-04) | ✅ | Inventory list 74 ms, KPIs 0.42 s, trends 0.20 s, transfer suggestions 82 ms, PO draft 82 ms, ageing 115 ms (medians of 7) |
+| Performance after the new features (NFR-04) | ✅ | Inventory list 85 ms, KPIs 0.22 s, trends 0.22 s, transfer suggestions 97 ms, PO draft 102 ms, ageing 134 ms (medians of 7) |
 
 ## Known limitations (by design for a training project)
 
@@ -132,5 +132,5 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 - ⚠️ The real Claude integration is tested through the official SDK with a fake network; live Claude answers need an API key, which the project does not have yet.
 - ⚠️ Alerts by email and chat webhook are built (v1.4) but need an SMTP account or webhook URL; without them messages stay in the in-app outbox. WhatsApp itself is not built.
 - ⚠️ `npm audit`: moderate advisory in `uuid` via `exceljs`; the affected buffer argument is never used by this app.
-- ⚠️ Inventory filtering happens in memory (fast for a few thousand rows: 2,264 lines in 74 ms; large datasets would need SQL-side filtering).
+- ⚠️ Inventory filtering happens in memory (fast for a few thousand rows: 2,253 lines in 85 ms; large datasets would need SQL-side filtering).
 - ⚠️ On Windows, stop `npm run dev` before `npm install` or `npm run seed` (Prisma file lock).

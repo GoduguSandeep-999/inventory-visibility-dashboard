@@ -56,7 +56,7 @@ async function iconData(Icon, hex, px = 256) {
   pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = 'Inventory Visibility Dashboard  ·  How to run the app  ·  15 Dec 2026';
+  const FOOT = 'Inventory Visibility Dashboard  ·  How to run the app  ·  17 Dec 2026';
 
   pres.defineSlideMaster({
     title: 'TITLE_DARK',
@@ -154,7 +154,7 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('How to run the app, step by step', { placeholder: 'title' });
   s.addText('Inventory Visibility Dashboard: from an empty Windows computer to a signed-in dashboard in about 10 minutes', { placeholder: 'body' });
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
-  text(s, 'GenAI Internship  ·  Run guide  ·  15 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
+  text(s, 'GenAI Internship  ·  Run guide  ·  17 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'Commands are for Windows PowerShell. On macOS or Linux, type npm instead of npm.cmd.', { x: 0.8, y: 6.55, w: 10, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
   s.addNotes('This guide walks through running the Inventory Visibility Dashboard on a Windows computer: six steps from installing Node.js to signing in, then optional extras such as opening it on a phone, switching on Claude, sending alert notifications, and running the tests. If you already ran version 1.3, the guide also says what to repeat after upgrading to 1.4.');
 
@@ -279,7 +279,7 @@ async function iconData(Icon, hex, px = 256) {
     ['locations 18 · products 180 · users 3 ...', 'out'],
   ]);
   text(s, 'Output shortened.', { x: 0.6, y: 4.13, w: 7, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,14,782', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
+  const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,14,034', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
   for (const [i, [big, head, sub]] of seedStats.entries()) {
     const x = 7.9 + (i % 2) * 2.48;
     const y = 1.45 + Math.floor(i / 2) * 1.5;
@@ -292,7 +292,7 @@ async function iconData(Icon, hex, px = 256) {
     'Run it again to reset the demo (every alert, transfer and change goes back to the start), and after upgrading to 1.4.',
   ], 0.6, 4.75, 12.1, 0.62, 15);
   await tip(s, 'warn', 'On Windows, stop the app first (Ctrl + C in its window). Otherwise the database file is locked and the seed fails with EPERM.', 0.6, 6.05, 12.15, 0.75);
-  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,264 stock lines, ninety days of movements and three demo users. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo, for example after approving a transfer in a rehearsal. After upgrading from version 1.3 you must run it once, because 1.4 adds two tables, the activity log and the notifications. On Windows, stop the app before seeding, or the file is locked.');
+  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,253 stock lines, ninety days of movements and three demo users. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo, for example after approving a transfer in a rehearsal. After upgrading from version 1.3 you must run it once, because 1.4 adds two tables, the activity log and the notifications. On Windows, stop the app before seeding, or the file is locked.');
 
   // ================= 7. Step 5: start =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -352,8 +352,8 @@ async function iconData(Icon, hex, px = 256) {
   const tour = [
     ['dashboard.png', { left: 0, top: 0, width: 1440, height: 900 }, '1. Home', '6 KPIs, "Needs action today" and the 30/60/90-day trend.'],
     ['inventory.png', { left: 0, top: 0, width: 1440, height: 900 }, '2. Inventory', 'Filter to Low stock or a region, then Export CSV or Excel.'],
-    ['product.png', { left: 0, top: 0, width: 1440, height: 900 }, '3. Product', 'Open Sugar 1kg: out of stock at Chennai T. Nagar.'],
-    ['transfers.png', { left: 0, top: 0, width: 1440, height: 900 }, '4. Transfers', 'Approve 205 units Nagpur → Chennai; the PO draft orders the other 290.'],
+    ['product.png', { left: 0, top: 0, width: 1440, height: 900 }, '3. Product', 'Open Sugar 1kg: out of stock at Lucknow Amausi.'],
+    ['transfers.png', { left: 0, top: 0, width: 1440, height: 900 }, '4. Transfers', 'Approve 535 units Mumbai → Lucknow; the PO draft orders the other 520.'],
     ['ai-insights.png', { left: 0, top: 0, width: 1440, height: 900 }, '5. AI Insights', 'Ask "Which items will run out this week?"'],
   ];
   for (const [i, [file, crop, head, desc]] of tour.entries()) {
@@ -369,7 +369,7 @@ async function iconData(Icon, hex, px = 256) {
     { text: 'sign out (top-right menu) and sign in as naruto@demo.local. The location filter is locked to Bengaluru, the Admin menu is hidden, and every number changes to that store only.' },
   ], { x: 1.8, y: 4.65, w: 10.75, h: 1.35, fontSize: 15, valign: 'middle' });
   text(s, 'Also try: Alerts, Purchase orders, Reports (print or save as PDF), and Admin: Import stock, Notifications, Activity log. Full walkthrough: docs/deliverables/08-user-manual.md', { x: 0.6, y: 6.2, w: 12.15, h: 0.5, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Once you are in, this five-minute tour shows the main path from alert to action: Home with its "Needs action today" panel, the inventory list with the region filter and CSV or Excel export, the product page for Sugar 1kg, which is out of stock at Chennai T. Nagar, the Transfers page, where you approve the suggested 205 units from Nagpur Sitabuldi to Chennai in one click, and a question to AI Insights. Purchase orders then orders only the remaining 290, and the transfer appears in the Activity log. Also look at Alerts, Reports, Import stock and Notifications. Then sign in as the store manager to see the data locked to one store. Approving a transfer changes the data, so run npm.cmd run seed to reset the demo afterwards.');
+  s.addNotes('Once you are in, this five-minute tour shows the main path from alert to action: Home with its "Needs action today" panel, the inventory list with the region filter and CSV or Excel export, the product page for Sugar 1kg, which is out of stock at the Lucknow Amausi Warehouse, the Transfers page, where you approve the suggested 535 units from Mumbai Central to Lucknow in one click, and a question to AI Insights. Purchase orders then orders only the remaining 520, and the transfer appears in the Activity log. Also look at Alerts, Reports, Import stock and Notifications. Then sign in as the store manager to see the data locked to one store. Approving a transfer changes the data, so run npm.cmd run seed to reset the demo afterwards.');
 
   // ================= 10. Phone / other device =================
   s = pres.addSlide({ masterName: 'CONTENT' });

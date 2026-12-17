@@ -4,7 +4,7 @@
 |---|---|
 | **Document** | End-User Manual / Standard Operating Procedure (Deliverable 8 of 9) |
 | **For** | Inventory planners, store managers, operations and finance staff |
-| **Version / Date** | 1.4 / 15 Dec 2026 (app 1.4.0) |
+| **Version / Date** | 1.4 / 17 Dec 2026 (app 1.4.0) |
 
 This guide shows you how to sign in, find stock, read the numbers, see what needs doing today, act on
 alerts, move stock between locations, prepare purchase orders, print reports, import stock counts, set up
@@ -167,14 +167,14 @@ Exports are recorded in the Activity log.
 
 ### 3.7 Move stock between locations (Transfers)
 Before buying more, check whether another location has stock to spare.
-1. Click **Transfers** (menu group *Act*). Each row is a suggestion: **product, from → to**, how many units, their value, and **why**, for example *"Chennai T. Nagar Store is out of stock (14/day); Nagpur Sitabuldi Store holds 464, 133 above max"*.
+1. Click **Transfers** (menu group *Act*). Each row is a suggestion: **product, from → to**, how many units, their value, and **why**, for example *"Lucknow Amausi Warehouse is out of stock (20/day); Mumbai Central Warehouse holds 2,314, 554 above max"*.
 2. Narrow the list with **Category** or **Search**.
 3. **Planners and Operations Head:** click **Approve transfer**, check or lower the **Quantity to move**, and confirm. A message shows the transfer reference (e.g. `TRF-…`). Stock at both locations, the alerts and Home update straight away, and the transfer is recorded in the Activity log.
 4. **Store managers** see the suggestions that involve their store but cannot approve them; ask your planner.
 
-**Example (Sugar 1kg):** Chennai T. Nagar Store is out of stock while Nagpur Sitabuldi Store holds 133 units
-above its maximum. Transfers suggests moving **205 units from Nagpur to Chennai**. After you approve it, the
-purchase-order draft only asks to buy the remaining **290** for Chennai instead of 495.
+**Example (Sugar 1kg):** Lucknow Amausi Warehouse is out of stock while Mumbai Central Warehouse holds 554
+units above its maximum. Transfers suggests moving **535 units from Mumbai to Lucknow**. After you approve it,
+the purchase-order draft only asks to buy the remaining **520** for Lucknow instead of 1,055.
 
 > [Insert Screenshot: the Transfers table with a reason highlighted and the Approve transfer dialog. File: docs/screenshots/transfers.png]
 

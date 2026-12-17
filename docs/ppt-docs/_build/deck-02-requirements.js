@@ -56,7 +56,7 @@ module.exports = async function build() {
   d.table(s, ['ID', 'Category', 'Requirement', 'Measured by', 'Status'], [
     ['NFR-01', 'Data freshness', 'Current data on load; Refresh; "updated X ago"', 'Cache 30 s; alerts every 5 min', 'Built'],
     ['NFR-03', 'Performance: load', 'Login screen loads quickly', 'Main bundle 86 kB compressed', 'Built'],
-    ['NFR-04', 'Performance: API', 'Inventory < 200 ms; KPIs < 1.5 s', 'Measured ~74 ms and ~0.42 s', 'Built'],
+    ['NFR-04', 'Performance: API', 'Inventory < 200 ms; KPIs < 1.5 s', 'Measured ~85 ms and ~0.22 s', 'Built'],
     ['NFR-05', 'Security: login', 'Hashed passwords; expiring tokens; generic errors', 'bcrypt; JWT HS256 in httpOnly cookie', 'Built'],
     ['NFR-06', 'Security: access', 'Role and location checks on every request', 'API tests for forbidden cases', 'Built'],
     ['NFR-07', 'Security: input', 'All input validated; one error format', 'Zod; { error: { code, message } }', 'Built'],
@@ -79,9 +79,9 @@ module.exports = async function build() {
     ['Inventory turnover', 'COGS in 30 days / average daily stock value x 365 / 30', 'Investigate if < 8 times a year (now 17)'],
     ['Days of cover', 'Available / average daily units sold (30 days)', '7 days or less = at risk'],
     ['Suggested reorder', 'If low: max - available, in packs of 5 (min 5)', '-'],
-    ['Stockout rate', 'Out-of-stock items / all items x 100', 'Investigate if > 3% (now 117 / 2,264 = 5.2%)'],
-    ['Days of inventory (DIO), added v1.4', 'Stock value / (COGS in 30 days / 30)', 'Review if rising (now 20.4 days)'],
-    ['Value tied up in slow stock, added v1.4', 'Stock value of items with > 90 days of cover or no sales in 30 days', 'Review monthly (now ₹76,06,172, 13.7%)'],
+    ['Stockout rate', 'Out-of-stock items / all items x 100', 'Investigate if > 3% (now 120 / 2,253 = 5.3%)'],
+    ['Days of inventory (DIO), added v1.4', 'Stock value / (COGS in 30 days / 30)', 'Review if rising (now 19.9 days)'],
+    ['Value tied up in slow stock, added v1.4', 'Stock value of items with > 90 days of cover or no sales in 30 days', 'Review monthly (now ₹73,26,131, 13.8%)'],
   ], { colW: [2.9, 5.1, 4.13], rowH: 0.43, fontSize: 11.5 });
 
   s = content('Stock status rules (checked in this order)', null, 'Status is calculated, never stored, so it cannot go out of date. The same rule feeds every page, the alerts and the AI.');

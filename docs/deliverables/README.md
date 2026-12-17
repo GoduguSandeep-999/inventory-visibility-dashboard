@@ -25,6 +25,6 @@ The same material as one presentation-ready deck per SDLC phase, with document c
 - [ ] Replace the placeholders: `[Intern Name]`, `[Mentor Name]`, `[Manager Name]`, `[Date]`, `[support contact]`, dashboard address.
 - [ ] **Timeline:** these documents assume a 4-week internship (Charter §5, Weekly Status). Adjust if yours differs.
 - [ ] **Verify KPI formulas with Finance/Operations** before presenting numbers (`02` §5 and §7).
-- [ ] Re-run the reconciliation and update `06` §3.3 and `09` if you re-seed or present on a later date (some KPIs depend on today's date).
+- [ ] Before presenting, run `npm run seed` so the data is dated today. Since 17 Dec 2026 the figures are the same whatever day you reseed, so `06` §3.3 and `09` stay correct; re-run the reconciliation only if the seed or catalogue changes.
 - [ ] No secrets or real personal data: documents use demo accounts and placeholders only.
 - [ ] Copy the final versions into your company's tools (Confluence, Notion, Drive) as required.

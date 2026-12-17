@@ -44,8 +44,8 @@ module.exports = async function build() {
   d.section('Results');
   s = content('Objectives: planned vs achieved', null, 'Each charter objective checked against its target.');
   d.table(s, ['#', 'Objective', 'Target', 'Achieved', 'Result'], [
-    ['O1', 'One view across all locations', '6 locations, 60 SKUs', '18 / 18 locations, 180 / 180 SKUs (2,264 stock lines)', 'Met'],
-    ['O2', 'Detect problems automatically', '100% by rule', '595 active alerts from rules; rules unit-tested at boundaries', 'Met'],
+    ['O1', 'One view across all locations', '6 locations, 60 SKUs', '18 / 18 locations, 180 / 180 SKUs (2,253 stock lines)', 'Met'],
+    ['O2', 'Detect problems automatically', '100% by rule', '680 active alerts from rules; rules unit-tested at boundaries', 'Met'],
     ['O3', 'Numbers everyone can trust', '0% variance', '29 / 29 checks at 0 variance (re-run on v1.4 data)', 'Met'],
     ['O4', 'Role-appropriate access', '0 leaks', '12 RBAC tests pass; enforced on the server', 'Met'],
     ['O5', 'Faster reporting', 'Under 1 minute', 'One-click CSV or Excel; one-page report to print or PDF', 'Met'],
@@ -78,13 +78,13 @@ module.exports = async function build() {
   d.section('Impact');
   s = content('Impact: shown now, measured after rollout', null, 'Business targets are proposals; baselines are needed from Operations.');
   await d.cards(s, [
-    { icon: 'FaEye', head: 'One view', body: '2,264 stock lines across 18 locations in one screen, filtered by role and region.' },
-    { icon: 'FaBell', head: 'Problems surface', body: '595 active alerts raised by rules, ranked by severity; High ones can be emailed.' },
+    { icon: 'FaEye', head: 'One view', body: '2,253 stock lines across 18 locations in one screen, filtered by role and region.' },
+    { icon: 'FaBell', head: 'Problems surface', body: '680 active alerts raised by rules, ranked by severity; High ones can be emailed.' },
     { icon: 'FaBolt', head: 'Reports in seconds', body: 'Any filtered view to CSV or Excel in one click; PO draft by supplier.' },
-    { icon: 'FaLightbulb', head: 'Faster decisions', body: 'Sugar 1kg: out at Chennai T. Nagar, overstock at Nagpur Sitabuldi; app suggests a 205-unit transfer, PO draft orders the other 290.' },
+    { icon: 'FaLightbulb', head: 'Faster decisions', body: 'Sugar 1kg: out at Lucknow Amausi, overstock at Mumbai Central; app suggests a 535-unit transfer, PO draft orders the other 520.' },
   ], { cols: 4, h: 2.15, bodySize: 11.5, iconSize: 0.48, headSize: 14 });
   d.table(s, ['Business metric', 'How to measure', 'Proposed target'], [
-    ['Stockout rate', 'Out-of-stock items / all items (demo today: 117 / 2,264 = 5.2%)', '30% lower within 3 months'],
+    ['Stockout rate', 'Out-of-stock items / all items (demo today: 120 / 2,253 = 5.3%)', '30% lower within 3 months'],
     ['Time to produce a stock report', 'Minutes, before vs after', 'From about 2 hours to under 5 minutes'],
     ['Overstock value', 'Value above max stock', '20% lower within 6 months'],
     ['Time from Low to reorder', 'Alert created to resolved', 'Under 1 working day'],

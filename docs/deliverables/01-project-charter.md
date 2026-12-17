@@ -82,7 +82,7 @@ Two milestones a week.
 | Week | Milestone | Exit criteria |
 |---|---|---|
 | 1 | Kick-off, charter, requirements; project setup | Charter and SRS reviewed; repo runs `npm run dev` and `npm test` |
-| 1 | Database schema and realistic seed data | 2,264 inventory items (warehouses stock every product, each store its own range) and 90 days of movements load with one command |
+| 1 | Database schema and realistic seed data | 2,253 inventory items (warehouses stock every product, each store its own range) and 90 days of movements load with one command |
 | 2 | Backend API, login, role-based access, API tests | All endpoints documented and tested; Managers restricted to their store |
 | 2 | Design system and app shell (login, layout, components) | Reusable components catalogued; works on desktop and mobile |
 | 3 | Dashboard, Inventory explorer, Product detail | Pages working on real data; CSV export |

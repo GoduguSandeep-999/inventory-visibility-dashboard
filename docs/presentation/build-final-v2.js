@@ -74,7 +74,7 @@ async function iconData(Icon, hex, px = 256) {
   pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  15 Dec 2026';
+  const FOOT = 'Inventory Visibility Dashboard  ·  Final presentation  ·  17 Dec 2026';
 
   // ---------- layouts ----------
   pres.defineSlideMaster({
@@ -141,7 +141,7 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('Inventory Visibility Dashboard', { placeholder: 'title' });
   s.addText('A full-stack MVP that shows every team what is in stock across 18 locations, flags problems, suggests the fix, and explains it in plain English', { placeholder: 'body' });
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
-  text(s, 'GenAI Internship  ·  Final presentation  ·  15 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
+  text(s, 'GenAI Internship  ·  Final presentation  ·  17 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'All stock data is simulated demo data for 18 fictional locations.', { x: 0.8, y: 6.55, w: 9, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
   s.addNotes('Good [morning]. My project is the Inventory Visibility Dashboard: one place where planners, store managers and the operations head can see stock across eighteen locations, get alerts before a shortage or overstock costs money, act on them with one-click transfers and draft purchase orders, and ask questions in plain English. Everything you will see runs on simulated demo data.');
 
@@ -181,7 +181,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Alerts: ', 're-checked every 5 min; High ones by email, webhook or outbox'],
     ['Access and audit: ', '3 roles on all 32 endpoints, cookie sign-in, activity log'],
     ['AI Insights: ', 'daily summary and Q&A built from fetched facts, with fallback'],
-    ['Data: ', '18 locations, 180 products, 2,14,782 movements; stock import'],
+    ['Data: ', '18 locations, 180 products, 2,14,034 movements; stock import'],
   ];
   for (const [i, [b, rest]] of built.entries()) {
     const y = 2.17 + i * 0.64;
@@ -212,7 +212,7 @@ async function iconData(Icon, hex, px = 256) {
   node(s, 0.9, 2.0, 2.55, 1.25, 'Web app (React)', 'Home · Inventory · Transfers · POs · Alerts · AI · Admin');
   node(s, 3.95, 2.0, 2.55, 1.25, 'Express API  /api', 'cookie sign-in · Zod validation · role scope · 32 endpoints');
   node(s, 7.0, 2.0, 2.7, 1.25, 'Services (the rules)', 'stock rules · KPIs · alerts · transfers · POs · import · AI', { fill: 'EEEFFB' });
-  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '8 tables · 2,264 stock positions · 2,14,782 movements', { fill: 'FBF1E4', line: 'D9B37A' });
+  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '8 tables · 2,253 stock positions · 2,14,034 movements', { fill: 'FBF1E4', line: 'D9B37A' });
   arrow(s, 3.45, 2.62, 3.95, 2.62, { name: 'Web to API' });
   arrow(s, 6.5, 2.62, 7.0, 2.62, { name: 'API to services' });
   arrow(s, 9.7, 2.62, 10.2, 2.62, { name: 'Services to DB' });
@@ -311,12 +311,12 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.RECTANGLE, { x: 0.56, y: 1.51, w: 8.08, h: 5.13, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
   s.addImage({ path: prodCrop, x: 0.6, y: 1.55, w: 8.0, h: 5.0, altText: 'Product page for Sugar 1kg', objectName: 'Product screenshot' });
   const steps = [
-    ['Flagged', 'Out of stock at Chennai T. Nagar Store; overstock at Nagpur Sitabuldi'],
-    ['Drilled down', '5,381 available of 5,477 on hand, at 13 of 18 locations'],
-    ['Days of cover', '18.1 days overall, but 0 at Chennai (sells ~14 a day)'],
-    ['Transfer suggested', 'Nagpur holds 133 above max: move 205 units to Chennai'],
+    ['Flagged', 'Out of stock at Lucknow Amausi Warehouse; overstock at Mumbai Central'],
+    ['Drilled down', '5,990 available of 6,075 on hand, at 14 of 18 locations'],
+    ['Days of cover', '19.1 days overall, but 0 at Lucknow (sells ~19.6 a day)'],
+    ['Transfer suggested', 'Mumbai holds 554 above max: move 535 units to Lucknow'],
     ['Approve', 'one click: stock moves and the alert closes'],
-    ['Order the rest', 'PO draft orders only 290, not 495; all in the Activity log'],
+    ['Order the rest', 'PO draft orders only 520, not 1,055; all in the Activity log'],
   ];
   s.addShape(S.LINE, { x: 9.27, y: 1.75, w: 0, h: 4.3, line: { color: ICE, width: 3 }, objectName: 'Timeline line' });
   steps.forEach(([head, sub], i) => {
@@ -326,7 +326,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, sub, { x: 9.7, y: y + 0.28, w: 3.1, h: 0.5, fontSize: 12, color: C.accent6 });
   });
   text(s, 'Real screenshot of the running app with demo data. The figures match the reconciliation (deliverable 06).', { x: 0.6, y: 6.72, w: 12, h: 0.28, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Here is one real item end to end. Sugar 1kg is out of stock at the Chennai T. Nagar Store, and overstocked at the Nagpur Sitabuldi Store; the other eleven locations are healthy. Overall the product page shows 5,381 units available at 13 of the 18 locations, about 297 sold a day, so 18.1 days of cover, worth 2,08,126 rupees at cost. That healthy-looking average hides the problem: Chennai has nothing and sells about 14 a day, so the suggested order there is 495 units. Meanwhile Nagpur holds 464 units, 133 above its maximum, and sells only about 10 a day. Version 1.4 makes the decision for you: the Transfers page suggests moving 205 units from Nagpur to Chennai and says why. The planner approves it in one click; both stock levels update and the Chennai alert closes. The purchase-order draft then orders only the remaining 290 for Chennai, from FreshFields Foods, instead of 495, and the transfer shows in the Activity log. I will show this live at the end.');
+  s.addNotes('Here is one real item end to end. Sugar 1kg is out of stock at the Lucknow Amausi Warehouse (and at the Kochi store), and overstocked at the Mumbai Central Warehouse; three stores are low and the other six locations are healthy. Overall the product page shows 5,990 units available at 14 of the 18 locations, about 313 sold a day, so 19.1 days of cover, worth 2,30,850 rupees at cost. That healthy-looking average hides the problem: Lucknow has nothing and sells about 19.6 a day, so the suggested order there is 1,055 units. Meanwhile Mumbai holds 2,314 units, 554 above its maximum, and sells about 32.7 a day. Version 1.4 makes the decision for you: the Transfers page suggests moving 535 units from Mumbai to Lucknow and says why. The planner approves it in one click; both stock levels update and the Lucknow alert closes. The purchase-order draft then orders only the remaining 520 for Lucknow, from FreshFields Foods, instead of 1,055, and the transfer shows in the Activity log. I will show this live at the end.');
 
   // ================= 8. Trust =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -336,9 +336,9 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.RECTANGLE, { x: 1.38, y: 1.36, w: 10.58, h: 3.44, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
   s.addImage({ path: dashCrop, x: 1.42, y: 1.4, w: 10.5, h: 3.355, altText: 'Home page KPI cards', objectName: 'Home screenshot' });
   const trust = [
-    ['₹5,54,37,453', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
+    ['₹5,29,56,461', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
     ['29 / 29', 'Reconciliation checks with 0 variance: 11 headline figures and all 18 locations', C.text2],
-    ['₹33,54,691', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
+    ['₹33,27,551', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
   ];
   for (const [i, [big, desc, col]] of trust.entries()) {
     const x = 0.6 + i * 4.1;
@@ -346,8 +346,8 @@ async function iconData(Icon, hex, px = 256) {
     text(s, big, { x: x + 0.3, y: 5.1, w: 3.4, h: 0.65, fontSize: 30, bold: true, color: col, fontFace: 'Century Schoolbook' });
     text(s, desc, { x: x + 0.3, y: 5.78, w: 3.35, h: 0.75, fontSize: 12.5 });
   }
-  text(s, 'Known gap: the KPI formulas are not yet signed off by Finance, and some KPIs change with the date, so figures are re-checked before each demo.', { x: 0.6, y: 6.7, w: 12.15, h: 0.3, fontSize: 11, italic: true, color: C.accent4 });
-  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 29 figures I wrote an independent SQL query and compared: 11 headline figures, such as total stock value, counts by status, alert counts, a single product and the Bengaluru manager view, plus the stock value of each of the 18 locations. All 29 match with zero variance; I re-ran the check on the version 1.4 data. The open point is that Finance has not yet signed off the KPI formulas.');
+  text(s, 'Known gap: the KPI formulas are not yet signed off by Finance. The demo data is the same on any day, so these figures hold after a reseed.', { x: 0.6, y: 6.7, w: 12.15, h: 0.3, fontSize: 11, italic: true, color: C.accent4 });
+  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 29 figures I wrote an independent SQL query and compared: 11 headline figures, such as total stock value, counts by status, alert counts, a single product and the Bengaluru manager view, plus the stock value of each of the 18 locations. All 29 match with zero variance; I re-ran the check on the version 1.4 data on 17 Dec 2026. The open point is that Finance has not yet signed off the KPI formulas.');
 
   // ================= 9. Testing =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -462,7 +462,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Planner', 'sandeep@demo.local', 'all locations, approves transfers'],
     ['Store Manager', 'naruto@demo.local', 'Bengaluru store only'],
     ['Ops Head', 'hinata@demo.local', 'KPIs, ageing, activity log'],
-    ['Product', 'Sugar 1kg', 'move 205 Nagpur → Chennai'],
+    ['Product', 'Sugar 1kg', 'move 535 Mumbai → Lucknow'],
   ];
   for (const [i, [head, mid, sub]] of demo.entries()) {
     const x = 0.8 + i * 2.95;
@@ -474,7 +474,7 @@ async function iconData(Icon, hex, px = 256) {
     ], { x: x + 0.22, y: 4.7, w: 2.4, h: 1.2, valign: 'middle' });
   }
   text(s, 'Questions are welcome after the demo.', { x: 0.8, y: 6.3, w: 9, h: 0.4, fontSize: 17, color: C.background1 });
-  s.addNotes('Thank you. Let me show it live. [Start the app beforehand with npm.cmd run dev and open http://localhost:5173.] Sign in as the Planner, show Home: the KPIs and the "Needs action today" panel. Open Sugar 1kg: out of stock at Chennai T. Nagar, overstock at Nagpur Sitabuldi. On Transfers, approve the suggested 205 units from Nagpur to Chennai in one click; then show the purchase-order draft ordering only the remaining 290, and the transfer in the Activity log. Ask AI Insights "Which items will run out this week?", then sign in as the Bengaluru manager to show the locked location. [Approving the transfer changes the data: run npm.cmd run seed before each rehearsal and before presenting.] Questions are welcome after the demo.');
+  s.addNotes('Thank you. Let me show it live. [Start the app beforehand with npm.cmd run dev and open http://localhost:5173.] Sign in as the Planner, show Home: the KPIs and the "Needs action today" panel. Open Sugar 1kg: out of stock at Lucknow Amausi, overstock at Mumbai Central. On Transfers, approve the suggested 535 units from Mumbai to Lucknow in one click; then show the purchase-order draft ordering only the remaining 520, and the transfer in the Activity log. Ask AI Insights "Which items will run out this week?", then sign in as the Bengaluru manager to show the locked location. [Approving the transfer changes the data: run npm.cmd run seed before each rehearsal and before presenting.] Questions are welcome after the demo.');
 
   await pres.writeFile({ fileName: OUT });
   if (!process.env.SKIP_THEME) await applyTheme(OUT, THEME);

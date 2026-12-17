@@ -194,8 +194,8 @@ Two ideas make the rest of the system simple:
   "vs last 30 days" comparison.
 
 An inventory item exists only where a location stocks the product. In the demo data the 5
-warehouses stock all 180 products and each of the 13 stores carries its own range (74–149 products),
-giving 2,264 stock lines across 18 locations (see [DECISIONS.md D-14](DECISIONS.md#d-14-each-store-carries-its-own-range)). A Store Manager who opens a
+warehouses stock all 180 products and each of the 13 stores carries its own range (79–150 products),
+giving 2,253 stock lines across 18 locations (see [DECISIONS.md D-14](DECISIONS.md#d-14-each-store-carries-its-own-range)). A Store Manager who opens a
 product their store doesn't stock gets `404`, the same as any product outside their scope.
 
 ## 4. Request flows
@@ -330,9 +330,9 @@ flowchart LR
 | **Pure functions for rules and maths** (`stockRules`, `kpiCalculations`, `inventoryMetrics`, `planAlertChanges`) | Numbers in, answer out: easy to unit-test and shared by the seed, API, alerts and AI, so every page agrees. |
 | **One place for role scoping** (`resolveLocationScope`) | Every stock endpoint calls it before querying, so a Manager can't see other stores even by editing the URL. |
 | **Auth applied by mount order** (`routes/index.ts`) | Everything mounted after `requireAuth` is protected automatically. A new route can't forget it. |
-| **Filtering in memory for inventory** | Status depends on arithmetic across columns, which Prisma can't express in a `where`. With a few thousand rows (2,264 stock lines) this is fast and simple; at large scale it would move to SQL views. |
+| **Filtering in memory for inventory** | Status depends on arithmetic across columns, which Prisma can't express in a `where`. With a few thousand rows (2,253 stock lines) this is fast and simple; at large scale it would move to SQL views. |
 | **Alerts synced by a job, with a 24h cooldown after resolve** | Alerts always reflect current stock; a resolved alert doesn't bounce straight back while a reorder is on its way. |
-| **Covering indexes for movement totals** | Two indexes on `StockMovement` let KPIs and trends sum ~215k movements without reading the table, keeping NFR-04 within target (see [DECISIONS.md D-15](DECISIONS.md#d-15-covering-indexes-for-movement-totals)). |
+| **Covering indexes for movement totals** | Two indexes on `StockMovement` let KPIs and trends sum ~214k movements without reading the table, keeping NFR-04 within target (see [DECISIONS.md D-15](DECISIONS.md#d-15-covering-indexes-for-movement-totals)). |
 | **Seeded simulation instead of random numbers** | Today's stock is the result of 90 days of movements, so charts, KPIs and days-of-cover agree. A fixed random seed makes demos repeatable. |
 | **TanStack Query for all server data** | Caching, loading/error states, and refetching in one place; the location is part of every query key. |
 | **Filters in the URL** | Inventory views can be bookmarked/shared; the back button works. |

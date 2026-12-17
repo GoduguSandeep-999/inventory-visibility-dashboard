@@ -5,7 +5,7 @@
 | **Document** | User Stories and Acceptance Criteria (companion to Deliverable 2, the SRS) |
 | **System** | Inventory Visibility Dashboard |
 | **Author** | Sandeep Godugu |
-| **Version / Date** | 1.4 / 15 Dec 2026 (1.0 of 9 Dec 2026, plus the stories added in v1.4, marked *v1.4*) |
+| **Version / Date** | 1.4 / 17 Dec 2026 (1.0 of 9 Dec 2026, plus the stories added in v1.4, marked *v1.4*) |
 | **Reviewers** | Product: [Name] · Operations: [Name] |
 
 This document turns the requirements in the [SRS](02-srs-and-kpi-dictionary.md) into user stories
@@ -95,13 +95,13 @@ what I can act on and cannot see other stores' data.
 | Must | SRS §2 (RBAC matrix) | ✅ |
 
 **Acceptance criteria**
-1. **Given** I am a Store Manager, **when** I open any page, **then** I see only my store's items (149 items at the Bengaluru store, not all 2,264) and the location filter is locked; the region filter and the Admin menu group are hidden.
+1. **Given** I am a Store Manager, **when** I open any page, **then** I see only my store's items (150 items at the Bengaluru store, not all 2,253) and the location filter is locked; the region filter and the Admin menu group are hidden.
 2. **Given** I am a Store Manager, **when** I ask the server for another location, **then** I get "403 Forbidden", even if I change the address by hand.
 3. **Given** I am a Planner or the Ops Head, **then** I see all 18 locations and can pick one.
 4. **Given** I am not signed in, **when** any data is requested, **then** the server answers "401" before doing anything else.
 5. *(v1.4)* **Given** I am a Store Manager, **when** I call an action reserved for Planner / Ops Head (approve a transfer, import, notifications, activity log), **then** the server answers "403".
 
-**Tests:** `inventory.api.test.ts › Manager sees only their own store’s range (149 items), without asking`, `› Manager asking for another location gets 403`, `› Planner sees all 2,264 items across all locations`, `› OpsHead also sees everything` · `calculations.test.ts › forces Managers to their own location`, `› blocks Managers from other locations` · `app.test.ts › API routes require a token (401 before anything else)` · `layout.test.tsx › hides admin items from Managers`, `› hides the admin group and the region filter from Managers` · 403 tests in `transfers`, `import`, `notifications` and `audit` API tests (see US-22 to US-26)
+**Tests:** `inventory.api.test.ts › Manager sees only their own store’s range (150 items), without asking`, `› Manager asking for another location gets 403`, `› Planner sees all 2,253 items across all locations`, `› OpsHead also sees everything` · `calculations.test.ts › forces Managers to their own location`, `› blocks Managers from other locations` · `app.test.ts › API routes require a token (401 before anything else)` · `layout.test.tsx › hides admin items from Managers`, `› hides the admin group and the region filter from Managers` · 403 tests in `transfers`, `import`, `notifications` and `audit` API tests (see US-22 to US-26)
 
 ---
 
@@ -119,7 +119,7 @@ what I can act on and cannot see other stores' data.
 1. **Given** I open Home, **then** I see SKUs in stock, total stock value, low-stock items, out-of-stock items, overstock items and inventory turnover.
 2. **Given** a KPI, **then** it shows its change versus 30 days ago: a % for money, an absolute number for counts.
 3. **Given** a KPI where a fall is good (for example low-stock items), **when** it rises, **then** the change is shown in red.
-4. **Given** the Home counts, **then** they match the inventory list exactly (for example 229 low-stock items on both).
+4. **Given** the Home counts, **then** they match the inventory list exactly (for example 279 low-stock items on both).
 5. **Given** I am a Store Manager, **then** the KPIs cover my store only.
 
 **Tests:** `dashboard.api.test.ts › returns every KPI with value, previous and change`, `› status counts match the inventory API`, `› scopes Managers to their location` · `DashboardPage.test.tsx › shows KPI values, using absolute change for counts and % for money` · `components.test.tsx › colours an increase red when down is good`
@@ -134,12 +134,12 @@ see the direction over time and where problems sit.
 
 **Acceptance criteria**
 1. **Given** I open Home, **then** I see a 90-day stock value trend that ends at today's stock value.
-2. **Given** the health-by-category chart, **then** it covers all 2,264 items across the 6 categories.
+2. **Given** the health-by-category chart, **then** it covers all 2,253 items across the 6 categories.
 3. **Given** the stock-by-location chart, **then** a Planner sees 18 locations and a Store Manager sees 1.
 4. *(v1.4)* **Given** the trend, **when** I switch between 30, 60 and 90 days, **then** the chart redraws for that window with an average line (the API accepts 7–180 days and rejects other values).
 5. *(v1.4)* **Given** the location chart, **then** the top 10 are shown with "Show all 18"; **when** I click a bar or a category segment, **then** Inventory opens filtered to those items.
 
-**Tests:** `dashboard.api.test.ts › returns 90 daily points ending at the current stock value`, `› health by category covers all 2,264 items across 6 categories`, `› stock by location: 18 for Planner, 1 for Manager`, `› ?days= sets the trend length (7-180) and rejects values outside it` · `DashboardPage.test.tsx › switches the trend range`, `› offers the top 10 locations with a toggle to show all`
+**Tests:** `dashboard.api.test.ts › returns 90 daily points ending at the current stock value`, `› health by category covers all 2,253 items across 6 categories`, `› stock by location: 18 for Planner, 1 for Manager`, `› ?days= sets the trend length (7-180) and rejects values outside it` · `DashboardPage.test.tsx › switches the trend range`, `› offers the top 10 locations with a toggle to show all`
 
 ### US-05 See the items most at risk
 **As an** Inventory Planner, **I want** a list of the 5 items most at risk, **so that** I know
@@ -150,7 +150,7 @@ what to reorder first.
 | Must | FR-06 | ✅ |
 
 **Acceptance criteria**
-1. **Given** I open Home, **then** I see up to 5 at-risk items (today the first is Packaged Drinking Water 1L at Ahmedabad Naroda Warehouse).
+1. **Given** I open Home, **then** I see up to 5 at-risk items (today the first is Potato Chips 100g at Delhi North Warehouse).
 2. **Given** the list, **then** out-of-stock items come first (fastest sellers first), then low-stock items by fewest days of cover.
 3. **Given** an item in the list, **when** I click it, **then** its product page opens.
 
@@ -172,7 +172,7 @@ can find an item without scrolling.
 1. **Given** I type part of a product name or SKU, in any letter case, **when** I search, **then** only matching items are listed.
 2. **Given** I am a Store Manager, **then** search results cover my store only.
 
-**Tests:** `inventory.api.test.ts › searches product name or SKU, case-insensitively`, `› Manager sees only their own store’s range (149 items), without asking`
+**Tests:** `inventory.api.test.ts › searches product name or SKU, case-insensitively`, `› Manager sees only their own store’s range (150 items), without asking`
 
 ### US-07 Filter, sort and page through stock
 **As an** Inventory Planner, **I want** to filter by location, category and status, sort any
@@ -201,11 +201,11 @@ spreadsheet.
 | Must | FR-09 | ✅ |
 
 **Acceptance criteria**
-1. **Given** I open a product, **then** I see its stock at every location that carries it and that I am allowed to see (all stocking locations for a Planner, e.g. 13 of 18 for Sugar 1kg; only my own store for a Store Manager). A Store Manager who opens a product their store doesn't stock gets "not found" (404).
+1. **Given** I open a product, **then** I see its stock at every location that carries it and that I am allowed to see (all stocking locations for a Planner, e.g. 14 of 18 for Sugar 1kg; only my own store for a Store Manager). A Store Manager who opens a product their store doesn't stock gets "not found" (404).
 2. **Given** an item, **then** days of cover = available ÷ average units sold per day over the last 30 days; if nothing has sold, it says "no recent sales" instead of a number.
 3. **Given** available stock is at or below the reorder point, **then** the suggested reorder refills it to max stock, rounded down to packs of 5; otherwise it is 0.
 4. **Given** the movement history, **then** I can view 30, 60 or 90 days, and the last point equals today's stock.
-5. **Worked example:** Sugar 1kg shows 5,381 available across 13 locations, 18.1 days of cover (297.1 units a day) and a suggested reorder of 495 units. The per-location rows show what the total hides: out of stock at Chennai T. Nagar Store, while Nagpur Sitabuldi Store holds 464 (133 above its max), so a transfer Nagpur → Chennai is the obvious move. Since v1.4 the app suggests it for you (205 units, see US-22).
+5. **Worked example:** Sugar 1kg shows 5,990 available across 14 locations, 19.1 days of cover (313.0 units a day) and a suggested reorder of 2,620 units. The per-location rows show what the total hides: out of stock at Lucknow Amausi Warehouse, while Mumbai Central Warehouse holds 2,314 (554 above its max), so a transfer Mumbai → Lucknow is the obvious move. Since v1.4 the app suggests it for you (535 units, see US-22).
 
 **Tests:** `products.api.test.ts › returns the product with stock at every location that carries it, for a Planner`, `› shows a Manager only their own location`, `› gives a Manager 404 for a product their store does not stock`, `› returns 90 daily points whose last stock level equals current stock`, `› supports a shorter window` · `calculations.test.ts › = available ÷ average daily outbound`, `› is null (unlimited) when nothing is selling`, `› is 0 while stock is above the reorder point`, `› refills to max stock, rounded down to packs of 5`, `› accounts for reserved stock (uses available)` · Worked example: reconciliation in [06 §3.3](06-qa-test-plan-and-reconciliation.md)
 
@@ -433,7 +433,7 @@ business already owns.
 4. **Given** I am a Planner or the Ops Head, **when** I approve (optionally editing the quantity), **then** two Transfer movements with the next TRF- reference are written, both stock levels and alerts update, and the activity log records it, all in one transaction.
 5. **Given** a quantity above the source's available stock, the same location twice, or a product not stocked at either location, **then** the server refuses with "400" and nothing changes.
 6. **Given** I am a Store Manager, **then** I see only suggestions to or from my store, without an Approve button, and the server refuses a transfer with "403".
-7. **Worked example:** Sugar 1kg is out of stock at Chennai T. Nagar Store while Nagpur Sitabuldi Store holds 464 (133 above max). The page suggests moving **205 units Nagpur → Chennai**; after approval the Chennai alert closes.
+7. **Worked example:** Sugar 1kg is out of stock at Lucknow Amausi Warehouse while Mumbai Central Warehouse holds 2,314 (554 above max). The page suggests moving **535 units Mumbai → Lucknow**; after approval the Lucknow alert closes.
 
 **Tests:** `transfers.api.test.ts › covers reorder point + 14 days of sales, capped by maxStock, in packs of 5 from the best donor`, `› never promises the same spare units twice and skips receivers with no donor`, `› sorts Out of Stock first, then by value`, `› returns scoped suggestions in the contract shape, Out of Stock first`, `› Managers only see suggestions to or from their store; another store is 403`, `› filters by region and validates the query`, `› Managers cannot transfer (403)`, `› rejects same location, too much, unknown product and bad bodies (400)`, `› moves stock with two movements, the next TRF reference and an audit row; then back` · `transfers.test.tsx › caps the quantity at the source’s available stock`, `› shows the summary and suggestions, and approves a transfer with an edited quantity`, `› shows Managers the suggestions without an Approve button`, `› shows an empty state when nothing needs moving`
 
@@ -447,7 +447,7 @@ below its reorder point, **so that** I can place orders without building a sprea
 
 **Acceptance criteria**
 1. **Given** items at or below their reorder point, **then** the draft lists them by supplier, largest supplier total first, with units and value at cost.
-2. **Given** a suggested transfer already covers part of an item's need, **then** the draft orders only the rest (an item fully covered is left out). Example: Sugar 1kg at Chennai needs 495; the transfer brings 205, so the draft orders **290** (FreshFields Foods, ₹11,020).
+2. **Given** a suggested transfer already covers part of an item's need, **then** the draft orders only the rest (an item fully covered is left out). Example: Sugar 1kg at Lucknow Amausi Warehouse needs 1,055; the transfer brings 535, so the draft orders **520** (FreshFields Foods, ₹19,760).
 3. **Given** filters (location, region, category), **then** the draft follows them; a Store Manager sees only their store.
 4. **Given** the draft, **when** I click Excel or CSV, **then** I get the same lines with a Supplier column, and the export is recorded in the activity log; I can also print it.
 
@@ -529,7 +529,7 @@ of slow stock, **so that** I can free up cash.
 
 **Acceptance criteria**
 1. **Given** Home, **then** Stock ageing shows the value of in-stock items in six groups (0–7, 8–30, 31–60, 61–90, over 90 days of cover, no sales in 30 days), covering every in-stock item.
-2. **Given** the panel, **then** it shows days of inventory (DIO = stock value ÷ average daily cost of goods sold over 30 days) and the value tied up in slow stock (over 90 days of cover or no sales in 30 days), with the top slow movers. Today: DIO 20.4 days, ₹76,06,172 tied up (13.7% of stock value).
+2. **Given** the panel, **then** it shows days of inventory (DIO = stock value ÷ average daily cost of goods sold over 30 days) and the value tied up in slow stock (over 90 days of cover or no sales in 30 days), with the top slow movers. Today: DIO 19.9 days, ₹73,26,131 tied up (13.8% of stock value).
 3. **Given** a region or a Store Manager's scope, **then** the figures cover that scope only.
 
 **Tests:** `analytics.api.test.ts › puts cover into the right bucket`, `› DIO = stock value ÷ average daily cost of goods sold`, `› returns DIO, six buckets covering every in-stock item, and slow movers`, `› applies region and Manager scope` · `DashboardPage.test.tsx › shows stock ageing callouts and the region summary`

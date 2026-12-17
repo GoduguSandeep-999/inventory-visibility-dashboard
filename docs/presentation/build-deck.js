@@ -165,22 +165,22 @@ const I = {
   [[0.55, 1.0, C.background1], [0.55, 1.55, C.background1], [0.55, 0.75, C.accent2], [0.55, 1.95, C.background1]].forEach(([bw, bh, col], i) => {
     s.addShape(S.ROUNDED_RECTANGLE, { x: 10.2 + i * 0.52, y: 3.45 - bh, w: 0.32, h: bh, rectRadius: 0.08, fill: { color: col }, line: { type: 'none' }, objectName: `Logo bar ${i + 1}` });
   });
-  const titleStats = [['18', 'locations in one view'], ['2,264', 'stock positions tracked'], ['313', 'automated tests passing'], ['0%', 'variance vs database']];
+  const titleStats = [['18', 'locations in one view'], ['2,253', 'stock positions tracked'], ['313', 'automated tests passing'], ['0%', 'variance vs database']];
   titleStats.forEach(([big, label], i) => {
     const x = 0.8 + i * 3.0;
     s.addShape(S.ROUNDED_RECTANGLE, { x, y: 5.45, w: 2.75, h: 1.25, rectRadius: 0.12, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: `Stat chip ${i + 1}` });
     text(s, big, { x: x + 0.25, y: 5.58, w: 2.3, h: 0.6, fontSize: 30, bold: true, color: C.background1 });
     text(s, label, { x: x + 0.25, y: 6.18, w: 2.4, h: 0.35, fontSize: 13, color: C.background2 });
   });
-  s.addNotes('Good [morning]. In the next 15 to 20 minutes I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, act on them with one-click transfers and draft purchase orders, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: eighteen locations in one view, 2,264 stock positions, 313 automated tests, and dashboard numbers that match the database exactly.');
+  s.addNotes('Good [morning]. In the next 15 to 20 minutes I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, act on them with one-click transfers and draft purchase orders, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: eighteen locations in one view, 2,253 stock positions, 313 automated tests, and dashboard numbers that match the database exactly.');
 
   // ================= 2. Problem =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'Introduction' });
   s.addText('Scattered stock data meant problems were found too late', { placeholder: 'title' });
   const problems = [
     [I.layers, C.accent1, '18', 'separate locations', 'Each warehouse and store tracked on its own; no shared picture'],
-    [I.packageX, C.accent4, '117', 'items out of stock', 'Shortages discovered after customers ask, meaning lost sales'],
-    [I.packagePlus, C.accent5, '249', 'items overstocked', 'Cash and shelf space tied up; nobody prompted to stop ordering'],
+    [I.packageX, C.accent4, '120', 'items out of stock', 'Shortages discovered after customers ask, meaning lost sales'],
+    [I.packagePlus, C.accent5, '281', 'items overstocked', 'Cash and shelf space tied up; nobody prompted to stop ordering'],
     [I.sheet, C.accent2, 'Hours', 'of manual reporting', 'Spreadsheets compiled by hand, out of date when sent'],
   ];
   for (const [i, [ic, col, big, label, desc]] of problems.entries()) {
@@ -197,7 +197,7 @@ const I = {
     { text: 'Goal: ', options: { bold: true, color: C.text2 } },
     { text: 'one trusted view that flags shortages and overstock early, so teams act before it costs money', options: { color: C.text1 } },
   ], { x: 1.85, y: 5.6, w: 10.6, h: 1.05, fontSize: 18, valign: 'middle' });
-  s.addNotes('Before this project, each location tracked stock separately, so nobody had the full picture. In our data right now 117 items are completely out of stock and 249 are overstocked. Out of stock means lost sales; overstock means cash and space tied up. And reporting was manual spreadsheet work that was out of date as soon as it was sent. The goal was simple: one trusted view that flags these problems early.');
+  s.addNotes('Before this project, each location tracked stock separately, so nobody had the full picture. In our data right now 120 items are completely out of stock and 281 are overstocked. Out of stock means lost sales; overstock means cash and space tied up. And reporting was manual spreadsheet work that was out of date as soon as it was sent. The goal was simple: one trusted view that flags these problems early.');
 
   // ================= 3. Users =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'Introduction' });
@@ -272,9 +272,9 @@ const I = {
   const steps = [
     ['0:00', 'Sign in', 'Planner demo account'],
     ['0:20', 'Home', 'KPIs and "Needs action today"'],
-    ['0:50', 'Product', 'Sugar 1kg: out of stock in Chennai'],
-    ['1:20', 'Transfers', 'Approve 205 units in one click'],
-    ['1:45', 'POs + log', 'Order only the remaining 290'],
+    ['0:50', 'Product', 'Sugar 1kg: out of stock in Lucknow'],
+    ['1:20', 'Transfers', 'Approve 535 units in one click'],
+    ['1:45', 'POs + log', 'Order only the remaining 520'],
     ['2:10', 'AI + roles', 'Ask a question; sign in as a manager'],
   ];
   s.addShape(S.LINE, { x: 1.6, y: 2.43, w: 10.15, h: 0, line: { color: BORDER, width: 3 }, objectName: 'Demo path' });
@@ -292,7 +292,7 @@ const I = {
     { text: 'Message of the demo: ', options: { bold: true } },
     { text: 'the same app adapts to each role, and every number traces back to real data. Backup: the screenshots on the previous slide.' },
   ], { x: 2.0, y: 5.25, w: 10.5, h: 1.35, fontSize: 16, valign: 'middle' });
-  s.addNotes('DEMO SCRIPT (about 3 minutes). Run the app beforehand: npm.cmd run dev, open http://localhost:5173.\n0:00 Sign in as the Inventory Planner by typing sandeep@demo.local / Sandeep@123 (demo logins are not shown on the page).\n0:20 Home: point at the KPI cards and their change vs 30 days ago, and the "Needs action today" panel (suggested transfers, reorders to place, high-severity alerts).\n0:50 Open Sugar 1kg: 18.1 days of cover overall, but out of stock at Chennai T. Nagar Store (about 14 sold a day), while Nagpur Sitabuldi Store holds 133 above its max.\n1:20 Transfers: the app suggests moving 205 units from Nagpur to Chennai and says why. Approve it in one click: stock moves, the alert closes.\n1:45 Purchase orders: the draft now orders only the remaining 290 for Chennai instead of 495. Then open the Activity log: the transfer is recorded.\n2:10 AI Insights: ask "Which items will run out this week?" and expand "Based on N items". Then sign out and sign in as the Store Manager (naruto@demo.local): the location is locked and there is no Resolve button or Admin menu.\nThe transfer changes the data: run npm.cmd run seed before rehearsing and again before presenting.\nPresent from the laptop itself, not over Wi-Fi to another device.');
+  s.addNotes('DEMO SCRIPT (about 3 minutes). Run the app beforehand: npm.cmd run dev, open http://localhost:5173.\n0:00 Sign in as the Inventory Planner by typing sandeep@demo.local / Sandeep@123 (demo logins are not shown on the page).\n0:20 Home: point at the KPI cards and their change vs 30 days ago, and the "Needs action today" panel (suggested transfers, reorders to place, high-severity alerts).\n0:50 Open Sugar 1kg: 19.1 days of cover overall, but out of stock at Lucknow Amausi Warehouse (about 19.6 sold a day), while Mumbai Central Warehouse holds 2,314, 554 above its max.\n1:20 Transfers: the app suggests moving 535 units from Mumbai to Lucknow and says why. Approve it in one click: stock moves, the alert closes.\n1:45 Purchase orders: the draft now orders only the remaining 520 for Lucknow instead of 1,055. Then open the Activity log: the transfer is recorded.\n2:10 AI Insights: ask "Which items will run out this week?" and expand "Based on N items". Then sign out and sign in as the Store Manager (naruto@demo.local): the location is locked and there is no Resolve button or Admin menu.\nThe transfer changes the data: run npm.cmd run seed before rehearsing and again before presenting.\nPresent from the laptop itself, not over Wi-Fi to another device.');
 
   // ================= 7. How it works =================
   pres.addSection({ title: 'How it works' });
@@ -366,8 +366,8 @@ const I = {
     text(s, label, { x: x - 0.7, y: 1.52, w: 1.4, h: 0.3, fontSize: 11, bold: true, color: C.background1, align: 'center', valign: 'middle' });
   });
   const formulas = [
-    [I.calendar, C.accent1, 'Days of cover', 'available ÷ average units sold per day (last 30 days)', '5,381 ÷ 297.1 = 18.1 days', 'Sugar 1kg, all 13 locations (but 0 at Chennai T. Nagar)'],
-    [I.cart, C.accent6, 'Suggested reorder', 'when at or below reorder point: refill to max, in packs of 5', '495 → 290 units', 'Sugar 1kg at Chennai; only 290 after a 205-unit transfer'],
+    [I.calendar, C.accent1, 'Days of cover', 'available ÷ average units sold per day (last 30 days)', '5,990 ÷ 313.0 = 19.1 days', 'Sugar 1kg, all 14 locations (but 0 at Lucknow Amausi)'],
+    [I.cart, C.accent6, 'Suggested reorder', 'when at or below reorder point: refill to max, in packs of 5', '1,055 → 520 units', 'Sugar 1kg at Lucknow; only 520 after a 535-unit transfer'],
   ];
   for (const [i, [ic, col, name, formula, example, caption]] of formulas.entries()) {
     const x = 0.6 + i * 6.2;
@@ -378,7 +378,7 @@ const I = {
     text(s, example, { x: x + 0.3, y: 5.45, w: 5.4, h: 0.65, fontSize: 30, bold: true, color: col });
     text(s, caption, { x: x + 0.3, y: 6.12, w: 5.4, h: 0.35, fontSize: 12, color: MUTED });
   }
-  s.addNotes('Every item gets one status from a simple scale. If nothing is available it is out of stock, which is always high severity. At or below its reorder point it is low. Above its maximum it is overstock. Alerts follow these rules automatically, and close themselves when the problem goes away. Two planning numbers help people act: days of cover, which is available stock divided by average daily sales, and a suggested reorder that refills to the maximum in supplier packs of five. For Sugar 1kg that is 18.1 days of cover overall, but the overall figure hides a stock-out at Chennai T. Nagar Store, which sells about 14 a day; that is why the product page also shows every location. The suggested order for Chennai is 495 units. But Nagpur Sitabuldi Store holds 133 above its maximum, so the Transfers page suggests moving 205 units from Nagpur to Chennai first, and the purchase-order draft then orders only the remaining 290.');
+  s.addNotes('Every item gets one status from a simple scale. If nothing is available it is out of stock, which is always high severity. At or below its reorder point it is low. Above its maximum it is overstock. Alerts follow these rules automatically, and close themselves when the problem goes away. Two planning numbers help people act: days of cover, which is available stock divided by average daily sales, and a suggested reorder that refills to the maximum in supplier packs of five. For Sugar 1kg that is 19.1 days of cover overall, but the overall figure hides a stock-out at Lucknow Amausi Warehouse, which sells about 19.6 a day; that is why the product page also shows every location. The suggested order for Lucknow is 1,055 units. But Mumbai Central Warehouse holds 554 above its maximum, so the Transfers page suggests moving 535 units from Mumbai to Lucknow first, and the purchase-order draft then orders only the remaining 520.');
 
   // ================= 9. GenAI =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'How it works' });
@@ -400,11 +400,11 @@ const I = {
   s.addShape(S.ROUNDED_RECTANGLE, { x: 3.6, y: 4.3, w: 4.4, h: 0.5, rectRadius: 0.2, fill: { color: C.text2 }, line: { type: 'none' }, objectName: 'Question bubble' });
   text(s, 'Where do we have excess stock in electronics?', { x: 3.7, y: 4.3, w: 4.2, h: 0.5, fontSize: 13, color: C.background1, valign: 'middle', align: 'right' });
   text(s, [
-    { text: '44 items are overstocked, with ₹16,31,950 held above max stock.', options: { bold: true, breakLine: true } },
-    { text: '27" LED Monitor at Lucknow Amausi Warehouse: 45 on hand vs max 30 (₹1,72,500 above max) …', options: { color: MUTED } },
+    { text: '56 items are overstocked, with ₹26,94,520 held above max stock.', options: { bold: true, breakLine: true } },
+    { text: 'Bluetooth Earbuds at Mumbai Central Warehouse: 434 on hand vs max 280 (₹2,00,200 above max) …', options: { color: MUTED } },
   ], { x: 0.85, y: 4.95, w: 7.1, h: 1.0, fontSize: 14 });
   s.addShape(S.ROUNDED_RECTANGLE, { x: 0.85, y: 6.05, w: 3.6, h: 0.42, rectRadius: 0.1, fill: { color: C.accent3, transparency: 88 }, line: { type: 'none' }, objectName: 'Evidence chip' });
-  text(s, 'Based on 44 items · review before acting', { x: 0.95, y: 6.05, w: 3.45, h: 0.42, fontSize: 12, bold: true, color: C.accent3, valign: 'middle' });
+  text(s, 'Based on 56 items · review before acting', { x: 0.95, y: 6.05, w: 3.45, h: 0.42, fontSize: 12, bold: true, color: C.accent3, valign: 'middle' });
   const aiFacts = [[I.wifiOff, 'Works fully offline: no key, no cost'], [I.undo, 'Falls back automatically if the LLM fails'], [I.ban, 'Off-topic questions politely declined'], [I.gauge, '20 requests per user per minute']];
   for (const [i, [ic, label]] of aiFacts.entries()) {
     const y = 4.1 + i * 0.67;
@@ -412,15 +412,15 @@ const I = {
     s.addImage({ data: await icon(ic, HEX.accent1), x: 8.65, y: y + 0.11, w: 0.33, h: 0.33, altText: label, objectName: 'AI fact icon' });
     text(s, label, { x: 9.1, y, w: 3.55, h: 0.55, fontSize: 14, valign: 'middle' });
   }
-  s.addNotes('The GenAI part is designed so the AI cannot invent numbers. Step one, simple rules work out what the question is about. Step two, the server fetches only the matching facts, and only for locations this user may see. Step three, a writer puts them into words: the free offline assistant, or Claude with strict rules. Step four, every answer shows the exact data it used, plus a review-before-acting label. Here is a real answer: 44 overstocked electronics items, every number traceable to the data panel. It works offline, falls back if the LLM fails, and declines off-topic questions.');
+  s.addNotes('The GenAI part is designed so the AI cannot invent numbers. Step one, simple rules work out what the question is about. Step two, the server fetches only the matching facts, and only for locations this user may see. Step three, a writer puts them into words: the free offline assistant, or Claude with strict rules. Step four, every answer shows the exact data it used, plus a review-before-acting label. Here is a real answer: 56 overstocked electronics items, every number traceable to the data panel. It works offline, falls back if the LLM fails, and declines off-topic questions.');
 
   // ================= 10. By the numbers =================
   pres.addSection({ title: 'Results' });
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'Results' });
-  s.addText('Live snapshot: ₹5.54 Cr of stock across 18 locations', { placeholder: 'title' });
+  s.addText('Live snapshot: ₹5.30 Cr of stock across 18 locations', { placeholder: 'title' });
   const cats = ['Apparel', 'Beverages & Snacks', 'Electronics', 'Grocery', 'Home & Kitchen', 'Personal Care'];
   const health = {
-    Healthy: [281, 268, 287, 273, 298, 262], Low: [32, 41, 42, 37, 41, 36], 'Out of stock': [14, 29, 15, 21, 18, 20], Overstock: [41, 38, 44, 46, 31, 49],
+    Healthy: [270, 260, 255, 277, 257, 254], Low: [43, 52, 43, 43, 53, 45], 'Out of stock': [23, 22, 14, 17, 27, 17], Overstock: [35, 54, 56, 49, 44, 43],
   };
   card(s, 0.6, 1.5, 7.75, 5.2, { name: 'Chart card' });
   s.addChart(pres.charts.BAR, Object.entries(health).map(([name, values]) => ({ name, labels: cats, values })), {
@@ -433,7 +433,7 @@ const I = {
     valGridLine: { color: BORDER, size: 0.75 }, catGridLine: { style: 'none' },
     showValue: false,
   });
-  const tiles = [['1,669', 'Healthy', C.accent3, I.check], ['229', 'Low stock', C.accent2, I.layers], ['117', 'Out of stock', C.accent4, I.packageX], ['249', 'Overstock', C.accent5, I.packagePlus]];
+  const tiles = [['1,573', 'Healthy', C.accent3, I.check], ['279', 'Low stock', C.accent2, I.layers], ['120', 'Out of stock', C.accent4, I.packageX], ['281', 'Overstock', C.accent5, I.packagePlus]];
   for (const [i, [big, label, col, ic]] of tiles.entries()) {
     const x = 8.65 + (i % 2) * 2.1;
     const y = 1.5 + Math.floor(i / 2) * 2.35;
@@ -442,8 +442,8 @@ const I = {
     text(s, big, { x: x + 0.25, y: y + 0.95, w: 1.6, h: 0.7, fontSize: 36, bold: true, color: col });
     text(s, label, { x: x + 0.25, y: y + 1.62, w: 1.65, h: 0.35, fontSize: 14, bold: true });
   }
-  text(s, '2,264 stock positions · data as of 15 Dec 2026 (demo dataset)', { x: 8.65, y: 6.3, w: 4.1, h: 0.35, fontSize: 12, color: MUTED });
-  s.addNotes('Here is a live snapshot from the demo data: about 5.54 crore rupees of stock across eighteen locations and 2,264 stock positions. The five warehouses stock all 180 products; each of the 13 stores carries its own range. 1,669 are healthy, 229 low, 117 out of stock and 249 overstocked. The chart shows where the problems sit: Beverages & Snacks has the most out-of-stock items, while Personal Care carries the most overstock. Home adds two new views on the same data: stock ageing, with 20.4 days of inventory and about 76 lakh rupees tied up in slow stock, and a regions summary. Note: re-check these figures on the day; some KPIs depend on the current date.');
+  text(s, '2,253 stock positions · data as of 17 Dec 2026 (demo dataset)', { x: 8.65, y: 6.3, w: 4.1, h: 0.35, fontSize: 12, color: MUTED });
+  s.addNotes('Here is a live snapshot from the demo data: about 5.30 crore rupees of stock across eighteen locations and 2,253 stock positions. The five warehouses stock all 180 products; each of the 13 stores carries its own range. 1,573 are healthy, 279 low, 120 out of stock and 281 overstocked. The chart shows where the problems sit: Home & Kitchen has the most out-of-stock items, while Electronics carries the most overstock. Home adds two new views on the same data: stock ageing, with 19.9 days of inventory and about 73 lakh rupees tied up in slow stock, and a regions summary. Note: re-check these figures on the day; some KPIs depend on the current date.');
 
   // ================= 11. Quality =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'Results' });
@@ -465,10 +465,10 @@ const I = {
   const row = (cells) => cells.map((t, j) => ({ text: t, options: { align: j === 0 ? 'left' : 'right', color: HEX.dk1 } }));
   s.addTable([
     [hdr('Reconciliation check'), hdr('Dashboard', 'right'), hdr('Database (SQL)', 'right'), hdr('Variance', 'right')],
-    row(['Total stock value', '₹5,54,37,453', '₹5,54,37,453', '0']),
-    row(['Out-of-stock items', '117', '117', '0']),
-    row(['Bengaluru value (manager view)', '₹33,54,691', '₹33,54,691', '0']),
-    row(['Open alerts', '422', '422', '0']),
+    row(['Total stock value', '₹5,29,56,461', '₹5,29,56,461', '0']),
+    row(['Out-of-stock items', '120', '120', '0']),
+    row(['Bengaluru value (manager view)', '₹33,27,551', '₹33,27,551', '0']),
+    row(['Open alerts', '468', '468', '0']),
   ], { x: 0.6, y: 3.85, w: 7.6, colW: [2.9, 1.6, 1.8, 1.3], fontSize: 14, rowH: 0.48, border: { type: 'solid', color: BORDER, pt: 0.75 }, fill: { color: HEX.lt1 }, margin: [0, 0.12, 0, 0.12], valign: 'middle', objectName: 'Reconciliation table' });
   card(s, 8.5, 3.85, 4.25, 1.25, { name: 'Bugs card' });
   s.addImage({ data: await icon(I.bug, HEX.accent4), x: 8.7, y: 4.07, w: 0.5, h: 0.5, altText: 'Bugs', objectName: 'Bug icon' });
@@ -476,7 +476,7 @@ const I = {
   card(s, 8.5, 5.25, 4.25, 1.25, { name: 'Fresh install card' });
   s.addImage({ data: await icon(I.rocket, HEX.accent1), x: 8.7, y: 5.47, w: 0.5, h: 0.5, altText: 'Fresh install', objectName: 'Rocket icon' });
   text(s, [{ text: 'Fresh-machine test passed', options: { bold: true, breakLine: true } }, { text: 'install → seed → test → build → run', options: { color: MUTED } }], { x: 9.35, y: 5.35, w: 3.3, h: 1.05, fontSize: 15, valign: 'middle' });
-  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 313 automated tests pass: 219 on the server and 94 in the browser app, including the new transfers, purchase orders, import, notifications and activity log. I compared what the dashboard reports with independent SQL queries on the database: all 29 checks match with zero variance, including all 18 locations and the manager-only view. Accessibility checks report zero violations, and the first page loads 60 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
+  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 313 automated tests pass: 219 on the server and 94 in the browser app, including the new transfers, purchase orders, import, notifications and activity log. I compared what the dashboard reports with independent SQL queries on the database: all 29 checks match with zero variance, including all 18 locations and the manager-only view. Accessibility checks report zero violations, and the first page loads 58 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
 
   // ================= 12. Journey =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'Results' });
@@ -517,9 +517,9 @@ const I = {
   card(s, 0.6, 1.5, 5.9, 4.35, { name: 'Delivered card' });
   text(s, 'Delivered today', { x: 0.9, y: 1.7, w: 5.3, h: 0.45, fontSize: 20, bold: true, color: C.text2 });
   const delivered = [
-    ['2,264 stock positions in one view', 'filtered by role and region, across 18 locations'],
+    ['2,253 stock positions in one view', 'filtered by role and region, across 18 locations'],
     ['Reports in one click', 'CSV, Excel, and a one-page report to print or PDF'],
-    ['Problems surface automatically', '595 active alerts; high ones by email or chat'],
+    ['Problems surface automatically', '680 active alerts; high ones by email or chat'],
     ['From alert to action', 'one-click transfers, PO drafts, an activity log'],
   ];
   for (const [i, [head, sub]] of delivered.entries()) {
@@ -543,7 +543,7 @@ const I = {
   card(s, 0.6, 6.05, 12.15, 0.65, { fill: C.text1, transparency: 94, noLine: true, noShadow: true, name: 'Limits box' });
   s.addImage({ data: await icon(I.info, MUTED), x: 0.8, y: 6.19, w: 0.37, h: 0.37, altText: 'Limitations', objectName: 'Info icon' });
   text(s, [{ text: 'Known limits today: ', options: { bold: true } }, { text: 'simulated data · not yet deployed · KPI formulas awaiting Finance sign-off' }], { x: 1.35, y: 6.05, w: 11.2, h: 0.65, fontSize: 14, valign: 'middle' });
-  s.addNotes('Today the system gives one view of 2,264 stock positions, reports in one click as CSV, Excel or a printable PDF, alerts without manual checking, with high-severity ones sent by email or chat, and a path from alert to action: one-click transfers, draft purchase orders and an activity log of who did what. Email alerts, the audit trail, ageing reports and the region filter were on the roadmap and are now done. To be transparent about the limits: it runs on simulated data, it is not yet deployed to a shared server, and the KPI formulas still need Finance sign-off. Phase 2 starts with a live ERP and WMS feed, then a safe production deployment with HTTPS on PostgreSQL, and later demand forecasting and live Claude answers.');
+  s.addNotes('Today the system gives one view of 2,253 stock positions, reports in one click as CSV, Excel or a printable PDF, alerts without manual checking, with high-severity ones sent by email or chat, and a path from alert to action: one-click transfers, draft purchase orders and an activity log of who did what. Email alerts, the audit trail, ageing reports and the region filter were on the roadmap and are now done. To be transparent about the limits: it runs on simulated data, it is not yet deployed to a shared server, and the KPI formulas still need Finance sign-off. Phase 2 starts with a live ERP and WMS feed, then a safe production deployment with HTTPS on PostgreSQL, and later demand forecasting and live Claude answers.');
 
   // ================= 14. Thank you =================
   s = pres.addSlide({ masterName: 'TITLE_DARK', sectionTitle: 'Next steps' });

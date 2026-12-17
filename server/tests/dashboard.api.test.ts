@@ -65,14 +65,14 @@ describe('GET /api/dashboard/trends', () => {
     expect(trends.stockValueTrend.every((p: { value: number }) => p.value >= 0)).toBe(true);
   });
 
-  it('health by category covers all 2,264 items across 6 categories', async () => {
+  it('health by category covers all 2,253 items across 6 categories', async () => {
     const { healthByCategory } = (await getAs('Planner', '/api/dashboard/trends')).body;
     expect(healthByCategory).toHaveLength(6);
     const total = (healthByCategory as Record<string, number>[]).reduce(
       (sum, c) => sum + c.Healthy + c.Low + c.OutOfStock + c.Overstock,
       0,
     );
-    expect(total).toBe(2264);
+    expect(total).toBe(2253);
   });
 
   it('stock by location: 18 for Planner, 1 for Manager', async () => {

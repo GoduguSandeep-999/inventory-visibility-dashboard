@@ -5,7 +5,7 @@
 | **Document** | UI Wireframes & Dashboard Layout Spec (Deliverable 4 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Status** | Built. The screenshots below are the implemented screens and serve as the wireframes |
-| **Version** | v1.4, 15 Dec 2026 (app 1.4.0: Home page, menu groups, Transfers, Purchase orders, Reports, Import stock, Notifications, Activity log, region filter) |
+| **Version** | v1.4, 17 Dec 2026 (app 1.4.0: Home page, menu groups, Transfers, Purchase orders, Reports, Import stock, Notifications, Activity log, region filter) |
 
 ---
 
@@ -28,7 +28,7 @@
 │ OVERVIEW        │                                                                              │
 │  Home           │                                                                              │
 │  Inventory      │                                                                              │
-│  Alerts     422 │                         Page content (12-column grid)                        │
+│  Alerts     468 │                         Page content (12-column grid)                        │
 │  AI Insights    │                                                                              │
 │ ACT             │                                                                              │
 │  Transfers      │                                                                              │
@@ -93,10 +93,10 @@ Home answers three questions in order: *how are we doing*, *what needs doing tod
 | 6 | **Stock ageing**: stock value by days of cover, days of inventory (DIO), cash tied up in slow stock | 7 of 12 |
 | 6 | **Regions** summary: value, share and locations per region; click a region to filter the app | 5 of 12 |
 
-With the demo data (Planner, all locations, 15 Dec 2026) Home shows ₹5.54 Cr of stock, 272 suggested
-transfers, a ₹73,11,765 purchase-order draft over 12 suppliers, 153 open high-severity alerts, days of
-inventory 20.4 and ₹76,06,172 (13.7 %) tied up in slow stock. The top at-risk item is Packaged Drinking
-Water 1L at Ahmedabad Naroda Warehouse.
+With the demo data (Planner, all locations, 17 Dec 2026) Home shows ₹5.30 Cr of stock (the card reads
+"₹5.3 Cr"), 308 suggested transfers, a ₹99,15,005 purchase-order draft over 12 suppliers, 158 open
+high-severity alerts, days of inventory 19.9 and ₹73,26,131 (13.8 %) tied up in slow stock. The top
+at-risk item is Potato Chips 100g at Delhi North Warehouse.
 
 | Visual | Chart type | Why it fits the data |
 |---|---|---|
@@ -140,7 +140,7 @@ Water 1L at Ahmedabad Naroda Warehouse.
 ### 3.7 Transfers (v1.4)
 ![Transfers](../screenshots/transfers.png)
 - Summary strip: Suggested transfers · Units to move · Value at cost. Filters: Category, Search (product or SKU).
-- Table: product, **from → to** (available and status at each end), quantity, value, and the **reason** in plain English, e.g. *"Chennai T. Nagar Store is out of stock (14/day); Nagpur Sitabuldi Store holds 464, 133 above max"*.
+- Table: product, **from → to** (available and status at each end), quantity, value, and the **reason** in plain English, e.g. *"Lucknow Amausi Warehouse is out of stock (20/day); Mumbai Central Warehouse holds 2,314, 554 above max"*.
 - **Approve transfer** (Planner / Ops Head) opens a confirm dialog where the quantity can be lowered; on success a toast shows the TRF- reference and every stock figure refreshes. Store Managers see the suggestions that involve their store, without the button.
 - Empty state: "No transfers needed".
 

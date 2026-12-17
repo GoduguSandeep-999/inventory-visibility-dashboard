@@ -72,6 +72,17 @@ function timeOn(day: number, hour: number, minute = 0): Date {
   return date > now ? new Date(now.getTime() - 60_000) : date;
 }
 
+/**
+ * Weekday (0 = Sunday) of simulation day `day`, counted as if today were always a Thursday.
+ * Using the real calendar would move the weekends, and with them every figure, each time the
+ * seed runs on a different day. With a fixed weekday the data is the same on any day; only the
+ * dates move forward, so documented figures and screenshots stay correct after a reseed.
+ */
+const TODAY_WEEKDAY = 4;
+function simulatedWeekday(day: number): number {
+  return (((TODAY_WEEKDAY - (DAYS - 1 - day)) % 7) + 7) % 7;
+}
+
 /** Start of day 0: the first day whose movements are saved. */
 const historyStart = timeOn(0, 0);
 
@@ -216,7 +227,7 @@ function simulateProduct(
   };
 
   for (let day = -WARMUP_DAYS; day < DAYS; day++) {
-    const weekday = timeOn(day, 12).getDay();
+    const weekday = simulatedWeekday(day);
     const isWeekend = weekday === 0 || weekday === 6;
 
     // Warehouses are processed first so stores can draw transfers from today's stock.

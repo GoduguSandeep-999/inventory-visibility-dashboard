@@ -201,8 +201,8 @@ async function shotData(name, crop = true) {
   const glance = [
     [I.warehouse, '18', 'locations in one view', '5 warehouses and 13 stores in 5 regions'],
     [I.boxes, '180', 'products tracked', '6 categories; each store carries its own range'],
-    [I.layers, '2,264', 'stock positions', 'on hand, reserved and available per location'],
-    [I.rupee, '₹5.54 Cr', 'stock value at cost', '+5.3% vs 30 days ago'],
+    [I.layers, '2,253', 'stock positions', 'on hand, reserved and available per location'],
+    [I.rupee, '₹5.30 Cr', 'stock value at cost', '+9.8% vs 30 days ago'],
     [I.check, '313 / 313', 'automated tests passing', '219 server and 94 client tests'],
     [I.scale, '0%', 'variance vs the database', '29 of 29 reconciliation checks'],
   ];
@@ -215,7 +215,7 @@ async function shotData(name, crop = true) {
     text(s, lab, { x: x + 0.3, y: y + 1.6, w: 3.4, h: 0.28, fontSize: 13, bold: true, color: H.dk1 });
     text(s, sub, { x: x + 0.3, y: y + 1.88, w: 3.4, h: 0.28, fontSize: 11, color: MUTED });
   }
-  s.addNotes('Eighteen locations, 180 products and 2,264 stock positions are visible in one place. The stock is worth 5.54 crore at cost. 313 automated tests pass, and the dashboard figures match an independent SQL check exactly.');
+  s.addNotes('Eighteen locations, 180 products and 2,253 stock positions are visible in one place. The stock is worth 5.30 crore at cost. 313 automated tests pass, and the dashboard figures match an independent SQL check exactly.');
 
   // 3. Why
   s = content('Overview', 'Why we built it: one trusted view of stock', 'Each team worked from its own spreadsheets, so problems surfaced only after they had cost money.');
@@ -385,7 +385,7 @@ async function shotData(name, crop = true) {
     [I.desktop, 'Web app', 'React 18 + TypeScript, Vite, TanStack Query, Recharts', 'Home · Inventory · Alerts · AI · Transfers · POs · Reports · Admin'],
     [I.server, 'API', 'Node.js + Express; Zod validation on every input', 'Sign-in via httpOnly cookie · role and location scope · 32 endpoints'],
     [I.cogs, 'Services', 'One stock-rules module used everywhere', 'KPIs · alerts · transfers · purchase orders · import · notifications · AI'],
-    [I.database, 'Data', 'SQLite through Prisma ORM (PostgreSQL-ready)', '8 tables · 2,264 stock positions · 2,14,782 movements'],
+    [I.database, 'Data', 'SQLite through Prisma ORM (PostgreSQL-ready)', '8 tables · 2,253 stock positions · 2,14,034 movements'],
   ];
   for (let i = 0; i < layers.length; i++) {
     const y = 1.7 + i * 1.2;
@@ -443,7 +443,7 @@ async function shotData(name, crop = true) {
   await iconCircle(s, I.shield, 0.85, 5.18, 0.6, H.accent2, H.dk2, 'Enforced');
   text(s, [
     { text: 'Result: ', options: { bold: true, color: H.dk2 } },
-    { text: 'the Manager receives 149 of the 2,264 stock positions (their own store only). Changing the web address to another store returns 403; a product their store does not carry returns "not found". 12 automated access tests prove these rules.' },
+    { text: 'the Manager receives 150 of the 2,253 stock positions (their own store only). Changing the web address to another store returns 403; a product their store does not carry returns "not found". 12 automated access tests prove these rules.' },
   ], { x: 1.65, y: 4.85, w: 10.85, h: 1.25, fontSize: 13.5, valign: 'middle' });
 
   // 15. Stock rules
@@ -463,8 +463,8 @@ async function shotData(name, crop = true) {
   }
   text(s, 'Available stock = on hand minus reserved. Read left to right as available stock rises.', { x: 0.6, y: 3.35, w: 12.13, h: 0.3, fontSize: 11, italic: true, color: MUTED, align: 'center' });
   const kpis = [
-    [I.hourglass, 'Days of cover', 'available ÷ average units sold per day (last 30 days)', '5,381 ÷ 297.1 = 18.1 days', 'Sugar 1kg across its 13 locations; but 0 days at Chennai T. Nagar Store'],
-    [I.cart, 'Suggested reorder', 'when at or below the reorder point: refill to max, in packs of 5', '495 → 290 units', 'Sugar 1kg at Chennai: only 290 after a suggested 205-unit transfer'],
+    [I.hourglass, 'Days of cover', 'available ÷ average units sold per day (last 30 days)', '5,990 ÷ 313.0 = 19.1 days', 'Sugar 1kg across its 14 locations; but 0 days at Lucknow Amausi Warehouse'],
+    [I.cart, 'Suggested reorder', 'when at or below the reorder point: refill to max, in packs of 5', '1,055 → 520 units', 'Sugar 1kg at Lucknow: only 520 after a suggested 535-unit transfer'],
   ];
   for (let i = 0; i < kpis.length; i++) {
     const x = 0.6 + i * 6.165;
@@ -497,7 +497,7 @@ async function shotData(name, crop = true) {
   const anotes = [
     [I.bell, 'High alerts reach people', 'New High-severity alerts are sent as one digest by email (SMTP) or a chat webhook. With no channel set up they are kept in the in-app outbox.'],
     [I.history, 'Key actions are recorded', 'Acknowledge, resolve, transfers, imports and exports go to the activity log: who, what and when.'],
-    [I.chart, 'Today\'s alert picture', '422 open, 173 acknowledged and 30 resolved alerts; 153 open alerts are High severity.'],
+    [I.chart, 'Today\'s alert picture', '468 open, 212 acknowledged and 30 resolved alerts; 158 open alerts are High severity.'],
   ];
   for (let i = 0; i < anotes.length; i++) {
     const x = 0.6 + i * 4.1;
@@ -515,8 +515,8 @@ async function shotData(name, crop = true) {
   await shot(s, 'dashboard', 0.6, 1.65, 7.6, 'Home page');
   const homeCalls = [
     [I.chart, '6 KPI cards', 'Each with its change vs 30 days ago; data freshness shown at the top'],
-    [I.exchange, 'Needs action today', '272 suggested transfers, ₹73.1 L of reorders across 12 suppliers, 153 High alerts'],
-    [I.hourglass, 'Trends and ageing', '30 / 60 / 90-day value trend; ₹76.1 L tied up in slow stock'],
+    [I.exchange, 'Needs action today', '308 suggested transfers, ₹99.2 L of reorders across 12 suppliers, 158 High alerts'],
+    [I.hourglass, 'Trends and ageing', '30 / 60 / 90-day value trend; ₹73.3 L tied up in slow stock'],
     [I.map, 'Click to drill in', 'Category, location and region charts open the matching items'],
   ];
   for (let i = 0; i < homeCalls.length; i++) {
@@ -536,11 +536,11 @@ async function shotData(name, crop = true) {
   s = content('The product', 'From alert to decision: move stock first, then buy', 'Worked example from today\'s data: Sugar 1kg.');
   await shot(s, 'transfers', 0.6, 1.65, 6.6, 'Transfers page');
   const story = [
-    ['Flagged', 'Out of stock at Chennai T. Nagar Store, selling ~14 a day', H.accent5],
-    ['Surplus found', 'Nagpur Sitabuldi Store holds 464, which is 133 above its max', H.accent6],
-    ['Transfer suggested', 'Move 205 units Nagpur → Chennai, with the reason shown', H.accent1],
+    ['Flagged', 'Out of stock at Lucknow Amausi Warehouse, selling ~19.6 a day', H.accent5],
+    ['Surplus found', 'Mumbai Central Warehouse holds 2,314, which is 554 above its max', H.accent6],
+    ['Transfer suggested', 'Move 535 units Mumbai → Lucknow, with the reason shown', H.accent1],
     ['Approved in one click', 'Stock, alerts and the Home page update at once', H.accent3],
-    ['Order only the rest', 'The purchase-order draft now orders 290, not 495', H.accent2],
+    ['Order only the rest', 'The purchase-order draft now orders 520, not 1,055', H.accent2],
     ['On the record', 'The transfer appears in the activity log', H.dk2],
   ];
   for (let i = 0; i < story.length; i++) {
@@ -549,16 +549,16 @@ async function shotData(name, crop = true) {
     if (i < story.length - 1) s.addShape(S.LINE, { x: 7.73, y: y + 0.41, w: 0, h: 0.39, line: { color: LINE, width: 1.5 }, objectName: 'Story line' });
     text(s, [{ text: story[i][0], options: { bold: true, color: H.dk2, breakLine: true } }, { text: story[i][1], options: { color: MUTED, fontSize: 11.5 } }], { x: 8.1, y: y - 0.02, w: 4.63, h: 0.72, fontSize: 13.5 });
   }
-  text(s, 'Across all locations today: 272 suggested transfers move 24,055 units worth ₹45.6 L before anything is bought.', { x: 0.6, y: 5.95, w: 6.6, h: 0.6, fontSize: 12, italic: true, color: MUTED });
+  text(s, 'Across all locations today: 308 suggested transfers move 25,840 units worth ₹48.6 L before anything is bought.', { x: 0.6, y: 5.95, w: 6.6, h: 0.6, fontSize: 12, italic: true, color: MUTED });
 
   // 21. Live snapshot
-  s = content('The product', 'Live snapshot: ₹5.54 Cr of stock across 18 locations', '2,264 stock positions classified by the stock rules (demo data as of 15 Dec 2026).');
+  s = content('The product', 'Live snapshot: ₹5.30 Cr of stock across 18 locations', '2,253 stock positions classified by the stock rules (demo data as of 17 Dec 2026).');
   const cats = ['Apparel', 'Beverages & Snacks', 'Electronics', 'Grocery', 'Home & Kitchen', 'Personal Care'];
   s.addChart(pres.charts.BAR, [
-    { name: 'Healthy', labels: cats, values: [281, 268, 287, 273, 298, 262] },
-    { name: 'Low', labels: cats, values: [32, 41, 42, 37, 41, 36] },
-    { name: 'Out of stock', labels: cats, values: [14, 29, 15, 21, 18, 20] },
-    { name: 'Overstock', labels: cats, values: [41, 38, 44, 46, 31, 49] },
+    { name: 'Healthy', labels: cats, values: [270, 260, 255, 277, 257, 254] },
+    { name: 'Low', labels: cats, values: [43, 52, 43, 43, 53, 45] },
+    { name: 'Out of stock', labels: cats, values: [23, 22, 14, 17, 27, 17] },
+    { name: 'Overstock', labels: cats, values: [35, 54, 56, 49, 44, 43] },
   ], {
     x: 0.6, y: 1.6, w: 7.4, h: 5.1, barDir: 'col', barGrouping: 'stacked', chartColors: [H.accent3, H.accent4, H.accent5, H.accent6],
     showLegend: true, legendPos: 'b', legendFontSize: 11, legendFontFace: '+mn-lt',
@@ -567,7 +567,7 @@ async function shotData(name, crop = true) {
     showTitle: true, title: 'Stock health by category (stock positions)', titleFontSize: 13, titleColor: H.dk2, titleFontFace: '+mn-lt',
     objectName: 'Stock health by category chart',
   });
-  const tiles = [['1,669', 'Healthy', H.accent3], ['229', 'Low stock', H.accent4], ['117', 'Out of stock', H.accent5], ['249', 'Overstock', H.accent6]];
+  const tiles = [['1,573', 'Healthy', H.accent3], ['279', 'Low stock', H.accent4], ['120', 'Out of stock', H.accent5], ['281', 'Overstock', H.accent6]];
   for (let i = 0; i < tiles.length; i++) {
     const x = 8.35 + (i % 2) * 2.24, y = 1.7 + Math.floor(i / 2) * 1.95;
     card(s, x, y, 2.14, 1.8, { shadow: true, name: `${tiles[i][1]} tile` });
@@ -575,11 +575,11 @@ async function shotData(name, crop = true) {
     text(s, tiles[i][0], { x: x + 0.25, y: y + 0.65, w: 1.8, h: 0.6, fontSize: 28, bold: true, color: tiles[i][2], fontFace: THEME.headFontFace });
     text(s, tiles[i][1], { x: x + 0.25, y: y + 1.25, w: 1.8, h: 0.3, fontSize: 12.5, color: H.dk1 });
   }
-  text(s, 'vs 30 days ago: low stock fell from 537 to 229; out of stock rose from 14 to 117. Beverages & Snacks has the most stock-outs (29).', { x: 8.35, y: 5.65, w: 4.38, h: 0.95, fontSize: 11.5, color: MUTED });
+  text(s, 'vs 30 days ago: low stock fell from 501 to 279; out of stock rose from 13 to 120. Home & Kitchen has the most stock-outs (27).', { x: 8.35, y: 5.65, w: 4.38, h: 0.95, fontSize: 11.5, color: MUTED });
 
   // 22. Locations
-  s = content('The product', 'Where the stock is: warehouses hold 63%', 'Stock value at cost by location (₹ lakh); dashboard figures match the database for all 18.');
-  const locs = [['Mumbai WH', 81.4], ['Delhi WH', 77.8], ['Hyderabad WH', 69.5], ['Lucknow WH', 61.5], ['Ahmedabad WH', 59.7], ['Bengaluru', 33.5], ['Chennai', 22.1], ['Pune', 21.8], ['Chandigarh', 16.7], ['Jaipur', 16.4], ['Kolkata', 15.6], ['Surat', 13.3], ['Kochi', 13.1], ['Coimbatore', 11.4], ['Bhubaneswar', 11.2], ['Indore', 10.5], ['Nagpur', 9.8], ['Guwahati', 9.1]];
+  s = content('The product', 'Where the stock is: warehouses hold 62.5%', 'Stock value at cost by location (₹ lakh); dashboard figures match the database for all 18.');
+  const locs = [['Mumbai WH', 82.3], ['Hyderabad WH', 72.6], ['Delhi WH', 71.4], ['Ahmedabad WH', 55.4], ['Lucknow WH', 49.5], ['Bengaluru', 33.3], ['Pune', 23.0], ['Chennai', 19.9], ['Jaipur', 15.3], ['Kolkata', 14.9], ['Kochi', 14.8], ['Chandigarh', 14.2], ['Indore', 13.0], ['Surat', 12.7], ['Coimbatore', 11.2], ['Guwahati', 10.4], ['Bhubaneswar', 8.5], ['Nagpur', 7.4]];
   s.addChart(pres.charts.BAR, [{ name: 'Stock value (₹ lakh)', labels: locs.map((l) => l[0]).reverse(), values: locs.map((l) => l[1]).reverse() }], {
     x: 0.6, y: 1.55, w: 7.2, h: 5.3, barDir: 'bar', chartColors: [H.accent1], showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 9, dataLabelColor: MUTED, dataLabelFormatCode: '0.0',
     catAxisLabelColor: H.dk1, valAxisHidden: true, catAxisLabelFontSize: 10, catAxisLabelFontFace: '+mn-lt', dataLabelFontFace: '+mn-lt',
@@ -587,18 +587,18 @@ async function shotData(name, crop = true) {
     objectName: 'Stock value by location chart',
   });
   table(s, ['Region', 'Locations', 'Value at cost', 'Share'], [
-    ['West', '4', '₹1,76,11,821', '31.8%'],
-    ['North', '4', '₹1,72,48,722', '31.1%'],
-    ['South', '5', '₹1,49,53,610', '27.0%'],
-    ['East', '3', '₹35,90,297', '6.5%'],
-    ['Central', '2', '₹20,33,003', '3.7%'],
-    [{ text: 'Total', options: { bold: true } }, { text: '18', options: { bold: true } }, { text: '₹5,54,37,453', options: { bold: true } }, { text: '100%', options: { bold: true } }],
+    ['West', '4', '₹1,73,33,562', '32.7%'],
+    ['South', '5', '₹1,51,68,302', '28.6%'],
+    ['North', '4', '₹1,50,34,897', '28.4%'],
+    ['East', '3', '₹33,83,697', '6.4%'],
+    ['Central', '2', '₹20,36,003', '3.8%'],
+    [{ text: 'Total', options: { bold: true } }, { text: '18', options: { bold: true } }, { text: '₹5,29,56,461', options: { bold: true } }, { text: '100%', options: { bold: true } }],
   ], { x: 8.1, y: 1.75, w: 4.63, colW: [1.1, 1.0, 1.65, 0.88], rowH: 0.42 });
   text(s, [
-    { text: 'Warehouses ', options: { bold: true, color: H.dk2 } }, { text: '₹3.50 Cr (63.1%)', options: { breakLine: true } },
-    { text: 'Stores ', options: { bold: true, color: H.dk2 } }, { text: '₹2.04 Cr (36.9%)' },
+    { text: 'Warehouses ', options: { bold: true, color: H.dk2 } }, { text: '₹3.31 Cr (62.5%)', options: { breakLine: true } },
+    { text: 'Stores ', options: { bold: true, color: H.dk2 } }, { text: '₹1.98 Cr (37.5%)' },
   ], { x: 8.1, y: 4.95, w: 4.63, h: 0.7, fontSize: 13 });
-  text(s, 'WH = warehouse. Every warehouse stocks all 180 products; each store carries 74 to 149.', { x: 8.1, y: 5.75, w: 4.63, h: 0.6, fontSize: 11, italic: true, color: MUTED });
+  text(s, 'WH = warehouse. Every warehouse stocks all 180 products; each store carries 79 to 150.', { x: 8.1, y: 5.75, w: 4.63, h: 0.6, fontSize: 11, italic: true, color: MUTED });
 
   // 23. AI
   s = content('The product', 'AI Insights: facts first, then words', 'The AI never decides a number. The server fetches the facts; the AI only explains them.');
@@ -615,7 +615,7 @@ async function shotData(name, crop = true) {
     text(s, [{ text: `${i + 1}  ${ai[i][1]}`, options: { bold: true, color: H.dk2, breakLine: true } }, { text: ai[i][2], options: { color: MUTED, fontSize: 11.5 } }], { x: 8.25, y, w: 4.48, h: 0.9, fontSize: 13.5 });
   }
   card(s, 7.55, 5.75, 5.18, 0.85, { fill: SOFT, noLine: true, name: 'AI example' });
-  text(s, [{ text: 'Example: ', options: { bold: true, color: H.dk2 } }, { text: '"Which items will run out this week?" → 328 items (117 already out of stock), most urgent first.' }], { x: 7.75, y: 5.75, w: 4.85, h: 0.85, fontSize: 12, valign: 'middle' });
+  text(s, [{ text: 'Example: ', options: { bold: true, color: H.dk2 } }, { text: '"Which items will run out this week?" → 370 items (120 already out of stock), most urgent first.' }], { x: 7.75, y: 5.75, w: 4.85, h: 0.85, fontSize: 12, valign: 'middle' });
 
   // =====================================================================================
   section('Value and risks', '05', 'Value, cost and risks', 'What the dashboard puts in front of the business today, what it costs, and what could go wrong');
@@ -623,10 +623,10 @@ async function shotData(name, crop = true) {
   // 25. Where the money is
   s = content('Value and risks', 'Where the money is: what the dashboard shows today', 'All four figures are produced by the app from the demo data; none are estimates.');
   const money = [
-    [I.hourglass, '₹76.1 L', 'tied up in slow stock', '13.7% of stock value has over 90 days of cover or no sales in 30 days. Top: Smartwatch at Delhi North (₹3.8 L).', H.accent6],
-    [I.exchange, '₹45.6 L', 'of shortages solvable by transfer', '272 suggested moves (24,055 units) from surplus to shortage, before any new purchase.', H.accent1],
-    [I.cart, '₹73.1 L', 'purchase-order draft', '325 lines across 12 suppliers, covering only what transfers cannot. Excel or CSV in one click.', H.accent2],
-    [I.warn, '₹16.3 L', 'electronics above max stock', '44 overstocked electronics positions; the largest is 27" LED Monitor at Lucknow (45 vs max 30).', H.accent5],
+    [I.hourglass, '₹73.3 L', 'tied up in slow stock', '13.8% of stock value has over 90 days of cover or no sales in 30 days. Top: Bluetooth Earbuds at Mumbai Central (₹5.6 L).', H.accent6],
+    [I.exchange, '₹48.6 L', 'of shortages solvable by transfer', '308 suggested moves (25,840 units) from surplus to shortage, before any new purchase.', H.accent1],
+    [I.cart, '₹99.2 L', 'purchase-order draft', '376 lines across 12 suppliers, covering only what transfers cannot. Excel or CSV in one click.', H.accent2],
+    [I.warn, '₹26.9 L', 'electronics above max stock', '56 overstocked electronics positions; the largest is Bluetooth Earbuds at Mumbai (434 vs max 280).', H.accent5],
   ];
   for (let i = 0; i < money.length; i++) {
     const x = 0.6 + (i % 2) * 6.165, y = 1.7 + Math.floor(i / 2) * 2.45;
@@ -650,11 +650,11 @@ async function shotData(name, crop = true) {
     'Server, HTTPS and backups are Phase 2 costs, to be quoted by IT',
   ]), { x: 0.9, y: 3.7, w: 3.75, h: 2.7, fontSize: 12, color: 'FFFFFF' });
   table(s, ['Business metric', 'How it is measured', 'Proposed target'], [
-    ['Stockout rate', 'Out-of-stock items ÷ all items (demo today: 117 ÷ 2,264 = 5.2%)', '30% lower within 3 months'],
+    ['Stockout rate', 'Out-of-stock items ÷ all items (demo today: 120 ÷ 2,253 = 5.3%)', '30% lower within 3 months'],
     ['Time to produce a stock report', 'Minutes, before vs after', 'From about 2 hours to under 5 minutes'],
     ['Overstock value', 'Value above max stock', '20% lower within 6 months'],
     ['Time from Low to reorder', 'Alert created to resolved', 'Under 1 working day'],
-    ['Cash in slow stock', 'Value with over 90 days of cover (today ₹76.1 L)', 'Reviewed monthly; trending down'],
+    ['Cash in slow stock', 'Value with over 90 days of cover (today ₹73.3 L)', 'Reviewed monthly; trending down'],
   ], { x: 5.2, y: 1.7, w: 7.53, colW: [2.1, 3.13, 2.3], rowH: 0.72 });
   text(s, 'Targets are proposals for the business owner and Finance to agree before rollout.', { x: 5.2, y: 6.2, w: 7.53, h: 0.3, fontSize: 11, italic: true, color: MUTED });
 
@@ -690,7 +690,7 @@ async function shotData(name, crop = true) {
     text(s, q[i][3], { x: x + 0.25, y: 3.65, w: 2.5, h: 0.9, fontSize: 11, color: MUTED });
   }
   text(s, 'PERFORMANCE (MEASURED ON THE FULL DEMO DATA)', { x: 0.6, y: 4.95, w: 8, h: 0.3, fontSize: 11, bold: true, color: H.accent2, charSpacing: 2 });
-  const perf = [['74 ms', 'inventory list (target < 200 ms)'], ['0.42 s', 'KPI cards (target < 1.5 s)'], ['86 kB', 'first download at sign-in'], ['~1 min', 'to rebuild all demo data']];
+  const perf = [['85 ms', 'inventory list (target < 200 ms)'], ['0.22 s', 'KPI cards (target < 1.5 s)'], ['86 kB', 'first download at sign-in'], ['~1 min', 'to rebuild all demo data']];
   for (let i = 0; i < perf.length; i++) {
     const x = 0.6 + i * 3.08;
     card(s, x, 5.35, 2.9, 1.2, { fill: SOFT, noLine: true, name: `${perf[i][1]} card` });

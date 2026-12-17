@@ -373,7 +373,7 @@ async function shotData(name, crop = true) {
   table(s, ['Factor', 'This project', 'Monolith', 'Microservices'], [
     [{ text: 'Team and timeline', options: { bold: true } }, 'One developer, 4 weeks', status('One codebase, one deploy', H.accent3), status('Gateway, discovery, many pipelines', H.accent5)],
     [{ text: 'Data consistency', options: { bold: true } }, 'A transfer changes movements, stock, alerts and the log together', status('One database transaction', H.accent3), status('Sagas and compensating steps', H.accent5)],
-    [{ text: 'Scale', options: { bold: true } }, '18 locations, 2,264 stock lines; slowest API 0.42 s', status('Easily enough', H.accent3), status('Independent scaling not needed', H.accent4)],
+    [{ text: 'Scale', options: { bold: true } }, '18 locations, 2,253 stock lines; slowest API 0.22 s', status('Easily enough', H.accent3), status('Independent scaling not needed', H.accent4)],
     [{ text: 'Cost and running it', options: { bold: true } }, 'Must run on a laptop; ₹0 today', status('3 commands to start', H.accent3), status('Containers and orchestration', H.accent5)],
     [{ text: 'Testing', options: { bold: true } }, '313 tests run in one command', status('Services tested directly', H.accent3), status('Contract tests between services', H.accent4)],
     [{ text: 'Independent releases', options: { bold: true } }, 'Single team; one release train', status('Not needed yet', H.accent4), status('Main benefit', H.accent3)],
@@ -405,13 +405,13 @@ async function shotData(name, crop = true) {
   section('NFRs and testing', '04', 'Non-functional requirements and testing', '13 NFRs: 12 met and measured, 1 waiting for live data', 'Each NFR has a measurable target in the SRS and a named test or measurement in the test report.');
 
   // 15. NFR table
-  s = content('NFRs and testing', 'The 13 NFRs, their targets, and how each is tested', 'From SRS section 4 and TEST_REPORT section 3 (measured 15 Dec 2026 on the full demo data).');
+  s = content('NFRs and testing', 'The 13 NFRs, their targets, and how each is tested', 'From SRS section 4 and TEST_REPORT section 3 (measured 17 Dec 2026 on the full demo data).');
   const met = status('Met', H.accent3);
   table(s, ['NFR', 'Target', 'How it is tested', 'Result'], [
     ['NFR-01 Data freshness', '"Updated N min ago"; amber after 24 h', 'Freshness endpoint test; alerts re-checked every 5 min', met],
     ['NFR-02 Source sync', 'ERP / WMS data every 15 min', 'Phase 2, with the live feed', status('Not yet', H.accent4)],
     ['NFR-03 First load', 'Sign-in screen loads quickly', 'Bundle size measured: 86 kB compressed', met],
-    ['NFR-04 API speed', 'List < 200 ms; KPIs < 1.5 s', 'Timed 7 runs, median: 74 ms and 0.42 s', met],
+    ['NFR-04 API speed', 'List < 200 ms; KPIs < 1.5 s', 'Timed 7 runs, median: 85 ms and 0.22 s', met],
     ['NFR-05 Authentication', 'Hashed passwords; expiring token', 'API tests: expired / forged token, cookie flags, logout', met],
     ['NFR-06 Authorisation', 'Role and location on every request', 'Role-access tests in 4 files; Managers get 403', met],
     ['NFR-07 Input validation', 'All input validated; one error shape', 'Zod on every route; error shape in contract test', met],

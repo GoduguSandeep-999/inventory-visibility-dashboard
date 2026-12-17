@@ -26,7 +26,7 @@ flowchart TD
     Q["User question<br/>'Where do we have excess stock in electronics?'"]
     I["1. INTERPRET (rules)<br/>questionInterpreter.ts<br/>intent = overstock · category = Electronics"]
     S["Location scope<br/>resolveLocationScope(user)<br/>(Managers: own store only)"]
-    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 44 overstocked electronics rows<br/>→ metric: ₹16,31,950 above max"]
+    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 56 overstocked electronics rows<br/>→ metric: ₹26,94,520 above max"]
     W{"3. WRITE<br/>aiService.ts"}
     M["MockAIProvider<br/>templates using the facts"]
     L["LLMProvider<br/>Claude + system prompt + facts"]
@@ -104,18 +104,18 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
   "kind": "ask",
   "intent": "overstock",
   "scope": "All locations",
-  "date": "2026-12-15",
+  "date": "2026-12-17",
   "question": "Where do we have excess stock in electronics?",
   "description": "Overstocked items in Electronics (largest excess value first)",
-  "totalMatching": 44,
+  "totalMatching": 56,
   "metrics": [
-    { "label": "Matching items", "value": "44" },
-    { "label": "Value above max stock (at cost)", "value": "₹16,31,950" }
+    { "label": "Matching items", "value": "56" },
+    { "label": "Value above max stock (at cost)", "value": "₹26,94,520" }
   ],
   "items": [
-    { "productName": "27\" LED Monitor", "locationName": "Lucknow Amausi Warehouse",
-      "status": "Overstock", "onHand": 45, "maxStock": 30,
-      "excessUnits": 15, "excessValue": 172500, "…": "…" },
+    { "productName": "Bluetooth Earbuds", "locationName": "Mumbai Central Warehouse",
+      "status": "Overstock", "onHand": 434, "maxStock": 280,
+      "excessUnits": 154, "excessValue": 200200, "…": "…" },
     "…"
   ],
   "notes": []
@@ -124,19 +124,19 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
 
 - At most **25 items** are included (the most relevant first). `totalMatching` records the full
   count, so answers can say "showing the top 5 of 55".
-- **Money is pre-formatted** (₹16,31,950, ₹5.54 Cr) in metrics, so the writer copies numbers rather than computing them.
+- **Money is pre-formatted** (₹26,94,520, ₹5.3 Cr) in metrics, so the writer copies numbers rather than computing them.
 - For a Store Manager, the scope is fixed to their store, and a note says so. Naming another city
   in the question doesn't change which data is fetched.
 - The **daily summary** uses the dashboard KPIs (with 30-day comparisons), alert counts, the top 5
   at-risk items and the 5 largest overstocks.
 
-**More real examples (demo data, 15 Dec 2026, all locations):**
+**More real examples (demo data, 17 Dec 2026, all locations):**
 
 | Question | Facts the server fetched |
 |---|---|
-| "Which items will run out this week?" | 328 items with ≤ 7 days of cover, 117 of them already out of stock |
-| "Where do we have excess stock in electronics?" | 44 overstocked items, ₹16,31,950 above max; largest: 27" LED Monitor at Lucknow Amausi Warehouse (45 vs max 30, ₹1,72,500), then Smartwatch at Delhi North Warehouse (136 vs 78, ₹1,62,400) |
-| "How are almonds doing?" | Almonds 500g (GRO-008): 1,823 units at 10 locations |
+| "Which items will run out this week?" | 370 items with ≤ 7 days of cover, 120 of them already out of stock; most urgent: Potato Chips 100g at Delhi North Warehouse (0 available, ~42/day, suggested order 1,600) |
+| "Where do we have excess stock in electronics?" | 56 overstocked items, ₹26,94,520 above max; largest: Bluetooth Earbuds at Mumbai Central Warehouse (434 vs max 280, ₹2,00,200), then Tablet 10-inch at Delhi North Warehouse (46 vs 27, ₹1,80,500) |
+| "How are almonds doing?" | Almonds 500g (GRO-008): 1,239 units at 13 locations |
 
 **AI and the v1.4 "act" features.** Transfer suggestions, purchase-order drafts, stock ageing and
 the region summary are **rules, not AI**: they are calculated by ordinary services
@@ -273,7 +273,7 @@ and the AI page shows a note explaining why.
    `AI_REQUESTS_PER_MINUTE`.
 7. **No streaming.** With Claude, an answer appears all at once after a few seconds.
 8. **Live Claude answers not yet switched on.** The project has no API key, so every demo and test
-   run uses the offline assistant (an offline answer takes about 83 ms on the demo data). Claude is
+   run uses the offline assistant (an offline answer takes about 78 ms on the demo data). Claude is
    ready to use as soon as a key is added (§6).
 
 ## 8. Where the code lives, and how it's tested
