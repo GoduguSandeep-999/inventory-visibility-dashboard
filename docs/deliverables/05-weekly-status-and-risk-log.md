@@ -7,7 +7,8 @@
 | **Cadence** | Every [Friday], before the 1:1 |
 
 Part A is a **blank template** to copy each week. Part B is a **filled-in example (Week 7)** based on
-real events in this project. Part C is the **Risk Log**, kept as one living table across all weeks.
+real events in this project, followed by a short **v1.4 release update (15 Dec 2026)**. Part C is the
+**Risk Log**, kept as one living table across all weeks.
 
 ---
 
@@ -89,6 +90,43 @@ Tests: 166 passing · Accessibility violations: 0 · Open bugs: P0 0 / P1 0 / P2
 
 ---
 
+## Part B (update): v1.4.0 release, 15 Dec 2026
+
+**Overall status:** 🟡 **Amber**: the app now helps users act on problems, not only see them; hosting,
+PostgreSQL, Finance sign-off and live Claude answers still need accounts or people outside the project.
+
+| Area | Status | Comment |
+|---|---|---|
+| Scope | 🟢 | v1.4 features built: Home with "Needs action today", Transfers, Purchase orders, Reports, Import stock, Notifications, Activity log, region filter, Excel export |
+| Schedule | 🟢 | Released as 1.4.0 on 15 Dec 2026; docs and decks (SDLC pack v1.4) refreshed |
+| Quality | 🟢 | 313 / 313 automated tests passing (219 server, 94 client); reconciliation 29 / 29 at 0 variance on the new data |
+
+### Completed
+- **Home page** replaces the dashboard; the logo always returns there. Menu grouped into Overview / Act / Admin by role.
+- **Transfers** suggested from surplus to shortage and approved in one click (e.g. 205 × Sugar 1kg from Nagpur Sitabuldi Store to Chennai T. Nagar Store); **purchase-order drafts** then order only the rest (290 instead of 495).
+- **Import stock** with preview-then-apply; **notifications** by email or chat webhook (in-app outbox when not set up); **activity log** of who did what.
+- **Sign-in moved to an httpOnly cookie** (closes R-11).
+- Demo data reseeded: value trend now smooth (no crash at the start, no jump on the last day).
+
+### Blockers needing manager action
+| Blocker | Impact if unresolved | What I need | From whom | By when |
+|---|---|---|---|---|
+| No hosting / HTTPS | App runs on a laptop only | Server or cloud account | [Manager] | [Date] |
+| KPI formulas (now incl. days of inventory) not signed off | Numbers may be challenged | Review of the KPI Dictionary (`02` §5) | Finance: [Name] | [Date] |
+| No Anthropic API key | Offline assistant only | Company API key | [Manager] | [Date] |
+| No SMTP account or chat webhook | Alert notifications stay in the in-app outbox | Mail server details or a webhook URL | IT: [Name] | [Date] |
+
+### Risks changed
+- R-11 (token in `localStorage`): **closed**. Session now in an httpOnly, SameSite=Strict cookie.
+- R-07 (stale data): **lowered**. "Data updated N min ago" on Home, amber after 24 h.
+- R-14 (package vulnerabilities): **updated**. Moderate advisory in `uuid` via `exceljs`, not reachable by this app.
+- R-15 (bad stock import): **new**, mitigated by preview-then-apply.
+
+### Metrics
+Tests: 313 passing · Accessibility violations: 0 · Documented endpoints: 32
+
+---
+
 ## Part C: Risk Log (living register)
 
 **Likelihood / Impact:** H = High, M = Medium, L = Low. **Score** = the higher of the two, raised one level if both are H.
@@ -101,11 +139,13 @@ Tests: 166 passing · Accessibility violations: 0 · Open bugs: P0 0 / P1 0 / P2
 | R-04 | AI assistant **invents numbers** or misleads users | M | H | Server picks and fetches all facts; AI only writes the wording; "data used" panel; review label; tests check grounding | Intern | Mitigated |
 | R-05 | **Missing historical records**: reserved quantities aren't stored historically, so "30 days ago" comparisons approximate | H | L | Documented as a known limitation; store daily snapshots in Phase 2 | Intern | Accepted |
 | R-06 | **Upstream API rate limits** when syncing from ERP/WMS | M | M | Incremental batch every 15 min; back-off retries honouring `Retry-After`; off-peak full reloads | Tech lead | Open (Phase 2) |
-| R-07 | **Stale data** shown without users noticing (sync job stops) | M | H | Sync-run log, "data as of" time on every page, stale-data banner after 30 min, alert to support | Tech lead | Open (Phase 2) |
+| R-07 | **Stale data** shown without users noticing (sync job stops) | M | H | v1.4: "Data updated N min ago" on Home, amber after 24 h. Phase 2: sync-run log, stale-data banner after 30 min, alert to support | Tech lead | Open (Phase 2) |
 | R-08 | **SQLite limits** (single writer, one server) under real load | L (demo) / H (prod) | M | Prisma makes moving to PostgreSQL a configuration + migration change; planned before production | Tech lead | Open |
 | R-09 | **LLM cost and rate limits** | M | M | Per-user limit (20/min); summaries cached 15 min; off-topic questions never reach the LLM; offline fallback | Intern | Mitigated |
 | R-10 | **Security**: secrets leaked in repo or screenshots | L | H | `.env` git-ignored; `.env.example` has no secrets; secret scan before commits; demo-only passwords | Intern | Mitigated |
-| R-11 | Login token stored in browser `localStorage` (readable by scripts if an XSS bug existed) | L | M | React escapes all output; AI text rendered as plain text; move to httpOnly cookies before production | Tech lead | Open |
+| R-11 | Login token stored in browser `localStorage` (readable by scripts if an XSS bug existed) | L | M | v1.4: session moved to an httpOnly, SameSite=Strict cookie; the token is no longer stored in the browser | Tech lead | Closed (v1.4) |
 | R-12 | **Demo fails on presentation day** (Wi-Fi blocks device-to-device access; ports in use; Windows script policy) | M | H | Present from the laptop itself; rehearse; use `npm.cmd`; troubleshooting table in README; screenshots as backup | Intern | Open |
 | R-13 | **Key-person dependency**: only the intern knows the system | H | M | README, architecture, API, runbook and user manual; handover session with the maintainer | Intern + Manager | Mitigating (Week 8) |
-| R-14 | **Third-party package vulnerabilities** | M | M | `npm audit` at install; vulnerable versions of zod and react-router were upgraded in Week 1; re-check before handover | Intern | Mitigated |
+| R-14 | **Third-party package vulnerabilities** | M | M | `npm audit` at install; vulnerable versions of zod and react-router were upgraded in Week 1; v1.4: moderate advisory in `uuid` (via `exceljs`) affects a buffer argument this app never uses; re-check before handover | Intern | Mitigated |
+| R-15 | **Wrong stock file imported** overwrites good stock figures | M | H | Preview every row before applying; apply only with 0 errors, all-or-nothing; each change an Adjustment movement with an IMP- reference; Planner/Ops Head only; recorded in the activity log | Intern | Mitigated |
+| R-16 | **Alert notifications not delivered** (no mail account, webhook down) | M | M | Failures stored as Failed and never stop the alert job; in-app outbox when no channel is set up; test button on the Notifications page | Tech lead | Open (needs SMTP / webhook) |

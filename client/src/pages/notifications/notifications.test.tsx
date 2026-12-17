@@ -7,7 +7,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotificationItem } from '../../api/notifications';
-import { callsTo, jsonResponse, renderPage } from '../reports/pageTestUtils';
+import { callsTo, jsonResponse, expectAccessible, renderPage } from '../reports/pageTestUtils';
 import { NotificationsPage } from './NotificationsPage';
 
 const ITEM: NotificationItem = {
@@ -40,6 +40,7 @@ describe('NotificationsPage', () => {
     expect(await screen.findByText('To: ops@example.com')).toBeInTheDocument();
     expect(screen.getByText('Not configured')).toBeInTheDocument();
     expect(screen.getByText('ALERT_WEBHOOK_URL')).toBeInTheDocument();
+    await expectAccessible();
 
     const row = await screen.findByRole('button', { name: /3 new stock alerts/ });
     expect(screen.getByText(/Toor Dal 1kg is out of stock/)).not.toBeVisible();

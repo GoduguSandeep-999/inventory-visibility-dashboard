@@ -2,7 +2,7 @@
 
 A requirement-by-requirement check of the project brief, with **how each item was verified**.
 Last full verification: **5 December 2026**, on a fresh copy of the project (no `node_modules`,
-no `.env`, no database). Data figures and test counts refreshed for v1.3.0 on **15 Dec 2026**.
+no `.env`, no database). Data figures, test counts and the v1.4.0 features (§8) re-checked on **15 Dec 2026**.
 
 Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 
@@ -10,9 +10,9 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 
 | Requirement | Status | How it was verified |
 |---|---|---|
-| `npm install` then `npm run dev` from the root starts both client and server | ✅ | Fresh copy: install (0 vulnerabilities, `server/.env` created automatically), then `npm run dev` → API `:4000` and web `:5173` both respond, proxy works, login works |
-| `npm run seed` loads demo data | ✅ | 18 locations, 180 products, 2,241 items, 2,11,399 movements, 649 active alerts (deterministic; reseed takes about 1 minute) |
-| `npm test` passes | ✅ | **203 tests** (157 server + 46 client), 0 failures; typecheck clean; production build clean |
+| `npm install` then `npm run dev` from the root starts both client and server | ✅ | Fresh copy: install (`server/.env` created automatically; since v1.4 `npm audit` reports one moderate advisory in `uuid` via `exceljs`, not reachable by this app), then `npm run dev` → API `:4000` and web `:5173` both respond, proxy works, login works |
+| `npm run seed` loads demo data | ✅ | 18 locations, 180 products, 2,264 items, 2,14,782 movements, 595 active alerts (deterministic; reseed takes about 1 minute) |
+| `npm test` passes | ✅ | **313 tests** (219 server + 94 client), 0 failures; typecheck clean; production build clean |
 | All 7 feature areas work with seeded data for all 3 roles | ✅ | Browser checks as Planner and Manager on every page; OpsHead verified through login, inventory and AI on the fresh copy; role rules covered by API tests |
 | UI polished and consistent on desktop and mobile | ✅ | Checked at 1280–1440, 1100, 768 (tablet) and 375 (phone): no sideways page scroll anywhere |
 | Architecture explainable from the docs alone | ✅ | `docs/ARCHITECTURE.md` (diagrams, folders, request flow, decisions), `API.md`, `AI_FEATURE.md` |
@@ -23,7 +23,7 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 |---|---|---|
 | Inventory Planner: monitor stock, plan reorders | ✅ | All locations; suggested reorder quantities; resolve alerts |
 | Store Manager: own location only | ✅ | Enforced server-side (`resolveLocationScope`); `403` for other locations; UI switcher locked |
-| Operations Head: KPIs and trends across locations | ✅ | Dashboard with 30-day comparisons; resolve alerts |
+| Operations Head: KPIs and trends across locations | ✅ | Home page with 30-day comparisons, region summary and 30/60/90-day trend; resolve alerts |
 | AI assistant feature (GenAI training project) | ✅ | AI Insights page; mock + Claude providers |
 
 ## 2. Tech stack
@@ -33,7 +33,7 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | React 18 + TypeScript + Vite, Tailwind, React Router, TanStack Query, Recharts, lucide-react | ✅ | React Router 7 (v6 had a security advisory; same API style) |
 | Node.js 20 + Express + TypeScript, Zod | ✅ | Works on Node 20+; built and tested on the current LTS |
 | SQLite + Prisma + seed script | ✅ | Prisma 5 |
-| JWT login with roles (Planner, Manager, OpsHead) | ✅ | bcrypt hashes; HS256; expiry |
+| JWT login with roles (Planner, Manager, OpsHead) | ✅ | bcrypt hashes; HS256; expiry; since v1.4 carried in an httpOnly `SameSite=Strict` cookie (Bearer header still accepted) |
 | AI service behind an interface: MockAIProvider (offline) + LLMProvider (API key in .env) | ✅ | `AIProvider` interface; runs fully on mock with no key |
 | Vitest (both) + Supertest | ✅ | Plus Testing Library and axe-core |
 | Monorepo `/client` + `/server`, one root README | ✅ | npm workspaces |
@@ -42,10 +42,10 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Location, Product, InventoryItem, StockMovement, Alert, User with the listed fields | ✅ | Plus `Alert.updatedAt/resolvedAt`; enum-like fields stored as validated strings (SQLite has no enums) |
-| 6 locations, 5 categories, ~60 products | ✅ | Exceeded: 18 locations (5 warehouses + 13 stores); 6 categories × 30 = 180 products, no name repeated; warehouses stock every product, each store its own range (2,241 stock lines) |
+| Location, Product, InventoryItem, StockMovement, Alert, User with the listed fields | ✅ | Plus `Alert.updatedAt/resolvedAt`; enum-like fields stored as validated strings (SQLite has no enums). v1.4 adds `AuditLog` and `Notification` (8 tables) |
+| 6 locations, 5 categories, ~60 products | ✅ | Exceeded: 18 locations (5 warehouses + 13 stores); 6 categories × 30 = 180 products, no name repeated; warehouses stock every product, each store its own range (74–149 products; 2,264 stock lines) |
 | 90 days of stock movements | ✅ | Simulated trading: sales, reorders, transfers, adjustments |
-| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 1,592 / 256 / 120 / 273 |
+| Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 1,669 / 229 / 117 / 249 |
 | One demo login per role, credentials in README | ✅ | |
 
 ## 4. Features
@@ -53,12 +53,12 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Requirement | Status | Notes |
 |---|---|---|
 | **Login**: branded, error messages, demo-credentials hint | ✅ | Show/hide password; demo logins are in the README, not on the page |
-| **Dashboard**: 6 KPI cards with change vs last period | ✅ | Counts show absolute change, money shows % |
-| Charts: 90-day value trend, health by category (stacked), stock by location | ✅ | Palette checked with a colour-blindness validator |
+| **Dashboard** (the **Home** page since v1.4): 6 KPI cards with change vs last period | ✅ | Counts show absolute change, money shows %; greeting and data-freshness line above |
+| Charts: 90-day value trend, health by category (stacked), stock by location | ✅ | Palette checked with a colour-blindness validator; v1.4: 30/60/90-day switch, clickable category and location bars |
 | Top 5 at-risk items with quick actions | ✅ | "Copy reorder line", "Details" |
-| **Inventory**: search, filter (location, category, status), sort, paginate | ✅ | Filters kept in the URL |
+| **Inventory**: search, filter (location, category, status), sort, paginate | ✅ | Filters kept in the URL; v1.4 adds a region filter |
 | Status badges Healthy / Low / Out of Stock / Overstock | ✅ | Icon + text, never colour alone |
-| CSV export of the filtered view | ✅ | All pages of the filtered view; CSV-injection safe |
+| CSV export of the filtered view | ✅ | All pages of the filtered view; CSV-injection safe; v1.4 adds Excel (.xlsx) |
 | **Product detail**: stock per location, 90-day movement chart, recent movements | ✅ | Two charts (no dual axis); 30/60/90-day toggle |
 | Days of cover and suggested reorder quantity | ✅ | With an on-page "how is this calculated" explainer |
 | **Alerts**: list by severity, Acknowledge / Resolve | ✅ | Resolve asks for confirmation |
@@ -73,10 +73,10 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 
 | Requirement | Status | Notes |
 |---|---|---|
-| All listed endpoints under `/api` | ✅ | Plus `GET /auth/me`, `/categories`, `/ai/status`, `/health` |
+| All listed endpoints under `/api` | ✅ | Plus `GET /auth/me`, `/categories`, `/ai/status`, `/health`; **32 endpoints** documented in `docs/openapi.json` (15 added in v1.4), checked by the OpenAPI contract test |
 | Zod validation on all input | ✅ | |
 | Consistent error format `{ error: { code, message } }` and correct status codes | ✅ | 400/401/403/404/409/429/500 |
-| Auth middleware + role checks on every route except login | ✅ | Applied by mount order: new routes are protected automatically |
+| Auth middleware + role checks on every route except login | ✅ | Applied by mount order: new routes are protected automatically (logout is also public; it only clears the cookie) |
 
 ## 6. Design
 
@@ -101,13 +101,36 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | Business logic in `/server/src/services` | ✅ | |
 | README, ARCHITECTURE, API, AI_FEATURE docs | ✅ | With real API responses and screenshots |
 | `.env.example` with every variable documented | ✅ | |
-| Tests for KPI calculations, alert rules, role filtering, main API routes | ✅ | Plus AI, CSV, UI and accessibility |
+| Tests for KPI calculations, alert rules, role filtering, main API routes | ✅ | Plus AI, CSV, UI and accessibility; v1.4 routes each have API tests |
+
+## 8. Added in v1.4.0 (verified 15 Dec 2026)
+
+| Feature | Status | How it was verified |
+|---|---|---|
+| **Home** replaces the dashboard; logo always returns to Home | ✅ | `DashboardPage` tests (9) and layout tests (9, incl. logo → Home); browser check for all 3 roles |
+| "Needs action today": suggested transfers, reorders to place, high-severity alerts | ✅ | Seeded data: 272 suggested transfers, PO draft ₹73,11,765 (325 lines, 12 suppliers), 153 open high-severity alerts |
+| **Transfers**: suggestions with a reason; approve with editable quantity (Planner / Ops Head) | ✅ | Transfers API tests (10): one transaction, TRF- reference, two movements, alerts re-synced, audit row, Manager 403 / own store only; client tests (8). Sugar 1kg: 205 units Nagpur Sitabuldi → Chennai T. Nagar suggested |
+| **Purchase orders**: draft by supplier minus transfers; Excel / CSV; print | ✅ | PO API tests (5); Sugar 1kg draft orders only the remaining 290 for Chennai; client tests (3) |
+| **Reports**: one-page report, print / save as PDF | ✅ | Client tests (2); print preview checked in the browser |
+| **Import stock**: CSV / Excel, preview, apply only with 0 errors (Planner / Ops Head) | ✅ | Import API tests (10): template, row errors, CSV and Excel, refuses to apply with errors (nothing saved), Adjustment movement + audit row, Manager 403; client tests (5) |
+| **Notifications**: email / webhook / in-app outbox; test button; history | ✅ | Notifications API tests (5): outbox without configuration, one digest, a failing webhook recorded (not thrown), Manager 403; client tests (2) |
+| **Activity log** (`AuditLog`) | ✅ | Audit API tests (4) and actions recorded by sign-in, alert, transfer, import, export and notification tests; client tests (3) |
+| **Region filter** and **Excel export** | ✅ | Inventory, dashboard and analytics API tests; `inventoryParams` client tests |
+| **Stock ageing** and **regions** analytics | ✅ | Analytics API tests (6); days of inventory 20.4 days, ₹76,06,172 in slow stock on seeded data |
+| **Cookie sign-in** + `POST /auth/logout` | ✅ | Auth API tests (14): cookie flags, Bearer still accepted, logout clears the cookie; client auth tests (5) |
+| Menu groups Overview / Act / Admin; Admin hidden from Store Managers | ✅ | Layout tests; browser check as Manager |
+| Accessibility of the new pages | ✅ | Built from the same accessible components (labelled controls, status icon + text); each new page test also runs axe (0 violations), including the transfer approve dialog |
+| Performance after the new features (NFR-04) | ✅ | Inventory list 74 ms, KPIs 0.42 s, trends 0.20 s, transfer suggestions 82 ms, PO draft 82 ms, ageing 115 ms (medians of 7) |
 
 ## Known limitations (by design for a training project)
 
-- ⚠️ Login token stored in `localStorage` (production apps usually use httpOnly cookies).
+- ⚠️ No hosting with HTTPS yet: the session cookie gets its `Secure` flag only in production, which needs HTTPS.
+- ⚠️ SQLite, not PostgreSQL (single writer; fine for the demo, PostgreSQL planned for production).
+- ⚠️ KPI formulas not yet signed off by Finance.
 - ⚠️ AI rate limiter is in-memory (fine for one server; use Redis or similar for several).
-- ⚠️ The AI's question interpreter uses keyword rules; unusual phrasing falls back to an overview. Chat questions are independent (no follow-up memory). See `AI_FEATURE.md` § Limitations.
-- ⚠️ The real Claude integration is tested through the official SDK with a fake network; a live call needs your API key.
-- ⚠️ Inventory filtering happens in memory (fast for a few thousand rows: 2,241 lines in 97 ms; large datasets would need SQL-side filtering).
+- ⚠️ The AI's question interpreter uses keyword rules; unusual phrasing falls back to an overview. Follow-ups use only the previous question. See `AI_FEATURE.md` § Limitations.
+- ⚠️ The real Claude integration is tested through the official SDK with a fake network; live Claude answers need an API key, which the project does not have yet.
+- ⚠️ Alerts by email and chat webhook are built (v1.4) but need an SMTP account or webhook URL; without them messages stay in the in-app outbox. WhatsApp itself is not built.
+- ⚠️ `npm audit`: moderate advisory in `uuid` via `exceljs`; the affected buffer argument is never used by this app.
+- ⚠️ Inventory filtering happens in memory (fast for a few thousand rows: 2,264 lines in 74 ms; large datasets would need SQL-side filtering).
 - ⚠️ On Windows, stop `npm run dev` before `npm install` or `npm run seed` (Prisma file lock).

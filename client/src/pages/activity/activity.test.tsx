@@ -6,7 +6,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AuditEntry } from '../../api/audit';
-import { callsTo, jsonResponse, renderPage } from '../reports/pageTestUtils';
+import { callsTo, jsonResponse, expectAccessible, renderPage } from '../reports/pageTestUtils';
 import { actionLabel, ActivityPage } from './ActivityPage';
 
 const ENTRY: AuditEntry = {
@@ -41,6 +41,7 @@ describe('ActivityPage', () => {
     expect(await screen.findByText(/Moved 150 × Toor Dal 1kg/)).toBeInTheDocument();
     expect(within(screen.getByRole('table', { name: 'Activity log' })).getByText('Transferred stock')).toBeInTheDocument();
     expect(screen.getAllByText('Inventory Planner').length).toBeGreaterThan(0);
+    await expectAccessible();
 
     await userEvent.selectOptions(screen.getByLabelText('Action'), 'import.stock');
     await vi.waitFor(() => expect(callsTo(fetchMock, '/audit').some(([url]) => String(url).includes('action=import.stock'))).toBe(true));

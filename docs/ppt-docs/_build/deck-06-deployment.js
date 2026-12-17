@@ -22,10 +22,10 @@ module.exports = async function build() {
   d.section('Readiness');
   let s = content('Deployment status', null, 'An honest picture of where deployment stands today.');
   await d.cards(s, [
-    { icon: 'FaCheckCircle', head: 'Done and verified', color: '2E9E6B', body: ['npm run build succeeds for client and server', 'node server/dist/index.js starts and answers /api/health', 'Fresh-machine test: install, seed, test, build, run', 'Runs locally on Windows with npm.cmd'] },
-    { icon: 'FaHourglassHalf', head: 'Ready, not yet done', color: 'C9801F', body: ['Company server not yet provisioned', 'HTTPS certificate and domain name', 'Production JWT secret in a secret manager', 'Uptime monitor on /api/health'] },
-    { icon: 'FaForward', head: 'Phase 2', color: '6B7A99', body: ['Live ERP / WMS data sync', 'PostgreSQL for multi-user scale', 'httpOnly cookie sessions', 'Shared rate limiter'] },
-  ], { cols: 3, h: 3.3, bodySize: 14 });
+    { icon: 'FaCheckCircle', head: 'Done and verified', color: '2E9E6B', body: ['Release v1.4.0: npm run build succeeds for client and server', 'node server/dist/index.js starts and answers /api/health', 'Fresh-machine test: install, seed, test, build, run', 'httpOnly cookie sessions (v1.4)', 'Runs locally on Windows with npm.cmd'] },
+    { icon: 'FaHourglassHalf', head: 'Ready, not yet done', color: 'C9801F', body: ['Company server not yet provisioned', 'HTTPS certificate and domain name', 'Production JWT secret in a secret manager', 'SMTP or webhook for alert notifications (optional)', 'Uptime monitor on /api/health'] },
+    { icon: 'FaForward', head: 'Phase 2', color: '6B7A99', body: ['Live ERP / WMS data sync', 'PostgreSQL for multi-user scale', 'Live Claude answers (API key)', 'Shared rate limiter'] },
+  ], { cols: 3, h: 3.3, bodySize: 13 });
   d.callout(s, 'Bottom line: the release is technically ready. What remains is infrastructure (server, domain, certificate, secrets) owned by IT operations.', { y: 5.15, h: 0.8, size: 14, color: H.dk2 });
 
   d.section('Architecture');
@@ -53,14 +53,17 @@ module.exports = async function build() {
     ['AI_PROVIDER', 'mock', 'mock or llm', 'llm with fallback'],
     ['ANTHROPIC_API_KEY', 'empty', 'only if llm', 'from secret manager'],
     ['AI_REQUESTS_PER_MINUTE', '20', '20', '20 (review after pilot)'],
-  ], { colW: [2.75, 2.7, 3.0, 3.68], rowH: 0.46, fontSize: 12.5 });
-  d.callout(s, 'The server validates every variable at start-up and refuses to start, naming the variable, if one is missing or invalid.', { y: 6.15, h: 0.6 });
+    ['SMTP_URL, ALERT_EMAIL_FROM / _TO (v1.4)', 'empty (in-app outbox)', 'optional', 'from secret manager'],
+    ['ALERT_WEBHOOK_URL (v1.4)', 'empty', 'optional', 'team chat webhook (secret)'],
+    ['NOTIFY_MIN_SEVERITY (v1.4)', 'High', 'High', 'High'],
+  ], { colW: [3.45, 2.5, 2.6, 3.58], rowH: 0.38, fontSize: 11.5 });
+  d.callout(s, 'The server validates every variable at start-up and refuses to start, naming the variable, if one is missing or invalid. Notification variables are optional: without them, alerts go to the in-app outbox.', { y: 6.25, h: 0.6, size: 11.5 });
 
   d.section('Release procedure');
   s = content('First deployment: step by step', null, 'Commands are for a Linux server. On Windows Server, run the API as a service (for example with NSSM).');
   d.flow(s, [
     { head: 'Prepare', body: ['Install Node.js 20+ LTS, Git, nginx'] },
-    { head: 'Get code', body: ['git clone <repo>', 'git checkout v1.3.0'] },
+    { head: 'Get code', body: ['git clone <repo>', 'git checkout v1.4.0'] },
     { head: 'Build', body: ['npm ci', 'npm run build'] },
     { head: 'Configure', body: ['Edit server/.env: NODE_ENV, DATABASE_URL, JWT_SECRET, CORS_ORIGIN'] },
     { head: 'Database', body: ['npx prisma migrate deploy', 'Seed only for a demo (about 1 minute)'] },
@@ -75,21 +78,22 @@ module.exports = async function build() {
   s = content('Releasing an update', null, 'Back up first. Migrations only ever add; there are no automatic "down" migrations.');
   const upd = [
     ['1', 'Back up the database', 'cp server/prisma/prod.db backups/prod-<date>.db'],
-    ['2', 'Get the new release', 'git fetch --tags && git checkout v1.3.0'],
-    ['3', 'Rebuild', 'npm ci && npm run build'],
-    ['4', 'Apply new migrations', 'cd server && npx prisma migrate deploy'],
-    ['5', 'Restart the API', 'pm2 restart inventory-api'],
-    ['6', 'Verify', 'curl -s https://<host>/api/health, then sign in'],
+    ['2', 'Get the new release', 'git fetch --tags && git checkout v1.4.0'],
+    ['3', 'Install and rebuild', 'npm install && npm run build   (v1.4 adds exceljs, nodemailer)'],
+    ['4', 'Apply new migrations', 'cd server && npx prisma migrate deploy   (AuditLog, Notification)'],
+    ['5', 'Demo / pilot only: reseed', 'npm run seed   (about 1 minute; never on production)'],
+    ['6', 'Restart the API', 'pm2 restart inventory-api'],
+    ['7', 'Verify', 'curl -s https://<host>/api/health, then sign in'],
   ];
   upd.forEach(([n, head, cmd], i) => {
-    const y = 1.65 + i * 0.78;
+    const y = 1.6 + i * 0.68;
     s.addShape(d.S.OVAL, { x: 0.6, y, w: 0.55, h: 0.55, fill: { color: i === 0 ? 'C0453B' : H.dk2 }, line: { type: 'none' }, objectName: `Update step ${n}` });
     text(s, n, { x: 0.6, y, w: 0.55, h: 0.55, fontSize: 15, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
     text(s, head, { x: 1.35, y, w: 3.4, h: 0.55, fontSize: 15, bold: true, color: H.dk2, valign: 'middle' });
     d.card(s, 4.85, y - 0.02, 7.88, 0.6, { name: 'Command', fill: 'F6F8FD', noShadow: true });
     text(s, cmd, { x: 5.05, y: y - 0.02, w: 7.6, h: 0.6, fontSize: 13, fontFace: 'Consolas', color: H.dk1, valign: 'middle' });
   });
-  d.callout(s, 'Web files take effect immediately after the build; only the API needs a restart. Expect everyone to stay signed in unless JWT_SECRET changes.', { y: 6.35, h: 0.5 });
+  d.callout(s, 'Web files take effect immediately after the build; only the API needs a restart. Upgrading to v1.4: sessions move to an httpOnly cookie, so every user signs in again once.', { y: 6.4, h: 0.5 });
 
   d.section('Go-live');
   s = content('Go-live checklist', null, 'Every item must be ticked before real users are invited.');
@@ -104,7 +108,8 @@ module.exports = async function build() {
     ['8', 'Smoke test: sign in as each role; open every page', 'QA lead', 'To do'],
     ['9', 'User accounts created; demo accounts removed', 'Business owner', 'To do'],
     ['10', 'Users told how to get help (user manual, contact)', 'Business owner', 'To do'],
-  ], { colW: [0.6, 6.8, 2.6, 2.13], rowH: 0.47, fontSize: 12.5, statusCols: [3] });
+    ['11', 'Notification channel set (or outbox accepted); test sent from Notifications', 'IT operations', 'To do'],
+  ], { colW: [0.6, 6.8, 2.6, 2.13], rowH: 0.44, fontSize: 12, statusCols: [3] });
 
   s = content('Backup and rollback', null, 'Rollback is a rehearsed procedure, not an improvisation.');
   await d.twoLists(s,

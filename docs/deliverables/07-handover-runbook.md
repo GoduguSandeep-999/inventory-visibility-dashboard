@@ -5,11 +5,12 @@
 | **Document** | Technical Handover Guide & README (Deliverable 7 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Hand over to** | [Maintainer Name] |
+| **Version** | v1.4, 15 Dec 2026 (app 1.4.0) |
 
 The repository's [`README.md`](../../README.md) is the **ready-to-commit README**: project overview, folder
 structure, prerequisites, local setup, demo logins, tests, environment variables, scripts and common
 problems. **This runbook adds what a maintainer needs beyond local development:** production deployment,
-the scheduled job, monitoring, troubleshooting and rollback.
+the scheduled job, alert notifications, stock imports, the activity log, monitoring, troubleshooting and rollback.
 
 ---
 
@@ -21,7 +22,14 @@ the scheduled job, monitoring, troubleshooting and rollback.
 | API (server) | Node.js 20+ + Express → `server/dist/index.js` | Long-running Node process | 4000 (`API_PORT`) |
 | Database | SQLite file via Prisma | File on the API server's disk | — |
 | Scheduled job | Alert sync, **inside the API process** | Runs at start-up, then every 5 minutes | — |
+| Alert notifications (optional) | Email (SMTP via `nodemailer`) and/or a Slack / Teams-style chat webhook, sent after the alert sync; otherwise kept in the in-app outbox | Outbound from the API | SMTP / HTTPS |
 | AI (optional) | Claude via the Anthropic API | Outbound HTTPS from the API | — |
+
+Sign-in uses an **httpOnly, SameSite=Strict cookie** `ivd_token` (8 h, `Path=/api`, marked `Secure`
+when `NODE_ENV=production`), so the web app and the API must be served from the **same origin** (the nginx
+set-up in §4 does this). API clients and scripts can still send `Authorization: Bearer <token>`.
+The database has **8 tables**: Location, Product, InventoryItem, StockMovement, Alert, User, and (new in
+v1.4) AuditLog and Notification.
 
 Architecture details: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) · API: [`docs/API.md`](../API.md) · AI: [`docs/AI_FEATURE.md`](../AI_FEATURE.md).
 
@@ -31,7 +39,7 @@ Architecture details: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) · API: [`doc
 npm.cmd install       # installs everything; creates server\.env from server\.env.example
 npm.cmd run seed      # creates the database with demo data (about 1 minute)
 npm.cmd run dev       # API http://localhost:4000, web app http://localhost:5173
-npm.cmd test          # 203 automated tests
+npm.cmd test          # 313 automated tests (219 server, 94 client)
 ```
 On macOS/Linux use `npm` instead of `npm.cmd`. Full instructions: README "Getting started".
 
@@ -51,6 +59,11 @@ Set these in `server/.env` on the server (or as real environment variables). **N
 | `ANTHROPIC_API_KEY` | Only when `AI_PROVIDER=llm` | `<from the Anthropic Console>` |
 | `LLM_MODEL` | Claude model | `claude-opus-5-5` |
 | `AI_REQUESTS_PER_MINUTE` | Per-user AI limit | `20` |
+| `SMTP_URL` | Optional (v1.4). Mail server for alert emails. **Secret** (contains the password) | `smtps://<user>:<password>@smtp.example.com:465` |
+| `ALERT_EMAIL_FROM` | Optional (v1.4). Sender of alert emails | `Inventory Alerts <alerts@example.com>` |
+| `ALERT_EMAIL_TO` | Optional (v1.4). Comma-separated recipients | `planner@example.com,ops@example.com` |
+| `ALERT_WEBHOOK_URL` | Optional (v1.4). Slack / Microsoft Teams incoming webhook (receives JSON `{ "text": … }`). **Secret** | `<incoming-webhook URL>` |
+| `NOTIFY_MIN_SEVERITY` | Optional (v1.4). Lowest alert severity that triggers a notification: `High`, `Medium` or `Low` | `High` |
 
 The server validates all variables at start-up and **refuses to start** with a clear message if one is invalid.
 
@@ -97,7 +110,10 @@ The server validates all variables at start-up and **refuses to start** with a c
      location / { try_files $uri /index.html; }   # single-page app routes
    }
    ```
-   Add HTTPS (e.g. Let's Encrypt) before real users sign in.
+   Add HTTPS (e.g. Let's Encrypt) before real users sign in. **With `NODE_ENV=production` the sign-in cookie is
+   marked `Secure`, so the browser only sends it over HTTPS: without HTTPS, sign-in appears to work but every
+   page then returns to the login screen.** Keep `/api` on the same host name as the web app (the cookie is
+   `SameSite=Strict`).
 8. **Verify:** `curl https://inventory.example.com/api/health` → `{"status":"ok",…}`; sign in; open each page.
 9. **Tag and record** the release: version, commit, date, who deployed.
 
@@ -112,6 +128,21 @@ pm2 restart inventory-api                                    # 5. restart the AP
 curl -s https://inventory.example.com/api/health             # 6. verify
 ```
 
+### 4.3 Upgrading to 1.4.0
+
+| Step | Command / action | Notes |
+|---|---|---|
+| 1. Stop the app and back up | stop `npm run dev` / `pm2 stop inventory-api`; copy the database file | Windows locks the database while the API runs |
+| 2. Install | `npm install` (production: `npm ci && npm run build`) | Adds `exceljs` (Excel import/export) and `nodemailer` (email) |
+| 3. Database | Demo / local: **`npm run seed`** (applies migration `20261216090000_audit_and_notifications` and reloads the demo data, about 1 minute). Real data: `npx prisma migrate deploy` | The migration adds the `AuditLog` and `Notification` tables; existing data is kept |
+| 4. Optional settings | Add `SMTP_URL`, `ALERT_EMAIL_FROM`, `ALERT_EMAIL_TO`, `ALERT_WEBHOOK_URL`, `NOTIFY_MIN_SEVERITY` to `server/.env` (§3, §5.1) | Without them notifications go to the in-app outbox |
+| 5. Start and verify | `npm run dev` / `pm2 restart inventory-api`; `/api/health`; sign in; open Home, Transfers, Purchase orders, Import stock, Notifications, Activity log | `npm test` should report 313 passing |
+| 6. Tell users | **Everyone signs in again once** | Old browser sessions held the token in the browser, not the new cookie |
+
+Known advisory: `npm audit` reports a **moderate** advisory in `uuid` (pulled in by `exceljs`). It concerns
+a buffer argument this app never passes, so it is not reachable here; re-check when `exceljs` releases an
+update and upgrade then.
+
 ## 5. Scheduled job: alert sync
 
 | Setting | Value | Where |
@@ -123,7 +154,41 @@ curl -s https://inventory.example.com/api/health             # 6. verify
 | Logs | `[alerts] N created, N resolved, N re-rated` on changes; `[alerts] Could not sync alerts…` on failure | API output (`pm2 logs inventory-api`) |
 | Failure behaviour | All changes in one transaction: a failure leaves alerts unchanged; the next cycle retries | — |
 
+**After each sync (v1.4):** if the sync created **new** alerts at or above `NOTIFY_MIN_SEVERITY`, one digest
+message is sent (§5.1). A failed send is recorded as a `Failed` notification and logged; it never stops or
+rolls back the alert sync. The seed never sends notifications.
+
 *Phase 2:* the ERP/WMS data-sync job will be scheduled the same way (or as a separate cron worker). Design: `03` §3.2.
+
+### 5.1 Alert notifications (email, chat webhook, outbox)
+
+| Situation | What happens |
+|---|---|
+| `SMTP_URL` + `ALERT_EMAIL_FROM` + `ALERT_EMAIL_TO` set | One email digest per sync to the listed recipients |
+| `ALERT_WEBHOOK_URL` set | One chat message (`{ "text": … }`) per sync to the Slack / Teams channel |
+| Both set | Sent on both channels |
+| Neither set | The digest is stored in the **in-app outbox** (status `Logged`), so the demo works without any accounts |
+
+Every attempt is a row in the `Notification` table (channel Email / Webhook / Outbox; status Sent / Failed /
+Logged; error text). To set up: add the variables to `server/.env`, restart the API, open **Admin →
+Notifications** (Planner / Ops Head), check the channel cards say *configured*, click **Send test
+notification** and confirm it arrives (and appears in History as `Sent`). WhatsApp is not built; a chat
+webhook (Slack / Teams) is the supported chat channel.
+
+### 5.2 Stock import (CSV / Excel)
+
+- **Admin → Import stock** (Planner / Ops Head). **Download template** gives `SKU,Location,OnHand,Reserved,ReorderPoint,MaxStock` with 2 example rows (also `GET /api/import/template.csv`).
+- `.csv` or `.xlsx`, up to **2 MB**. Column names are case- and space-insensitive. Location can be the full name, the city or a code-like prefix. `OnHand` is required (whole number ≥ 0); `Reserved` optional (0 to OnHand); `ReorderPoint` / `MaxStock` optional, but required for a product not yet stocked at that location.
+- Every upload is first a **preview** (nothing saved). **Apply** is allowed only with **0 errors** and is all-or-nothing: one transaction writes an `Adjustment` movement per changed row under one `IMP-` reference, creates/updates the items, re-syncs alerts and records an activity-log entry.
+- To undo an import, import a corrected file (it records new adjustments), or restore the backup.
+
+### 5.3 Activity log (audit trail)
+
+The `AuditLog` table records sign-ins, alert acknowledge / resolve, transfers (`TRF-` reference), imports
+(`IMP-` reference), exports (inventory, purchase orders) and notifications, with who, role, when and a
+one-line summary. View it in **Admin → Activity log** or `GET /api/audit` (Planner / Ops Head). It is
+append-only from the app; include it in the database backup. There is no automatic clean-up yet: review
+its size with the disk-space check (§6).
 
 ## 6. Monitoring
 
@@ -132,6 +197,7 @@ curl -s https://inventory.example.com/api/health             # 6. verify
 | API up | `GET /api/health` every minute (uptime monitor) | Not `200` for 2 checks |
 | Process restarts | `pm2 status` / service manager | More than 3 restarts per hour |
 | Alert sync failing | Search logs for `Could not sync alerts` | Any occurrence |
+| Notifications failing | Search logs for `[notify]` (`… send failed`, `Could not send the alert digest`); Notifications page History shows `Failed` with the error | Any `Failed` on a configured channel |
 | AI failures (LLM mode) | Search logs for `[ai] Provider failed` | Repeated failures (users get offline answers meanwhile) |
 | Disk space | Database file and logs | > 80% full |
 
@@ -140,12 +206,17 @@ curl -s https://inventory.example.com/api/health             # 6. verify
 | Symptom | Likely cause | Check | Fix |
 |---|---|---|---|
 | **Alert counts never change / "sync job stopped"** | API process stopped, or sync failing | `pm2 status`; `pm2 logs inventory-api` for `[alerts]` lines | Restart the API (sync runs at start-up). If logs show a database error, see "Database connection errors" |
-| **Dashboard shows stale numbers** | 1) Browser cached data (30 s) 2) AI summary cached (15 min) 3) API serving an old database file 4) Phase 2: source sync stopped | Click **Refresh** on the dashboard; check "updated X ago"; check `DATABASE_URL` points to the right file | Refresh / reload page; fix `DATABASE_URL` and restart; for the AI summary use its Refresh button |
+| **Home shows stale numbers** | 1) Browser cached data (30 s) 2) AI summary cached (15 min) 3) API serving an old database file 4) Phase 2: source sync stopped | Click **Refresh** on Home; check "Data updated X ago" (amber after 24 h); check `DATABASE_URL` points to the right file | Refresh / reload page; fix `DATABASE_URL` and restart; for the AI summary use its Refresh button |
 | **Database connection errors** (`Can't reach database`, `no such table`, `unable to open database file`) | Wrong `DATABASE_URL`; file missing; migrations not applied; folder not writable | Does `server/prisma/<file>.db` exist? Does the server user have write permission? | Correct `DATABASE_URL`; run `npx prisma migrate deploy`; fix permissions; restore from backup if the file is lost |
 | `EPERM … query_engine-windows.dll.node` during install/seed (Windows) | Running API locks Prisma's files | Is the API running? | Stop it, re-run the command, start it again |
 | API won't start: `Invalid environment configuration` | A variable is missing/invalid | Read the message: it names the variable | Fix `server/.env` (see `server/.env.example`) |
 | `Port 4000 is already in use` | Another copy is running | `netstat -ano \| findstr :4000` | Stop the other process or change `API_PORT` (and the nginx `proxy_pass`) |
-| Everyone is logged out after a deploy | `JWT_SECRET` changed | — | Expected; keep the secret stable between deploys |
+| Everyone is logged out after a deploy | `JWT_SECRET` changed, or the upgrade to 1.4.0 (cookie sessions) | — | Expected; sign in again. Keep the secret stable between deploys |
+| Sign-in succeeds but the next page returns to the login screen | Production over plain HTTP (the cookie is `Secure`), or `/api` served from a different host name than the web app | Browser dev tools → is the `ivd_token` cookie set? Is the site on `https://`? | Serve over HTTPS and proxy `/api` on the same host (§4.1 step 7) |
+| No alert emails / chat messages arrive | No channel configured (messages go to the **outbox**), wrong `SMTP_URL` / webhook URL, or no **new** alert at/above `NOTIFY_MIN_SEVERITY` | Notifications page: channel cards and History (`Logged` = outbox, `Failed` + error); `[notify]` log lines | Set or fix the variables in `server/.env`, restart, **Send test notification**. Alerts themselves keep working either way |
+| Import "Apply" button doesn't appear | The preview has errors (or no changes) | Preview table: filter to error rows, read each message | Fix the file (e.g. unknown SKU/location, Reserved > OnHand, missing ReorderPoint/MaxStock for a new item) and upload again |
+| Import rejected: file too large | Over 2 MB | File size | Split the file |
+| A user can't see Import / Notifications / Activity log | They are a Store Manager | Their role | Expected: Admin pages are for Planner / Ops Head |
 | AI page says "Offline assistant" though LLM is configured | `ANTHROPIC_API_KEY` empty, or provider errors | AI page note; `[ai]` log lines | Set the key; check the key's permissions/billing; restart |
 | Web app loads but every request fails | nginx not forwarding `/api` | `curl http://127.0.0.1:4000/api/health` on the server | Fix the `location /api/` block |
 
@@ -169,5 +240,6 @@ the API is stopped, or with `sqlite3 prod.db ".backup backup.db"` while running)
 | Repository access granted to the maintainer; branch protection on `main` | ☐ |
 | Maintainer ran local setup and `npm test` successfully | ☐ |
 | Walkthrough of architecture, alert rules and AI grounding (1 h session) | ☐ |
-| Production secrets (`JWT_SECRET`, API key) stored in the company secret manager, not in documents | ☐ |
-| Known limitations and Phase 2 backlog reviewed (`09` §7–8) | ☐ |
+| Production secrets (`JWT_SECRET`, API key, `SMTP_URL`, `ALERT_WEBHOOK_URL`) stored in the company secret manager, not in documents | ☐ |
+| Notification channel tested with **Send test notification** (or outbox accepted) | ☐ |
+| Known limitations and Phase 2 backlog reviewed (`09` §7–8): still open are hosting with HTTPS, PostgreSQL, Finance sign-off of the KPI formulas and live Claude answers (API key); WhatsApp alerts are not built (email + chat webhook are) | ☐ |

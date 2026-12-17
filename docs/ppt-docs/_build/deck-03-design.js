@@ -23,16 +23,16 @@ module.exports = async function build() {
   let s = content('High-level architecture', null, 'Three tiers: React web app, Express API with all business logic in services, and SQLite through Prisma. The AI service reuses the same services, so it sees the same numbers as the pages.');
   d.diagram(s, [
     { id: 'ui', x: 0.6, y: 1.75, w: 2.45, h: 1.5, head: 'Web app (browser)', sub: 'React 18 + TypeScript\nTanStack Query cache\nRecharts, Tailwind', color: '3E7CD8' },
-    { id: 'mw', x: 4.1, y: 1.75, w: 2.6, h: 1.5, head: 'API middleware', sub: 'helmet, CORS, JSON\nrequireAuth (JWT)\nrequireRole', color: H.dk2 },
+    { id: 'mw', x: 4.1, y: 1.75, w: 2.6, h: 1.5, head: 'API middleware', sub: 'helmet, CORS, JSON\nrequireAuth (cookie or Bearer)\nrequireRole', color: H.dk2 },
     { id: 'rt', x: 7.5, y: 1.75, w: 2.4, h: 1.5, head: 'Routes', sub: 'Validate (Zod)\nApply location scope\nCall a service', color: H.dk2 },
-    { id: 'sv', x: 10.4, y: 1.75, w: 2.33, h: 1.5, head: 'Services', sub: 'Stock rules, KPIs,\nalerts, inventory', color: T },
+    { id: 'sv', x: 10.4, y: 1.75, w: 2.33, h: 1.5, head: 'Services', sub: 'Stock rules, KPIs, alerts,\ninventory, transfers, POs,\nimport, analytics, audit,\nnotifications', color: T, subSize: 9.5 },
     { id: 'db', x: 10.4, y: 4.15, w: 2.33, h: 1.2, head: 'SQLite database', sub: 'via Prisma ORM', color: '2E9E6B' },
     { id: 'ai', x: 7.5, y: 4.15, w: 2.4, h: 1.2, head: 'AI service', sub: 'interpret, fetch facts,\nwrite', color: '7B5CC4' },
     { id: 'mock', x: 4.1, y: 3.95, w: 2.6, h: 0.75, head: 'Offline assistant', sub: 'default, no key', color: '7B5CC4', headSize: 12 },
     { id: 'llm', x: 4.1, y: 4.9, w: 2.6, h: 0.75, head: 'Claude (optional)', sub: 'Anthropic API', color: '7B5CC4', headSize: 12, dash: true },
-    { id: 'job', x: 0.6, y: 4.15, w: 2.7, h: 1.2, head: 'Alert sync job', sub: 'at start-up, then\nevery 5 minutes', color: 'C9801F' },
+    { id: 'job', x: 0.6, y: 4.15, w: 2.7, h: 1.2, head: 'Alert sync job', sub: 'at start-up, then every\n5 minutes; notifies new\nHigh alerts', color: 'C9801F' },
   ], [
-    ['ui', 'mw', 'HTTPS + JWT'], ['mw', 'rt'], ['rt', 'sv'], ['sv', 'db', 'Prisma queries'],
+    ['ui', 'mw', 'JWT in httpOnly cookie'], ['mw', 'rt'], ['rt', 'sv'], ['sv', 'db', 'Prisma queries'],
     ['rt', 'ai'], ['ai', 'mock', '', { dx: 0 }], ['ai', 'llm'],
   ]);
   // job -> services: route along the bottom
@@ -46,7 +46,7 @@ module.exports = async function build() {
   s = content('Technology stack and why it was chosen', null, 'Mainstream, typed and testable choices that a future maintainer can pick up quickly.');
   await d.cards(s, [
     { icon: 'FaReact', head: 'Frontend', body: ['React 18, TypeScript, Vite', 'Tailwind design system', 'TanStack Query for server data', 'Recharts charts; React Router'] },
-    { icon: 'FaNodeJs', head: 'Backend', body: ['Node.js + Express, TypeScript', 'Zod validation of every input', 'JWT login, bcrypt passwords', 'helmet, CORS, rate limit'] },
+    { icon: 'FaNodeJs', head: 'Backend', body: ['Node.js + Express, TypeScript', 'Zod validation of every input', 'JWT in httpOnly cookie, bcrypt', 'helmet, CORS, rate limit', 'exceljs (Excel), nodemailer (email)'] },
     { icon: 'FaDatabase', head: 'Data', body: ['SQLite file database', 'Prisma ORM and migrations', 'Deterministic 90-day seed', 'Move to PostgreSQL = config change'] },
     { icon: 'FaRobot', head: 'GenAI', body: ['AIProvider interface', 'Offline assistant by default', 'Claude via the Anthropic SDK', 'Automatic fallback on failure'] },
     { icon: 'FaVial', head: 'Quality', body: ['Vitest unit and UI tests', 'Supertest API tests on a test DB', 'axe-core accessibility checks', 'Strict TypeScript'] },
@@ -54,20 +54,22 @@ module.exports = async function build() {
   ], { cols: 3, bodySize: 12.5 });
 
   d.section('Data design');
-  s = content('Data model (entity relationships)', null, 'Six tables. Status is derived from four numbers on an inventory item; movements are signed changes, which lets the app rebuild stock on any past day.');
-  const ent = (id, x, y, head, fields, color) => ({ id, x, y, w: 3.0, h: 1.55, head, sub: fields, color, align: 'left', valign: 'top', subSize: 10, headSize: 13 });
+  s = content('Data model (entity relationships)', null, 'Eight tables (AuditLog and Notification added in v1.4). Status is derived from four numbers on an inventory item; movements are signed changes, which lets the app rebuild stock on any past day.');
+  const ent = (id, x, y, head, fields, color, w = 3.0, h = 1.4) => ({ id, x, y, w, h, head, sub: fields, color, align: 'left', valign: 'top', subSize: 10, headSize: 13 });
   d.diagram(s, [
-    ent('loc', 0.6, 1.7, 'Location', 'id, name, type (Warehouse / Store),\ncity, region', '1F8FA0'),
-    ent('item', 5.15, 1.7, 'InventoryItem', 'quantityOnHand, quantityReserved,\nreorderPoint, maxStock, lastUpdated\nunique (product, location)', H.dk2),
-    ent('prod', 9.73, 1.7, 'Product', 'sku (unique), name, category,\nunitCost, unitPrice, supplier', '1F8FA0'),
-    ent('user', 0.6, 4.3, 'User', 'name, email (unique, lowercase),\npasswordHash (bcrypt), role,\nlocationId (Managers)', '7B5CC4'),
-    ent('alert', 5.15, 4.3, 'Alert', 'type, severity, status\n(Open / Acknowledged / Resolved),\ncreatedAt, resolvedAt', 'C0453B'),
-    ent('mov', 9.73, 4.3, 'StockMovement', 'type (Inbound / Outbound / Transfer /\nAdjustment), signed quantity,\ntimestamp, reference', '2E9E6B'),
+    ent('loc', 0.6, 1.6, 'Location', 'id, name, type (Warehouse / Store),\ncity, region', '1F8FA0'),
+    ent('item', 5.15, 1.6, 'InventoryItem', 'quantityOnHand, quantityReserved,\nreorderPoint, maxStock, lastUpdated\nunique (product, location)', H.dk2),
+    ent('prod', 9.73, 1.6, 'Product', 'sku (unique), name, category,\nunitCost, unitPrice, supplier', '1F8FA0'),
+    ent('user', 0.6, 3.65, 'User', 'name, email (unique, lowercase),\npasswordHash (bcrypt), role,\nlocationId (Managers)', '7B5CC4'),
+    ent('alert', 5.15, 3.65, 'Alert', 'type, severity, status\n(Open / Acknowledged / Resolved),\ncreatedAt, resolvedAt', 'C0453B'),
+    ent('mov', 9.73, 3.65, 'StockMovement', 'type (Inbound / Outbound / Transfer /\nAdjustment), signed quantity,\ntimestamp, reference (TRF-, IMP-)', '2E9E6B'),
+    ent('audit', 0.6, 5.2, 'AuditLog (v1.4)', 'userName, role, action, entityType, entityId,\nsummary, details, createdAt: the Activity log', '4F6BA8', 5.9, 0.85),
+    ent('notif', 6.83, 5.2, 'Notification (v1.4)', 'channel (Email / Webhook / Outbox), recipient,\nsubject, body, status (Sent / Failed / Logged)', 'C9801F', 5.9, 0.85),
   ], [
     ['loc', 'item', 'holds  1 : many'], ['prod', 'item', 'stocked as  1 : many'], ['item', 'alert', 'raises  1 : many'],
     ['loc', 'user', 'manages  0..1 : many'], ['prod', 'mov', 'records  1 : many'],
   ]);
-  text(s, 'Demo volumes: 18 locations · 180 products · 2,241 inventory items · 211,399 movements (90 days) · 679 alerts · 3 users. 5 warehouses stock all 180 products; each of 13 stores carries its own range (71 to 154). StockMovement has 2 covering indexes for the dashboard queries.', { x: 0.6, y: 6.1, w: 12.13, h: 0.6, fontSize: 11.5, color: MUTED, align: 'center' });
+  text(s, 'Demo volumes: 18 locations · 180 products · 2,264 inventory items · 214,782 movements (90 days) · 625 alerts · 3 users. 5 warehouses stock all 180 products; each of 13 stores carries its own range (74 to 149). AuditLog and Notification stand alone (no foreign keys) and start empty.', { x: 0.6, y: 6.2, w: 12.13, h: 0.6, fontSize: 11, color: MUTED, align: 'center' });
 
   s = content('Data rules and integrity controls', null, 'Controls that stop bad data getting into the numbers.');
   d.table(s, ['Rule', 'Where it is enforced', 'Why'], [
@@ -78,31 +80,41 @@ module.exports = async function build() {
     ['Enum-like text fields checked in code', 'domain/constants.ts + Zod', 'SQLite has no enum type'],
     ['Emails stored lowercase; passwords hashed', 'Seed and login service', 'Case-insensitive login; no plain passwords'],
     ['Alert changes written in one transaction', 'alertService.syncAlerts', 'A failed sync leaves alerts unchanged'],
-  ], { colW: [4.4, 3.9, 3.83], rowH: 0.58, fontSize: 12.5 });
+    ['Approved transfer: 2 movements (TRF-), stock, alerts, log in one transaction (v1.4)', 'Transfer service', 'Stock never half-moved'],
+    ['Import applies only with 0 errors in the preview (v1.4)', 'Import service (IMP- adjustments)', 'A bad file changes nothing'],
+  ], { colW: [4.4, 3.9, 3.83], rowH: 0.52, fontSize: 12 });
 
   d.section('Interfaces');
-  s = content('REST API design (16 endpoints)', null, 'All endpoints except login and health need a Bearer token. Pagination: page and pageSize (1 to 100). Errors: { error: { code, message } }.');
+  s = content('REST API design (32 endpoints)', null, 'All endpoints except login and health need the session: the httpOnly cookie ivd_token set at sign-in (v1.4), or a Bearer header for API clients and tests. Pagination: page and pageSize (1 to 100). Errors: { error: { code, message } }. The region param applies to inventory, export, KPIs and trends; days (30 / 60 / 90) to trends. The right-hand column lists the endpoints added in v1.4.');
   d.table(s, ['Method', 'Path', 'Purpose', 'Method', 'Path', 'Purpose'], [
-    ['POST', '/auth/login', 'Sign in, get a token', 'PATCH', '/alerts/:id', 'Acknowledge or resolve'],
-    ['GET', '/auth/me', 'Restore a session', 'GET', '/locations', 'Locations you may see'],
-    ['GET', '/dashboard/kpis', 'KPI cards + top 5 at risk', 'GET', '/categories', 'Product categories'],
-    ['GET', '/dashboard/trends', 'Trend, category, location', 'GET', '/ai/status', 'Active AI provider'],
-    ['GET', '/inventory', 'Filter, sort, paginate', 'POST', '/ai/summary', 'Daily summary'],
-    ['GET', '/inventory/export', 'CSV of the filtered view', 'POST', '/ai/ask', 'Answer a question'],
-    ['GET', '/products/:id', 'Product + stock per location', 'GET', '/health', 'Liveness check'],
-    ['GET', '/products/:id/movements', 'Daily + recent movements', 'GET', '/alerts', 'Alerts + summary counts'],
-  ], { colW: [0.85, 2.6, 2.65, 0.85, 2.3, 2.88], rowH: 0.45, fontSize: 12 });
-  d.callout(s, 'Status codes used: 200, 400 validation, 401 no / expired token, 403 wrong role or location, 404 not found (or not yours), 409 already resolved, 429 AI rate limit, 500.', { y: 5.85, h: 0.75, color: H.dk2 });
+    ['POST', '/auth/login', 'Sign in; sets the session cookie', 'POST', '/auth/logout', 'Sign out; clears the cookie'],
+    ['GET', '/auth/me', 'Restore a session', 'GET', '/inventory/export.xlsx', 'Excel of the filtered view'],
+    ['GET', '/dashboard/kpis', 'KPI cards + top 5 at risk', 'GET', '/transfers/suggestions', 'Suggested surplus-to-shortage moves'],
+    ['GET', '/dashboard/trends', 'Trend (30 / 60 / 90 days), category, location', 'POST', '/transfers', 'Approve a transfer (one transaction)'],
+    ['GET', '/inventory', 'Filter, sort, paginate', 'GET', '/purchase-orders/draft', 'Draft orders by supplier'],
+    ['GET', '/inventory/export', 'CSV of the filtered view', 'GET', '/purchase-orders/draft.xlsx', 'Draft as Excel'],
+    ['GET', '/products/:id', 'Product + stock per location', 'GET', '/purchase-orders/draft.csv', 'Draft as CSV'],
+    ['GET', '/products/:id/movements', 'Daily + recent movements', 'GET', '/notifications', 'Notification history'],
+    ['GET', '/alerts', 'Alerts + summary counts', 'GET', '/notifications/settings', 'Channel status'],
+    ['PATCH', '/alerts/:id', 'Acknowledge or resolve', 'POST', '/notifications/test', 'Send a test notification'],
+    ['GET', '/locations', 'Locations you may see', 'GET', '/audit', 'Activity log'],
+    ['GET', '/categories', 'Product categories', 'GET', '/import/template.csv', 'Import template'],
+    ['GET', '/ai/status', 'Active AI provider', 'POST', '/import/stock', 'Preview or apply a stock file'],
+    ['POST', '/ai/summary', 'Daily summary', 'GET', '/analytics/aging', 'Stock ageing, DIO, slow stock'],
+    ['POST', '/ai/ask', 'Answer a question', 'GET', '/analytics/regions', 'Value by region'],
+    ['GET', '/health', 'Liveness check', 'GET', '/status/freshness', 'Data last updated'],
+  ], { colW: [0.72, 2.35, 3.0, 0.72, 2.55, 2.79], rowH: 0.29, fontSize: 10 });
+  d.callout(s, 'Status codes: 200, 400 validation, 401 no / expired session, 403 wrong role or location, 404 not found (or not yours), 409 already resolved, 429 AI rate limit, 500.', { y: 6.55, h: 0.36, size: 10.5, color: H.dk2 });
 
   d.section('Security');
   s = content('Security design', null, 'Defence in depth: authentication, server-side authorisation, validation, safe output, and AI-specific controls.');
   await d.cards(s, [
-    { icon: 'FaKey', head: 'Authentication', color: H.dk2, body: ['bcrypt password hashes', 'JWT (HS256) that expires (8 h)', 'Generic login errors; equal timing'] },
+    { icon: 'FaKey', head: 'Authentication', color: H.dk2, body: ['bcrypt password hashes', 'JWT (HS256) that expires (8 h)', 'httpOnly, SameSite=Strict cookie (v1.4); token not stored in the browser', 'Generic login errors; equal timing'] },
     { icon: 'FaUserShield', head: 'Authorisation', color: '7B5CC4', body: ['Role + location checked on every request', 'resolveLocationScope in one place', 'Auth applied by route mount order'] },
     { icon: 'FaFilter', head: 'Input and output', color: '1F8FA0', body: ['Zod on every query and body', 'Body size cap; helmet headers; CORS', 'CSV formula injection neutralised'] },
     { icon: 'FaRobot', head: 'AI controls', color: 'C9801F', body: ['Model sees only permitted locations', 'Question treated as data, not instructions', 'Plain-text output; 20 requests / min'] },
   ], { cols: 4, bodySize: 12.5, h: 3.4 });
-  d.callout(s, 'Hardening before production (documented): httpOnly cookies instead of localStorage, a shared rate limiter, PostgreSQL instead of SQLite, HTTPS everywhere.', { y: 5.3, h: 0.75, color: 'C0453B' });
+  d.callout(s, 'Done in v1.4: httpOnly cookie session and an activity log of user actions. Still before production: a shared rate limiter, PostgreSQL instead of SQLite, HTTPS everywhere.', { y: 5.3, h: 0.75, color: 'C0453B' });
 
   s = content('GenAI design: grounded by construction', null, 'The model never decides which numbers to use. The server does, and the answer shows that data.');
   d.flow(s, [
@@ -115,7 +127,7 @@ module.exports = async function build() {
 
   d.section('User interface');
   s = content('UI design: layout and principles', null, 'Calm, data-first layout; colour always paired with an icon and text label.');
-  await d.shot(s, 'dashboard.png', 0.6, 1.6, 7.2, 4.5, 'Dashboard screen');
+  await d.shot(s, 'dashboard.png', 0.6, 1.6, 7.2, 4.5, 'Home screen');
   d.table(s, ['Principle', 'How it is applied'], [
     ['Data first', 'Slate page, white cards, one brand blue'],
     ['Colour has meaning', 'Green, amber, red, purple, always with icon + label'],
@@ -123,8 +135,9 @@ module.exports = async function build() {
     ['Consistency', '8 px spacing; 12 px card radius'],
     ['Accessible', 'WCAG 2.2 AA; keyboard; focus ring; labels'],
     ['Responsive', 'Sidebar becomes a drawer below tablet width'],
-  ], { x: 8.1, y: 1.6, w: 4.63, colW: [1.45, 3.18], rowH: 0.6, fontSize: 11 });
-  text(s, 'Dashboard grid: 6 KPI cards; trend (8 of 12 columns) + top 5 at risk (4); health by category (6) + stock by location (6).', { x: 0.6, y: 6.3, w: 12.13, h: 0.45, fontSize: 12, color: MUTED });
+    ['Navigation (v1.4)', 'Menu: Overview · Act · Admin (Admin for Planner, Ops Head only); logo links to Home'],
+  ], { x: 8.1, y: 1.6, w: 4.63, colW: [1.45, 3.18], rowH: 0.55, fontSize: 10.5 });
+  text(s, 'Home (v1.4, top to bottom): greeting + data freshness; 6 KPI cards; "Needs action today"; value trend (30 / 60 / 90 days) + top 5 at risk; health by category + stock by location (top 10, click to drill in); stock ageing; regions.', { x: 0.6, y: 6.2, w: 12.13, h: 0.6, fontSize: 11.5, color: MUTED });
 
   s = content('Screens and interaction states', null, 'Every data area has loading, empty, error and updating states.');
   await d.shot(s, 'inventory.png', 0.6, 1.6, 3.9, 2.45, 'Inventory screen');
@@ -146,9 +159,11 @@ module.exports = async function build() {
     ['Alerts synced by a job, 24 h cooldown after resolve', 'Alerts follow current stock without bouncing straight back'],
     ['Seeded simulation instead of random numbers', 'Charts, KPIs and days of cover agree; demos repeat exactly'],
     ['Inventory filtered in memory', 'Status needs cross-column arithmetic; fast at this size (SQL views later)'],
-    ['Code-split pages + error boundaries', '60% less JavaScript at login; no blank screen on a crash'],
+    ['Code-split pages + error boundaries', '58% less JavaScript at login; no blank screen on a crash'],
     ['Phase 2 sync: 15-minute incremental batch', 'Simpler and cheaper than streaming; idempotent upserts'],
-  ], { colW: [5.4, 6.73], rowH: 0.56, fontSize: 12.5 });
+    ['Transfers first, then purchase orders (v1.4)', 'Use surplus stock before buying; the PO draft orders only what transfers do not cover'],
+    ['Notifications fall back to an in-app outbox (v1.4)', 'Works with no email or webhook configured; nothing is lost'],
+  ], { colW: [5.4, 6.73], rowH: 0.5, fontSize: 12 });
 
   await d.criteria({
     entry: [

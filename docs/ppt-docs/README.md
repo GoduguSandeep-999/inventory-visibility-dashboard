@@ -28,8 +28,8 @@ An "SDLC phase tracker" in the top-right corner of every slide shows where the d
 | Document | Main contents |
 |---|---|
 | 01 Planning | Business problem, objectives O1–O7 with targets, scope in / out, deliverables, 8-week timeline, stakeholders (RACI), assumptions and top risks |
-| 02 Requirements | Personas and RBAC matrix, FR-01–FR-19 with status, NFRs with measures, KPI dictionary, stock status rules, 20 user stories, a worked Given / When / Then example, traceability |
-| 03 Design | Architecture diagram, technology stack, data model (ER), integrity rules, 16-endpoint API, security design, GenAI grounding design, UI layout and states, design decisions |
+| 02 Requirements | Personas and RBAC matrix, functional requirements with status (incl. the v1.4 additions), NFRs with measures, KPI dictionary (incl. days of inventory), stock status rules, user stories, a worked Given / When / Then example, traceability |
+| 03 Design | Architecture diagram, technology stack, data model (ER, 8 tables incl. `AuditLog` and `Notification`), integrity rules, 32-endpoint API, security design (httpOnly cookie session), GenAI grounding design, UI layout and states (Home, menu groups Overview / Act / Admin), design decisions |
 | 04 Development | Build summary, weekly increments as delivered, repository structure, coding standards, request flow, feature screenshots, configuration, version control |
 | 05 Testing | Results at a glance (with chart of tests per file), strategy, functional, RBAC and edge-case tests, reconciliation (with chart), defect summary, UAT readiness |
 | 06 Deployment | Honest deployment status, target architecture, environments, first-deployment steps, update procedure, go-live checklist, backup and rollback |
@@ -38,9 +38,9 @@ An "SDLC phase tracker" in the top-right corner of every slide shows where the d
 
 ## Sources
 
-Every figure comes from the project's own documents and a live check on 15 Dec 2026 (v1.3.0 data: 18 locations, 180 products, 2,241 stock lines; SDLC pack v1.3, decks dated 15 Dec 2026):
+Every figure comes from the project's own documents and a live check on 15 Dec 2026 (v1.4.0 data: 18 locations, 180 products, 2,264 stock lines, ₹5.54 Cr stock value; SDLC pack v1.4, decks dated 15 Dec 2026):
 `docs/deliverables/01`–`09` and `02a`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`,
-`docs/REVIEW_CHECKLIST.md`, the code, and `npm test` (203 tests: 157 server + 46 client, all passing).
+`docs/REVIEW_CHECKLIST.md`, the code, and `npm test` (313 tests: 219 server + 94 client, all passing).
 
 **Before submitting:** fill in the reviewer names shown as `[Mentor name]`, `[Manager name]` and `[Name]`
 on the document control and approval slides.

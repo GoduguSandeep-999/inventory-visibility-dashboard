@@ -23,32 +23,32 @@ module.exports = async function build() {
   let s = content('Executive summary', null, 'One sentence: a secure, tested dashboard that gives every role one trusted view of stock, with grounded AI explanations.');
   d.stats(s, [
     { value: '7 / 7', label: 'charter objectives met', color: '2E9E6B' },
-    { value: '17 / 20', label: 'user stories built (3 agreed Phase 2)' },
-    { value: '203', label: 'automated tests, all passing', color: H.dk2 },
+    { value: '18 / 20', label: 'user stories built (PDF added in v1.4; 2 open)' },
+    { value: '313', label: 'automated tests, all passing', color: H.dk2 },
     { value: '0%', label: 'reconciliation variance (29 checks)', color: '2E9E6B' },
   ], { h: 1.45 });
   text(s, [
     { text: 'Problem. ', options: { bold: true, color: H.dk2 } },
     { text: 'Operations had no single, trusted view of stock across warehouses and stores, so shortages were found late and overstock went unnoticed.', options: { color: H.dk1, breakLine: true } },
     { text: 'Delivered. ', options: { bold: true, color: H.dk2 } },
-    { text: 'A web application covering 18 locations and 180 SKUs with dashboard, inventory explorer, product drill-down, automatic alerts, role-based access and a GenAI assistant that uses only company data.', options: { color: H.dk1, breakLine: true } },
+    { text: 'A web application covering 18 locations and 180 SKUs with a Home page, inventory explorer, product drill-down, automatic alerts, role-based access and a GenAI assistant that uses only company data. Release v1.4.0 added transfers, purchase-order drafts, reports, stock import, alert notifications, an activity log and a region filter.', options: { color: H.dk1, breakLine: true } },
     { text: 'Status. ', options: { bold: true, color: H.dk2 } },
     { text: 'Built, tested and documented; production build verified. Waiting on UAT, Finance KPI sign-off and a company server.', options: { color: H.dk1 } },
-  ], { x: 0.6, y: 3.35, w: 7.3, h: 3.4, fontSize: 14, paraSpaceAfter: 10 });
-  s.addChart(pres.charts.DOUGHNUT, [{ name: 'Requirements', labels: ['Built', 'Partly built', 'Phase 2'], values: [15, 2, 2] }], {
+  ], { x: 0.6, y: 3.35, w: 7.3, h: 3.4, fontSize: 13, paraSpaceAfter: 8 });
+  s.addChart(pres.charts.DOUGHNUT, [{ name: 'Requirements', labels: ['Built', 'Partly built', 'Phase 2'], values: [26, 1, 1] }], {
     x: 8.2, y: 3.3, w: 4.53, h: 3.45, holeSize: 55, chartColors: ['2E9E6B', 'C9801F', '6B7A99'],
     showPercent: false, showValue: true, dataLabelColor: 'FFFFFF', dataLabelFontSize: 13, dataLabelFontBold: true,
-    showLegend: true, legendPos: 'b', legendFontSize: 11, showTitle: true, title: '19 functional requirements', titleFontSize: 12, titleColor: '1E2761', ...chartText,
+    showLegend: true, legendPos: 'b', legendFontSize: 11, showTitle: true, title: '28 functional requirements', titleFontSize: 12, titleColor: '1E2761', ...chartText,
   });
 
   d.section('Results');
   s = content('Objectives: planned vs achieved', null, 'Each charter objective checked against its target.');
   d.table(s, ['#', 'Objective', 'Target', 'Achieved', 'Result'], [
-    ['O1', 'One view across all locations', '6 locations, 60 SKUs', '18 / 18 locations, 180 / 180 SKUs (2,241 stock lines)', 'Met'],
-    ['O2', 'Detect problems automatically', '100% by rule', '649 active alerts from rules; rules unit-tested at boundaries', 'Met'],
-    ['O3', 'Numbers everyone can trust', '0% variance', '29 / 29 checks at 0 variance', 'Met'],
-    ['O4', 'Role-appropriate access', '0 leaks', '10 RBAC tests pass; enforced on the server', 'Met'],
-    ['O5', 'Faster reporting', 'Under 1 minute', 'One-click CSV of any filtered view', 'Met'],
+    ['O1', 'One view across all locations', '6 locations, 60 SKUs', '18 / 18 locations, 180 / 180 SKUs (2,264 stock lines)', 'Met'],
+    ['O2', 'Detect problems automatically', '100% by rule', '595 active alerts from rules; rules unit-tested at boundaries', 'Met'],
+    ['O3', 'Numbers everyone can trust', '0% variance', '29 / 29 checks at 0 variance (re-run on v1.4 data)', 'Met'],
+    ['O4', 'Role-appropriate access', '0 leaks', '12 RBAC tests pass; enforced on the server', 'Met'],
+    ['O5', 'Faster reporting', 'Under 1 minute', 'One-click CSV or Excel; one-page report to print or PDF', 'Met'],
     ['O6', 'Grounded GenAI insight', 'Shows data used', '"Based on N items" panel; grounding tests', 'Met'],
     ['O7', 'Usable by everyone', 'WCAG 2.2 AA', '0 axe violations; 375 px to 1440 px', 'Met'],
   ], { colW: [0.6, 3.0, 2.0, 5.23, 1.3], rowH: 0.62, fontSize: 12.5, statusCols: [4] });
@@ -56,14 +56,14 @@ module.exports = async function build() {
   s = content('Schedule, scope and quality', null, 'Delivered in the planned 8 weeks with the agreed scope.');
   await d.cards(s, [
     { icon: 'FaCalendarCheck', head: 'Schedule', color: '2E9E6B', body: ['Delivered within the planned 8 weeks', 'Week 8 used as planned for QA, docs and handover', 'Week 7 amber: AI key and Finance review were outside the team'] },
-    { icon: 'FaClipboardCheck', head: 'Scope', color: '3E7CD8', body: ['All in-scope features delivered', 'Phase 2 items unchanged from the charter', 'In / out of scope list unchanged at closure'] },
-    { icon: 'FaMedal', head: 'Quality', color: H.dk2, body: ['203 / 203 tests; 0 accessibility violations', '11 bugs logged, 10 fixed, 0 P0 / P1 open', 'Fresh-machine install verified'] },
-  ], { cols: 3, h: 3.0, bodySize: 14.5 });
+    { icon: 'FaClipboardCheck', head: 'Scope', color: '3E7CD8', body: ['All in-scope features delivered', 'v1.4 delivered several Phase 2 items early: PDF and Excel export, PO drafts, notifications, audit trail, region filter', 'Still Phase 2: ERP / WMS, hosting, PostgreSQL, forecasting'] },
+    { icon: 'FaMedal', head: 'Quality', color: H.dk2, body: ['313 / 313 tests; 0 accessibility violations', '11 bugs logged, 10 fixed, 0 P0 / P1 open', 'Fresh-machine install verified'] },
+  ], { cols: 3, h: 3.0, bodySize: 13 });
   d.callout(s, 'Budget: no direct cost in the current setup (local hosting, offline AI by default). Claude usage is optional and metered per request, limited to 20 per user per minute.', { y: 4.85, h: 0.8, size: 13.5 });
 
   s = content('Deliverables register', null, 'Everything handed over, where to find it, and its SDLC phase.');
   d.table(s, ['Deliverable', 'Location', 'Phase', 'Status'], [
-    ['Working application (client, API, database, AI)', 'GitHub repository (private)', 'Development', 'Done'],
+    ['Working application v1.4.0 (client, API, database, AI)', 'GitHub repository (private); CHANGELOG.md', 'Development', 'Done'],
     ['Project charter', 'deliverables/01, ppt-docs/01', 'Planning', 'Done'],
     ['SRS, KPI dictionary, user stories', 'deliverables/02, 02a, ppt-docs/02', 'Requirements', 'Done'],
     ['Architecture, API, AI, data dictionary, UI spec', 'docs/, deliverables/03, 04, ppt-docs/03', 'Design', 'Done'],
@@ -78,13 +78,13 @@ module.exports = async function build() {
   d.section('Impact');
   s = content('Impact: shown now, measured after rollout', null, 'Business targets are proposals; baselines are needed from Operations.');
   await d.cards(s, [
-    { icon: 'FaEye', head: 'One view', body: '2,241 stock lines across 18 locations in one screen, filtered by role.' },
-    { icon: 'FaBell', head: 'Problems surface', body: '649 active alerts raised by rules, ranked by severity.' },
-    { icon: 'FaBolt', head: 'Reports in seconds', body: 'Any filtered view to CSV in one click.' },
-    { icon: 'FaLightbulb', head: 'Faster decisions', body: 'Sugar 1kg: out of stock at Delhi while Mumbai holds surplus; 2,700 units suggested.' },
-  ], { cols: 4, h: 2.15, bodySize: 12.5, iconSize: 0.48, headSize: 14 });
+    { icon: 'FaEye', head: 'One view', body: '2,264 stock lines across 18 locations in one screen, filtered by role and region.' },
+    { icon: 'FaBell', head: 'Problems surface', body: '595 active alerts raised by rules, ranked by severity; High ones can be emailed.' },
+    { icon: 'FaBolt', head: 'Reports in seconds', body: 'Any filtered view to CSV or Excel in one click; PO draft by supplier.' },
+    { icon: 'FaLightbulb', head: 'Faster decisions', body: 'Sugar 1kg: out at Chennai T. Nagar, overstock at Nagpur Sitabuldi; app suggests a 205-unit transfer, PO draft orders the other 290.' },
+  ], { cols: 4, h: 2.15, bodySize: 11.5, iconSize: 0.48, headSize: 14 });
   d.table(s, ['Business metric', 'How to measure', 'Proposed target'], [
-    ['Stockout rate', 'Out-of-stock items / all items (demo today: 5.4%)', '30% lower within 3 months'],
+    ['Stockout rate', 'Out-of-stock items / all items (demo today: 117 / 2,264 = 5.2%)', '30% lower within 3 months'],
     ['Time to produce a stock report', 'Minutes, before vs after', 'From about 2 hours to under 5 minutes'],
     ['Overstock value', 'Value above max stock', '20% lower within 6 months'],
     ['Time from Low to reorder', 'Alert created to resolved', 'Under 1 working day'],
@@ -95,12 +95,12 @@ module.exports = async function build() {
     ['R-01', 'No access to real ERP / WMS data', 'Accepted; integration designed for Phase 2', 'Business owner'],
     ['R-03', 'KPI definitions disputed', 'Open: Finance review of the KPI dictionary', 'Finance'],
     ['R-04', 'AI invents numbers', 'Mitigated: grounding by design and by test', '-'],
-    ['R-07', 'Stale data unnoticed', 'Open (Phase 2): sync log and stale-data banner', 'Maintainer'],
+    ['R-07', 'Stale data unnoticed', 'Open (Phase 2): sync log; "Data updated N min ago" shown on Home since v1.4', 'Maintainer'],
     ['R-08', 'SQLite limits at scale', 'Open: move to PostgreSQL before production', 'Maintainer'],
     ['R-10', 'Secrets leaked', 'Mitigated: .env ignored; no secrets in repo', '-'],
-    ['R-11', 'Token in browser storage', 'Open: httpOnly cookies before production', 'Maintainer'],
+    ['R-11', 'Token in browser storage', 'Mitigated (v1.4): httpOnly, SameSite=Strict cookie', '-'],
     ['R-13', 'Key-person dependency', 'Mitigating: full documentation pack + handover', 'Sponsor'],
-    ['R-14', 'Package vulnerabilities', 'Mitigated: upgraded; re-check at handover', 'Maintainer'],
+    ['R-14', 'Package vulnerabilities', 'Mitigated: upgraded; 1 moderate uuid advisory via exceljs, not reachable; re-check at handover', 'Maintainer'],
   ], { colW: [0.8, 3.6, 5.53, 2.2], rowH: 0.52, fontSize: 12.5, statusCols: [2] });
 
   d.section('Lessons learned');
@@ -111,16 +111,18 @@ module.exports = async function build() {
     { icon: 'FaGraduationCap', head: 'Carry forward', color: '3E7CD8', body: ['Write acceptance criteria before building', 'Keep docs updated with each feature', 'Treat accessibility as a test, not a review', 'Deterministic data makes demos and tests repeatable'] },
   ], { cols: 3, bodySize: 15 });
 
-  s = content('Phase 2 roadmap', null, 'Ordered by business value. Effort: S small, M medium, L large.');
+  s = content('Phase 2 roadmap', null, 'Ordered by business value. Effort: S small, M medium, L large. Items delivered in v1.4 have been removed from the list.');
   d.table(s, ['Priority', 'Item', 'Value', 'Effort'], [
     ['1', 'ERP / WMS integration: 15-min incremental sync, validation, sync log, stale-data banner', 'Real, current data', 'L'],
     ['2', 'Deploy to a company server with HTTPS, backups, monitoring', 'Real users', 'M'],
-    ['3', 'Audit trail and email / Slack alert notifications', 'Accountability; faster response', 'M'],
-    ['4', 'DIO, stockout rate, slow-moving aging; region filter; date range', 'Complete KPI set', 'S-M'],
-    ['5', 'PDF export; purchase-order draft from suggested reorder', 'Less manual work', 'M'],
+    ['3', 'PostgreSQL and a shared rate limiter', 'Multi-user scale', 'M'],
+    ['4', 'Finance sign-off of the KPI formulas and thresholds', 'Trusted KPIs', 'S'],
+    ['5', 'Live Claude answers (company API key, cost limits)', 'Richer AI answers', 'S'],
     ['6', 'Demand forecasting to set reorder points', 'Fewer stockouts and less overstock', 'L'],
     ['7', 'AI: model picks the intent from a fixed list; follow-up questions', 'Better understanding', 'M'],
-  ], { colW: [1.1, 6.6, 3.33, 1.1], rowH: 0.6, fontSize: 12.5 });
+    ['8', 'Backorder tracking; custom date range', 'Complete the remaining requirements', 'M'],
+  ], { colW: [1.1, 6.6, 3.33, 1.1], rowH: 0.5, fontSize: 12.5 });
+  d.callout(s, 'Delivered early in v1.4: email / webhook alert notifications, purchase-order drafts, audit trail (Activity log), PDF (print) and Excel export, stock ageing and DIO, region filter, transfers and stock import.', { y: 6.15, h: 0.65, size: 12, color: '2E9E6B' });
 
   d.section('Closure');
   s = content('Open items at closure', null, 'Items that do not block closure but need an owner.');
@@ -130,6 +132,7 @@ module.exports = async function build() {
     ['3', 'Provision company server and complete go-live checklist', 'IT operations', '[Date]'],
     ['4', 'Handover session and maintainer setup', 'Maintainer + author', '[Date]'],
     ['5', 'Decide Phase 2 scope and priority', 'Sponsor', '[Date]'],
+    ['6', 'Choose the alert notification channel (email or webhook) and recipients', 'Business owner', '[Date]'],
   ], { colW: [0.6, 7.0, 2.9, 1.63], rowH: 0.62, fontSize: 13 });
 
   await d.criteria({

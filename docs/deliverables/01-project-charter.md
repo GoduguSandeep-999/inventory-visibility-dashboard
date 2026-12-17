@@ -33,7 +33,7 @@ flags problems automatically, and uses a GenAI assistant to summarise the situat
 | O2 | Detect shortages and overstock automatically | Items whose status triggers an alert, checked against the rules | 100% (verified by automated tests) |
 | O3 | Numbers everyone can trust | Dashboard totals vs direct database queries (reconciliation) | 0% variance |
 | O4 | Role-appropriate access | Store Managers see only their own location | Enforced by the API on every request; 0 leaks in tests |
-| O5 | Faster reporting | Time to produce a filtered stock report | Under 1 minute (CSV export of any filtered view) |
+| O5 | Faster reporting | Time to produce a filtered stock report | Under 1 minute (CSV or Excel export of any filtered view; printable report since v1.4) |
 | O6 | Plain-English insight (GenAI) | AI answers that cite only real data | Every answer shows the data used; tests check named items exist in it |
 | O7 | Usable by everyone | Accessibility and responsiveness | WCAG 2.2 AA automated checks: 0 violations; works on desktop, tablet, phone |
 
@@ -49,6 +49,20 @@ flags problems automatically, and uses a GenAI assistant to summarise the situat
 | Role-based access: Inventory Planner, Store Manager, Operations Head | Single sign-on (SSO), user administration screens |
 | Demo data: 18 locations (5 warehouses, 13 stores), 180 products, 90 days of movements | Physical stock counts (needed for an Inventory Accuracy KPI) |
 | Automated tests, accessibility checks, technical and user documentation | Production hosting, monitoring and backups (documented, not set up) |
+
+**Scope update (v1.4.0, 15 Dec 2026).** Three Phase 2 candidates above were pulled into scope once the
+core was stable, because they turn "seeing problems" into "acting on them":
+
+- **Print / save as PDF**: a one-page stock report (Reports page) printed through the browser.
+- **Purchase-order drafts** (not live purchase orders): draft orders grouped by supplier, minus what
+  suggested stock **transfers** between locations already cover, downloadable as Excel or CSV.
+- **Alert notifications** by email (SMTP) or a Slack / Teams-style chat webhook, with an in-app outbox
+  when neither is configured. SMS / WhatsApp are not built.
+
+Also added in v1.4: a Home page with a "Needs action today" panel, stock import from CSV / Excel
+(preview, then apply), an activity log, a region filter and Excel export. Still out of scope (they need
+accounts or people outside the project): hosting with HTTPS, PostgreSQL, Finance sign-off of the KPI
+formulas and live Claude answers.
 
 ## 4. Deliverables
 
@@ -66,7 +80,7 @@ flags problems automatically, and uses a GenAI assistant to summarise the situat
 | Week | Milestone | Exit criteria |
 |---|---|---|
 | 1 | Kick-off, charter, requirements; project setup | Charter and SRS reviewed; repo runs `npm run dev` and `npm test` |
-| 2 | Database schema and realistic seed data | 2,241 inventory items (warehouses stock every product, each store its own range) and 90 days of movements load with one command |
+| 2 | Database schema and realistic seed data | 2,264 inventory items (warehouses stock every product, each store its own range) and 90 days of movements load with one command |
 | 3 | Backend API, login, role-based access, API tests | All endpoints documented and tested; Managers restricted to their store |
 | 4 | Design system and app shell (login, layout, components) | Reusable components catalogued; works on desktop and mobile |
 | 5 | Dashboard, Inventory explorer, Product detail | Pages working on real data; CSV export |

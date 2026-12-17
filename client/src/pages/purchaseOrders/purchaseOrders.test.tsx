@@ -7,7 +7,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PurchaseOrderDraft } from '../../api/purchaseOrders';
-import { callsTo, jsonResponse, renderPage } from '../reports/pageTestUtils';
+import { callsTo, jsonResponse, expectAccessible, renderPage } from '../reports/pageTestUtils';
 import { PurchaseOrdersPage } from './PurchaseOrdersPage';
 
 const DRAFT: PurchaseOrderDraft = {
@@ -52,6 +52,7 @@ describe('PurchaseOrdersPage', () => {
     expect(screen.getByText('₹61.8K')).toBeInTheDocument();
     expect(screen.getByText(/already covered by suggested transfers are excluded/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Order lines for Agro Foods Ltd' })).toBeInTheDocument();
+    await expectAccessible();
   });
 
   it('downloads Excel and CSV for the same filters', async () => {

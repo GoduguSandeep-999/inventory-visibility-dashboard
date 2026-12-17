@@ -30,37 +30,42 @@ module.exports = async function build() {
     ['Dashboard, inventory, product, export, AI', 'All / chosen location', 'Own location', 'All / chosen location'],
     ['Acknowledge alert', 'Yes', 'Yes (own location)', 'Yes'],
     ['Resolve alert', 'Yes', 'No', 'Yes'],
-  ], { y: 4.8, colW: [4.13, 2.6, 2.8, 2.6], rowH: 0.38, fontSize: 12 });
+    ['Approve transfers; import; Admin pages (v1.4)', 'Yes', 'No (sees own-store suggestions)', 'Yes'],
+  ], { y: 4.8, colW: [4.13, 2.6, 2.8, 2.6], rowH: 0.35, fontSize: 12 });
 
   d.section('Functional requirements');
-  s = content('Functional requirements (FR-01 to FR-19)', null, '15 built, 2 partly built, 2 agreed as Phase 2 in the charter.');
+  s = content('Functional requirements (FR-01 to FR-28)', null, '26 built, 1 partly built, 1 Phase 2. FR-20 to FR-28 were added in v1.4; FR-13 (PDF) and FR-18 (region filter) were completed in v1.4.');
   d.table(s, ['ID', 'Requirement', 'Status', 'ID', 'Requirement', 'Status'], [
-    ['FR-01', 'Sign in; sessions expire (8 h)', 'Built', 'FR-11', 'Acknowledge / resolve with role rules', 'Built'],
-    ['FR-02', 'Multi-location stock: on hand, reserved, available', 'Built', 'FR-12', 'CSV export of the filtered view', 'Built'],
-    ['FR-03', 'Status: Healthy, Low, Out of stock, Overstock', 'Built', 'FR-13', 'PDF export', 'Phase 2'],
-    ['FR-04', '6 KPI cards with change vs 30 days', 'Built', 'FR-14', 'Backorder tracking', 'Phase 2'],
-    ['FR-05', 'Trend, category and location charts', 'Built', 'FR-15', 'AI daily summary', 'Built'],
-    ['FR-06', 'Top 5 at-risk items with actions', 'Built', 'FR-16', 'AI questions answered from system data', 'Built'],
-    ['FR-07', 'SKU search by name or code', 'Built', 'FR-17', '"Review before acting" label on AI output', 'Built'],
-    ['FR-08', 'Filter, sort, paginate', 'Built', 'FR-18', 'Region filter', 'Partial'],
-    ['FR-09', 'Product drill-down, days of cover, reorder qty', 'Built', 'FR-19', 'Custom date-range filter', 'Partial'],
-    ['FR-10', 'Automatic stock alerts (every 5 min)', 'Built', '', '', ''],
-  ], { colW: [0.75, 4.05, 1.1, 0.75, 4.33, 1.15], rowH: 0.47, fontSize: 11.5, statusCols: [2, 5] });
+    ['FR-01', 'Sign in; sessions expire (8 h)', 'Built', 'FR-15', 'AI daily summary', 'Built'],
+    ['FR-02', 'Multi-location stock: on hand, reserved, available', 'Built', 'FR-16', 'AI questions answered from system data', 'Built'],
+    ['FR-03', 'Status: Healthy, Low, Out of stock, Overstock', 'Built', 'FR-17', '"Review before acting" label on AI output', 'Built'],
+    ['FR-04', '6 KPI cards with change vs 30 days', 'Built', 'FR-18', 'Region filter (North / South / East / West / Central)', 'Built v1.4'],
+    ['FR-05', 'Trend, category and location charts', 'Built', 'FR-19', 'Custom date range (30 / 60 / 90-day switch today)', 'Partial'],
+    ['FR-06', 'Top 5 at-risk items with actions', 'Built', 'FR-20', 'Home page with "Needs action today" (added v1.4)', 'Built v1.4'],
+    ['FR-07', 'SKU search by name or code', 'Built', 'FR-21', 'Suggested transfers; approve updates stock (added v1.4)', 'Built v1.4'],
+    ['FR-08', 'Filter, sort, paginate', 'Built', 'FR-22', 'Purchase-order draft by supplier, Excel / CSV (added v1.4)', 'Built v1.4'],
+    ['FR-09', 'Product drill-down, days of cover, reorder qty', 'Built', 'FR-23', 'Reports: Print / Save as PDF (added v1.4)', 'Built v1.4'],
+    ['FR-10', 'Automatic stock alerts (every 5 min)', 'Built', 'FR-24', 'Import stock from CSV / Excel with preview (added v1.4)', 'Built v1.4'],
+    ['FR-11', 'Acknowledge / resolve with role rules', 'Built', 'FR-25', 'Alert notifications: email, webhook or outbox (added v1.4)', 'Built v1.4'],
+    ['FR-12', 'CSV and Excel export of the filtered view', 'Built', 'FR-26', 'Activity log of user actions (added v1.4)', 'Built v1.4'],
+    ['FR-13', 'PDF export (Reports page: Print / Save as PDF)', 'Built v1.4', 'FR-27', 'Stock ageing: DIO, value in slow stock (added v1.4)', 'Built v1.4'],
+    ['FR-14', 'Backorder tracking', 'Phase 2', 'FR-28', 'Regions summary, click to filter (added v1.4)', 'Built v1.4'],
+  ], { colW: [0.72, 3.88, 1.05, 0.72, 4.66, 1.1], rowH: 0.35, fontSize: 10.5, statusCols: [2, 5] });
 
   s = content('Non-functional requirements', null, 'Each NFR states how it is measured.');
   d.table(s, ['ID', 'Category', 'Requirement', 'Measured by', 'Status'], [
     ['NFR-01', 'Data freshness', 'Current data on load; Refresh; "updated X ago"', 'Cache 30 s; alerts every 5 min', 'Built'],
-    ['NFR-03', 'Performance: load', 'Login screen loads quickly', 'Main bundle 83 kB compressed', 'Built'],
-    ['NFR-04', 'Performance: API', 'Inventory < 200 ms; KPIs < 1.5 s', 'Measured ~97 ms and ~0.53 s', 'Built'],
-    ['NFR-05', 'Security: login', 'Hashed passwords; expiring tokens; generic errors', 'bcrypt; JWT HS256', 'Built'],
+    ['NFR-03', 'Performance: load', 'Login screen loads quickly', 'Main bundle 86 kB compressed', 'Built'],
+    ['NFR-04', 'Performance: API', 'Inventory < 200 ms; KPIs < 1.5 s', 'Measured ~74 ms and ~0.42 s', 'Built'],
+    ['NFR-05', 'Security: login', 'Hashed passwords; expiring tokens; generic errors', 'bcrypt; JWT HS256 in httpOnly cookie', 'Built'],
     ['NFR-06', 'Security: access', 'Role and location checks on every request', 'API tests for forbidden cases', 'Built'],
     ['NFR-07', 'Security: input', 'All input validated; one error format', 'Zod; { error: { code, message } }', 'Built'],
     ['NFR-08', 'AI cost / abuse', 'Per-user AI rate limit', '20 requests per minute', 'Built'],
-    ['NFR-09', 'Audit logging', 'Who acknowledged / resolved, and when', 'Timestamps only today', 'Partial'],
+    ['NFR-09', 'Audit logging', 'Who did what, and when', 'Activity log (AuditLog table), v1.4', 'Built'],
     ['NFR-10', 'Accessibility', 'WCAG 2.2 AA', 'axe: 0 violations, in npm test', 'Built'],
     ['NFR-11', 'Responsiveness', 'Desktop, tablet and phone', '1440, 1100, 768, 375 px', 'Built'],
     ['NFR-12', 'Reliability: AI', 'Works with no key; falls back if LLM fails', 'Tested', 'Built'],
-    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '203 tests; strict TypeScript', 'Built'],
+    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '313 tests; strict TypeScript', 'Built'],
   ], { colW: [0.95, 1.95, 4.2, 3.73, 1.3], rowH: 0.41, fontSize: 11.5, statusCols: [4] });
 
   d.section('KPI dictionary');
@@ -71,11 +76,13 @@ module.exports = async function build() {
     ['Low-stock items', '0 < available <= reorder point', 'High if available <= half the reorder point'],
     ['Out-of-stock items', 'Available = 0', 'Always High'],
     ['Overstock items', 'On hand > max stock', 'Medium if > 1.5 x max, else Low'],
-    ['Inventory turnover', 'COGS in 30 days / average daily stock value x 365 / 30', 'Investigate if < 8 times a year (now 20.5)'],
+    ['Inventory turnover', 'COGS in 30 days / average daily stock value x 365 / 30', 'Investigate if < 8 times a year (now 17)'],
     ['Days of cover', 'Available / average daily units sold (30 days)', '7 days or less = at risk'],
     ['Suggested reorder', 'If low: max - available, in packs of 5 (min 5)', '-'],
-    ['Stockout rate', 'Out-of-stock items / all items x 100', 'Investigate if > 3% (now 5.4%)'],
-  ], { colW: [2.4, 5.6, 4.13], rowH: 0.5, fontSize: 12 });
+    ['Stockout rate', 'Out-of-stock items / all items x 100', 'Investigate if > 3% (now 117 / 2,264 = 5.2%)'],
+    ['Days of inventory (DIO), added v1.4', 'Stock value / (COGS in 30 days / 30)', 'Review if rising (now 20.4 days)'],
+    ['Value tied up in slow stock, added v1.4', 'Stock value of items with > 90 days of cover or no sales in 30 days', 'Review monthly (now ₹76,06,172, 13.7%)'],
+  ], { colW: [2.9, 5.1, 4.13], rowH: 0.43, fontSize: 11.5 });
 
   s = content('Stock status rules (checked in this order)', null, 'Status is calculated, never stored, so it cannot go out of date. The same rule feeds every page, the alerts and the AI.');
   const rules = [
@@ -93,8 +100,8 @@ module.exports = async function build() {
   s = content('User stories: 20 stories in 7 epics', null, 'Each story has a priority, a linked FR, Given / When / Then acceptance criteria and the tests that prove it.');
   d.stats(s, [
     { value: '20', label: 'user stories with acceptance criteria' },
-    { value: '17', label: 'built and tested', color: '2E9E6B' },
-    { value: '3', label: 'Phase 2 (PDF, backorders, region / date range)', color: 'C9801F' },
+    { value: '18', label: 'built and tested (PDF export added in v1.4)', color: '2E9E6B' },
+    { value: '2', label: 'open: backorders (Phase 2); custom date range (region filter built v1.4)', color: 'C9801F' },
     { value: '106', label: 'test references, all verified to exist', color: H.dk2 },
   ], { h: 1.4 });
   d.table(s, ['Epic', 'Stories', 'Examples'], [
@@ -104,8 +111,9 @@ module.exports = async function build() {
     ['D  Alerts', 'US-10 to US-12', 'Automatic alerts; acknowledge; resolve without it bouncing back'],
     ['E  AI Insights', 'US-14 to US-16', 'Daily summary; ask in plain English; answer even if the AI fails'],
     ['F  Quality for every user', 'US-17', 'Use with a keyboard or screen reader'],
-    ['G  Phase 2', 'US-18 to US-20', 'PDF export; backorders; region and custom date range'],
-  ], { y: 3.25, colW: [3.0, 2.6, 6.53], rowH: 0.47, fontSize: 12 });
+    ['G  Phase 2 candidates', 'US-18 to US-20', 'PDF export (built v1.4); backorders; region (built v1.4) and custom date range'],
+    ['v1.4 additions', 'FR-20 to FR-28', 'Home, transfers, PO drafts, reports, import, notifications, activity log, ageing, regions'],
+  ], { y: 3.25, colW: [3.0, 2.6, 6.53], rowH: 0.4, fontSize: 12 });
 
   s = content('Example story with acceptance criteria', null, 'Acceptance criteria are written so a reviewer can check them by hand, and each one is also covered by a named automated test.');
   d.card(s, 0.6, 1.6, 12.13, 1.05, { name: 'Story card', fill: 'F6F8FD' });
@@ -141,8 +149,10 @@ module.exports = async function build() {
     ['FR-12 CSV export', 'US-13', 'inventory.api.test, calculations.test (injection)', 'Built'],
     ['FR-15 to FR-17 AI', 'US-14 to US-16', 'ai.test, ai.api.test, ai.test.tsx', 'Built'],
     ['NFR-10 Accessibility', 'US-17', 'a11y.test.tsx (axe)', 'Built'],
-    ['FR-13, FR-14, FR-18, FR-19', 'US-18 to US-20', 'Not yet tested', 'Phase 2'],
-  ], { colW: [3.3, 2.0, 5.33, 1.5], rowH: 0.43, fontSize: 12, statusCols: [3] });
+    ['FR-13 PDF, FR-18 Region', 'US-18, US-20', 'reports.test.tsx, analytics.api.test, inventory.api.test', 'Built'],
+    ['FR-20 to FR-28 (added v1.4)', '-', 'transfers, purchaseOrders, import, notifications, audit .api.test; page tests', 'Built'],
+    ['FR-14 Backorders, FR-19 Date range', 'US-19, US-20', 'Not yet tested', 'Partial'],
+  ], { colW: [3.3, 2.0, 5.33, 1.5], rowH: 0.37, fontSize: 11.5, statusCols: [3] });
 
   await d.criteria({
     entry: [

@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgingReport } from '../../api/analytics';
 import type { DashboardKpis, InventoryRow } from '../../lib/types';
-import { callsTo, jsonResponse, renderPage } from './pageTestUtils';
+import { callsTo, jsonResponse, expectAccessible, renderPage } from './pageTestUtils';
 import { ReportsPage } from './ReportsPage';
 
 const kpi = (value: number) => ({ value, previous: value, change: 0, changePercent: 0 });
@@ -64,6 +64,7 @@ describe('ReportsPage', () => {
     expect(screen.getByText('₹8.5 L')).toBeInTheDocument();
     expect(screen.getAllByText('All locations · South region').length).toBeGreaterThan(0);
     expect(String(callsTo(fetchMock, '/dashboard/kpis')[0][0])).toContain('region=South');
+    await expectAccessible();
 
     await userEvent.click(screen.getByRole('button', { name: 'Print / Save as PDF' }));
     expect(print).toHaveBeenCalled();

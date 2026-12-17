@@ -1,4 +1,4 @@
-// Builds the step-by-step "how to run the app" guide (13 slides), in the same style as
+// Builds the step-by-step "how to run the app" guide (15 slides), in the same style as
 // the final presentation v2 (navy + blue, Century Schoolbook headings).
 // Rebuild: in a folder with pptxgenjs, sharp, react@18, react-dom@18 and react-icons installed, run
 //   NODE_PATH=<that folder>/node_modules PPTX_SKILL=<pptx skill folder> node docs/presentation/build-run-guide.js
@@ -38,7 +38,7 @@ const I = {
   play: Fa.FaPlay, signin: Fa.FaSignInAlt, compass: Fa.FaCompass, mobile: Fa.FaMobileAlt,
   robot: Fa.FaRobot, vial: Fa.FaVial, wrench: Fa.FaWrench, check: Fa.FaCheckCircle,
   info: Fa.FaInfoCircle, warn: Fa.FaExclamationTriangle, stop: Fa.FaStopCircle, key: Fa.FaKey,
-  clock: Fa.FaClock,
+  clock: Fa.FaClock, bell: Fa.FaBell,
 };
 for (const [k, v] of Object.entries(I)) if (!v) throw new Error(`Missing icon ${k}`);
 
@@ -156,7 +156,7 @@ async function iconData(Icon, hex, px = 256) {
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
   text(s, 'GenAI Internship  ·  Run guide  ·  15 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'Commands are for Windows PowerShell. On macOS or Linux, type npm instead of npm.cmd.', { x: 0.8, y: 6.55, w: 10, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
-  s.addNotes('This guide walks through running the Inventory Visibility Dashboard on a Windows computer: six steps from installing Node.js to signing in, then optional extras such as opening it on a phone, switching on Claude, and running the tests.');
+  s.addNotes('This guide walks through running the Inventory Visibility Dashboard on a Windows computer: six steps from installing Node.js to signing in, then optional extras such as opening it on a phone, switching on Claude, sending alert notifications, and running the tests. If you already ran version 1.3, the guide also says what to repeat after upgrading to 1.4.');
 
   // ================= 2. Overview =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -187,8 +187,8 @@ async function iconData(Icon, hex, px = 256) {
   card(s, 8.5, 4.65, 4.25, 2.15, { fill: H.lt2, name: 'Time card' });
   await glyph(s, I.clock, H.accent2, 8.8, 4.88, 0.42, 'Time');
   text(s, 'Steps 1 to 3 happen once per computer.', { x: 9.4, y: 4.85, w: 3.2, h: 0.5, fontSize: 14.5, bold: true, color: C.text2, valign: 'middle' });
-  text(s, 'After that, starting the app is just step 2 + step 5: open PowerShell in the folder and run npm.cmd run dev.', { x: 8.8, y: 5.5, w: 3.75, h: 1.2, fontSize: 13.5 });
-  s.addNotes('The whole setup is six steps. Steps one to three happen only once per computer. After that, starting the app is just opening PowerShell in the project folder and running npm.cmd run dev.');
+  text(s, 'After that, starting the app is just step 2 + step 5. Upgrading from 1.3? Repeat steps 3 and 4, then sign in again.', { x: 8.8, y: 5.45, w: 3.75, h: 1.25, fontSize: 13.5 });
+  s.addNotes('The whole setup is six steps. Steps one to three happen only once per computer. After that, starting the app is just opening PowerShell in the project folder and running npm.cmd run dev. If you are upgrading a copy that ran version 1.3, stop the app, repeat steps three and four (npm.cmd install adds two new libraries, and npm.cmd run seed rebuilds the database with the new tables), then sign in again, because sign-in now uses a secure cookie.');
 
   // ================= 3. Step 1: Node =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -254,20 +254,18 @@ async function iconData(Icon, hex, px = 256) {
     ['npm.cmd install', 'cmd'],
     ['added 612 packages in 1m', 'out'],
     ['[setup] Created server/.env from server/.env.example', 'ok'],
-    ['', 'out'],
-    ['found 0 vulnerabilities', 'out'],
   ]);
-  text(s, 'Package counts and times vary by computer.', { x: 0.6, y: 4.55, w: 7, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
+  text(s, 'Package counts and times vary by computer. npm may report one moderate advisory (uuid, used by exceljs); it affects code this app never uses.', { x: 0.6, y: 4.52, w: 7, h: 0.5, fontSize: 11, italic: true, color: C.accent6 });
   card(s, 7.9, 1.45, 4.85, 3.4, { name: 'What happens card' });
   text(s, 'What this does', { x: 8.2, y: 1.62, w: 4.3, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
   await checks(s, [
-    'Downloads the libraries for both the server and the web app (needs internet, 1 to 3 minutes).',
+    'Downloads the libraries for the server and the web app, incl. exceljs and nodemailer (needs internet, 1 to 3 min).',
     'Creates server\\.env, the settings file, with safe defaults.',
     'The AI runs offline by default: no API key needed.',
   ], 8.2, 2.2, 4.35, 0.85, 13.5);
   await tip(s, 'warn', 'If you see EPERM ... query_engine-windows.dll.node, the app is still running. Stop it with Ctrl + C, then run the command again.', 0.6, 5.15, 12.15, 0.8);
-  await tip(s, 'tip', 'Run it again only when the code\'s libraries change (for example after copying a newer version of the project).', 0.6, 6.1, 12.15, 0.7);
-  s.addNotes('Step three, once per computer: npm.cmd install. It downloads the libraries for both halves of the app and creates the server settings file, server\\.env, from the example file. It needs internet and takes a minute or three. If you see an EPERM error, a running copy of the app is locking a file: stop it with Ctrl+C and try again.');
+  await tip(s, 'tip', 'Run it again after getting a newer version of the project (1.4 adds exceljs and nodemailer), then re-run the seed (step 4).', 0.6, 6.1, 12.15, 0.7);
+  s.addNotes('Step three, once per computer: npm.cmd install. It downloads the libraries for both halves of the app and creates the server settings file, server\\.env, from the example file. It needs internet and takes a minute or three. If you see an EPERM error, a running copy of the app is locking a file: stop it with Ctrl+C and try again. Run it again after pulling a newer version: 1.4 adds exceljs for Excel files and nodemailer for alert emails. npm may mention one moderate advisory in uuid, which comes with exceljs and affects code this app never calls.');
 
   // ================= 6. Step 4: seed =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -281,7 +279,7 @@ async function iconData(Icon, hex, px = 256) {
     ['locations 18 · products 180 · users 3 ...', 'out'],
   ]);
   text(s, 'Output shortened.', { x: 0.6, y: 4.13, w: 7, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,11,399', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
+  const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,14,782', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
   for (const [i, [big, head, sub]] of seedStats.entries()) {
     const x = 7.9 + (i % 2) * 2.48;
     const y = 1.45 + Math.floor(i / 2) * 1.5;
@@ -291,10 +289,10 @@ async function iconData(Icon, hex, px = 256) {
   }
   await checks(s, [
     'Creates server\\prisma\\dev.db, a single SQLite file, and fills it with the same demo data every time (about 1 minute).',
-    'Run it again any time to reset the demo: every alert, acknowledgement and change goes back to the start.',
+    'Run it again to reset the demo (every alert, transfer and change goes back to the start), and after upgrading to 1.4.',
   ], 0.6, 4.75, 12.1, 0.62, 15);
   await tip(s, 'warn', 'On Windows, stop the app first (Ctrl + C in its window). Otherwise the database file is locked and the seed fails with EPERM.', 0.6, 6.05, 12.15, 0.75);
-  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,241 stock lines, ninety days of movements and three demo users. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo. On Windows, stop the app before seeding, or the file is locked.');
+  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,264 stock lines, ninety days of movements and three demo users. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo, for example after approving a transfer in a rehearsal. After upgrading from version 1.3 you must run it once, because 1.4 adds two tables, the activity log and the notifications. On Windows, stop the app before seeding, or the file is locked.');
 
   // ================= 7. Step 5: start =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -309,7 +307,7 @@ async function iconData(Icon, hex, px = 256) {
   ]);
   text(s, 'Output shortened. Your Network address will differ, and you may see one line per network adapter.', { x: 0.6, y: 4.95, w: 7.6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const parts = [
-    ['[server]  API on port 4000', 'Checks sign-ins and roles, reads the database, runs the alert check every 5 minutes.'],
+    ['[server]  API on port 4000', 'Checks sign-ins and roles, reads the database, runs the alert check every 5 minutes and sends notifications.'],
     ['[client]  web app on port 5173', 'The pages you open in the browser. It passes /api calls on to the server.'],
   ];
   for (const [i, [head, desc]] of parts.entries()) {
@@ -334,9 +332,9 @@ async function iconData(Icon, hex, px = 256) {
   text(s, [{ text: 'Open  ', options: { color: ICE } }, { text: 'http://localhost:5173', options: { bold: true, fontFace: MONO, color: 'FFFFFF' } }], { x: 7.55, y: 1.45, w: 5.1, h: 0.8, fontSize: 18, valign: 'middle' });
   text(s, 'Type one of these demo logins, then click Sign in:', { x: 7.3, y: 2.45, w: 5.45, h: 0.5, fontSize: 14 });
   const accounts = [
-    ['Inventory Planner', 'sandeep@demo.local', 'Sandeep@123', 'all locations; can resolve alerts'],
+    ['Inventory Planner', 'sandeep@demo.local', 'Sandeep@123', 'all locations; transfers, import'],
     ['Store Manager', 'naruto@demo.local', 'Naruto@123', 'Bengaluru Indiranagar Store only'],
-    ['Operations Head', 'hinata@demo.local', 'Hinata@123', 'all locations; KPIs and trends'],
+    ['Operations Head', 'hinata@demo.local', 'Hinata@123', 'all locations; KPIs, activity log'],
   ];
   for (const [i, [role, email, pw, sees]] of accounts.entries()) {
     const y = 3.05 + i * 1.12;
@@ -345,17 +343,17 @@ async function iconData(Icon, hex, px = 256) {
     text(s, sees, { x: 7.55, y: y + 0.52, w: 2.4, h: 0.42, fontSize: 11, color: MUTED });
     text(s, [{ text: email, options: { breakLine: true } }, { text: pw }], { x: 10.0, y: y + 0.12, w: 2.65, h: 0.8, fontSize: 12.5, fontFace: MONO, valign: 'middle' });
   }
-  text(s, 'Demo-only accounts created by the seed. Sign-in lasts 8 hours.', { x: 7.3, y: 6.45, w: 5.45, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Step six: open http://localhost:5173 in any browser. Type one of the three demo logins and click Sign in; they are not shown on the page. The planner sees every location and can resolve alerts, the store manager sees only the Bengaluru store, and the operations head sees every location with a focus on KPIs. These are demo-only accounts.');
+  text(s, 'Demo-only accounts created by the seed. Sign-in is a secure cookie that lasts 8 hours; after upgrading, sign in again.', { x: 7.3, y: 6.4, w: 5.45, h: 0.45, fontSize: 11, italic: true, color: C.accent6 });
+  s.addNotes('Step six: open http://localhost:5173 in any browser. Type one of the three demo logins and click Sign in; they are not shown on the page. You land on Home; clicking the logo always brings you back there. The planner sees every location, approves transfers, imports stock and resolves alerts; the store manager sees only the Bengaluru store, without the region filter or the Admin menu; and the operations head sees every location, the KPIs and the activity log. These are demo-only accounts. Sign-in now uses a secure cookie that lasts eight hours, so after upgrading from version 1.3 everyone signs in once more.');
 
   // ================= 9. Explore =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('You are in: a 5-minute tour', { placeholder: 'title' });
   const tour = [
-    ['dashboard.png', { left: 0, top: 0, width: 1440, height: 900 }, '1. Dashboard', '6 KPIs, the 90-day trend and the top 5 at-risk items.'],
-    ['inventory.png', { left: 0, top: 0, width: 1440, height: 900 }, '2. Inventory', 'Filter to Low stock, sort, then Export CSV.'],
-    ['product.png', { left: 0, top: 0, width: 1440, height: 900 }, '3. Product', 'Open Sugar 1kg: days of cover and suggested reorder.'],
-    ['alerts.png', { left: 0, top: 0, width: 1440, height: 900 }, '4. Alerts', 'Acknowledge an alert, then resolve it (Planner).'],
+    ['dashboard.png', { left: 0, top: 0, width: 1440, height: 900 }, '1. Home', '6 KPIs, "Needs action today" and the 30/60/90-day trend.'],
+    ['inventory.png', { left: 0, top: 0, width: 1440, height: 900 }, '2. Inventory', 'Filter to Low stock or a region, then Export CSV or Excel.'],
+    ['product.png', { left: 0, top: 0, width: 1440, height: 900 }, '3. Product', 'Open Sugar 1kg: out of stock at Chennai T. Nagar.'],
+    ['transfers.png', { left: 0, top: 0, width: 1440, height: 900 }, '4. Transfers', 'Approve 205 units Nagpur → Chennai; the PO draft orders the other 290.'],
     ['ai-insights.png', { left: 0, top: 0, width: 1440, height: 900 }, '5. AI Insights', 'Ask "Which items will run out this week?"'],
   ];
   for (const [i, [file, crop, head, desc]] of tour.entries()) {
@@ -368,10 +366,10 @@ async function iconData(Icon, hex, px = 256) {
   await iconCircle(s, I.compass, 0.85, 4.98, 0.7, C.accent2, 'Try roles');
   text(s, [
     { text: 'Then try another role: ', options: { bold: true, color: H.dk2 } },
-    { text: 'sign out (top-right menu) and sign in as naruto@demo.local. The location filter is locked to Bengaluru, and every number changes to that store only.' },
+    { text: 'sign out (top-right menu) and sign in as naruto@demo.local. The location filter is locked to Bengaluru, the Admin menu is hidden, and every number changes to that store only.' },
   ], { x: 1.8, y: 4.65, w: 10.75, h: 1.35, fontSize: 15, valign: 'middle' });
-  text(s, 'Screenshots of the running app with demo data. Full walkthrough: docs/deliverables/08-user-manual.md', { x: 0.6, y: 6.3, w: 12, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Once you are in, this five-minute tour shows every feature: the dashboard, the inventory list with filters and CSV export, the product page for Sugar 1kg, acknowledging and resolving an alert, and a question to AI Insights. Then sign in as the store manager to see the data locked to one store.');
+  text(s, 'Also try: Alerts, Purchase orders, Reports (print or save as PDF), and Admin: Import stock, Notifications, Activity log. Full walkthrough: docs/deliverables/08-user-manual.md', { x: 0.6, y: 6.2, w: 12.15, h: 0.5, fontSize: 11, italic: true, color: C.accent6 });
+  s.addNotes('Once you are in, this five-minute tour shows the main path from alert to action: Home with its "Needs action today" panel, the inventory list with the region filter and CSV or Excel export, the product page for Sugar 1kg, which is out of stock at Chennai T. Nagar, the Transfers page, where you approve the suggested 205 units from Nagpur Sitabuldi to Chennai in one click, and a question to AI Insights. Purchase orders then orders only the remaining 290, and the transfer appears in the Activity log. Also look at Alerts, Reports, Import stock and Notifications. Then sign in as the store manager to see the data locked to one store. Approving a transfer changes the data, so run npm.cmd run seed to reset the demo afterwards.');
 
   // ================= 10. Phone / other device =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -394,7 +392,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Wireless LAN adapter Wi-Fi:', 'out'],
     ['  IPv4 Address: 192.168.1.20', 'ok'],
   ]);
-  await shot(s, 'mobile-dashboard.png', { left: 0, top: 0, width: 780, height: 1100 }, 9.35, 3.65, 1.95, 'Dashboard on a phone');
+  await shot(s, 'mobile-dashboard.png', { left: 0, top: 0, width: 780, height: 1100 }, 9.35, 3.65, 1.95, 'Home on a phone');
   await tip(s, 'warn', 'Office, college and public Wi-Fi often block devices from reaching each other. If the page will not load, try a home network or your phone\'s hotspot.', 0.6, 5.95, 7.0, 0.85);
   s.addNotes('Optional: the app also works on a phone. Leave it running, put the phone on the same Wi-Fi, find this computer\'s address with ipconfig, and open that address with port 5173. If Windows asks whether Node.js may use the network, allow it on private networks. Public and office Wi-Fi often block this; a home network or hotspot works.');
 
@@ -433,19 +431,56 @@ async function iconData(Icon, hex, px = 256) {
   }
   s.addNotes('Optional: by default AI Insights uses a free offline writer. To use Claude, put an Anthropic API key in server\\.env, set AI_PROVIDER to llm and restart. Keep the key secret; the file is never committed. If the key is missing or Claude fails, the app falls back to the offline writer and says so, and requests are capped at 20 per user per minute.');
 
-  // ================= 12. Tests and commands =================
+  // ================= 12. Notifications (new in 1.4) =================
+  s = pres.addSlide({ masterName: 'CONTENT' });
+  s.addText('Optional: send alert notifications by email or chat', { placeholder: 'title' });
+  terminal(s, 0.6, 1.45, 6.6, 2.9, [
+    ['# server\\.env: set one channel, or both', 'note'],
+    ['SMTP_URL=<your SMTP server URL>', 'ok'],
+    ['ALERT_EMAIL_FROM=<sender address>', 'ok'],
+    ['ALERT_EMAIL_TO=<who gets the alerts>', 'ok'],
+    ['ALERT_WEBHOOK_URL=<chat webhook URL>', 'ok'],
+    ['NOTIFY_MIN_SEVERITY=High', 'out'],
+  ], 'server\\.env');
+  const notifySteps = [
+    'For email set SMTP_URL, ALERT_EMAIL_FROM and ALERT_EMAIL_TO; for chat set ALERT_WEBHOOK_URL.',
+    'NOTIFY_MIN_SEVERITY sets which new alerts are sent (default High).',
+    'Stop the app (Ctrl + C) and start it again with npm.cmd run dev.',
+    'Sign in as Planner or Ops Head, open Admin → Notifications and send a test.',
+  ];
+  for (const [i, t] of notifySteps.entries()) {
+    const y = 1.5 + i * 0.75;
+    s.addShape(S.OVAL, { x: 7.55, y, w: 0.45, h: 0.45, fill: { color: C.accent2 }, line: { type: 'none' }, objectName: 'Number dot' });
+    text(s, String(i + 1), { x: 7.55, y, w: 0.45, h: 0.45, fontSize: 14, bold: true, color: C.background1, align: 'center', valign: 'middle' });
+    text(s, t, { x: 8.2, y: y - 0.03, w: 4.55, h: 0.7, fontSize: 14 });
+  }
+  const notifyCards = [
+    [I.bell, H.accent2, 'Works without setup', 'With no channel set, new alerts are kept in the in-app outbox on the Notifications page.'],
+    [I.key, H.accent5, 'Secrets stay in .env', 'SMTP and webhook details live only in server\\.env; the page never shows them.'],
+    [I.check, H.accent3, 'See what was sent', 'The Notifications page shows channel status and the history of every message.'],
+  ];
+  for (const [i, [ic, col, head, desc]] of notifyCards.entries()) {
+    const x = 0.6 + i * 4.1;
+    card(s, x, 4.6, 3.85, 2.2, { fill: H.lt2, name: `${head} card` });
+    await iconCircle(s, ic, x + 0.25, 4.82, 0.6, col, head);
+    text(s, head, { x: x + 1.0, y: 4.82, w: 2.7, h: 0.6, fontSize: 15.5, bold: true, color: C.text2, valign: 'middle' });
+    text(s, desc, { x: x + 0.25, y: 5.6, w: 3.4, h: 1.1, fontSize: 13.5 });
+  }
+  s.addNotes('New in version 1.4 and optional: the app can send new alerts at or above a chosen severity, High by default, by email or to a chat webhook. Put the SMTP server URL and the from and to addresses, or a webhook URL, in server\\.env and restart the app. Without any of these nothing breaks: new alerts are kept in an in-app outbox. The Notifications page in the Admin menu, for the Planner and the Ops Head, shows which channels are set up, lets you send a test, and lists every message sent or kept.');
+
+  // ================= 13. Tests and commands =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Check it: tests and other useful commands', { placeholder: 'title' });
   terminal(s, 0.6, 1.45, 6.0, 2.3, [
     ['npm.cmd test', 'cmd'],
-    ['server  Tests  157 passed (157)', 'ok'],
-    ['client  Tests  46 passed (46)', 'ok'],
-  ], 'Run all 203 tests');
+    ['server  Tests  219 passed (219)', 'ok'],
+    ['client  Tests  94 passed (94)', 'ok'],
+  ], 'Run all 313 tests');
   text(s, 'Tests use their own database, so your demo data is never touched.', { x: 0.6, y: 3.85, w: 6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const cmds = [
     ['npm.cmd run dev', 'Start the API and web app'],
     ['npm.cmd run seed', 'Reset the demo data (stop the app first)'],
-    ['npm.cmd test', 'Run all 203 automated tests'],
+    ['npm.cmd test', 'Run all 313 automated tests'],
     ['npm.cmd run typecheck', 'TypeScript checks for both projects'],
     ['npm.cmd run build', 'Production build of both projects'],
     ['npm.cmd run db:studio -w server', 'Browse the database tables'],
@@ -462,9 +497,9 @@ async function iconData(Icon, hex, px = 256) {
     'Tests need no running app and no internet.',
     'Typecheck and build are for developers changing the code.',
   ], 0.6, 4.4, 6.0, 0.7, 14.5);
-  s.addNotes('To confirm everything works, run npm.cmd test: all 203 tests should pass, 157 on the server and 46 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
+  s.addNotes('To confirm everything works, run npm.cmd test: all 313 tests should pass, 219 on the server and 94 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
 
-  // ================= 13. Troubleshooting =================
+  // ================= 14. Troubleshooting =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('If something goes wrong', { placeholder: 'title' });
   const problems = [
@@ -476,8 +511,9 @@ async function iconData(Icon, hex, px = 256) {
     ['"Invalid environment configuration"', 'Fix the setting named in the message in server\\.env (see server\\.env.example).'],
     ['Sign-in fails', 'Check the email and password (they are case-sensitive), or re-run the seed to restore the demo accounts.'],
     ['Phone cannot open the page', 'Same Wi-Fi? Allowed Node.js in the firewall? Public Wi-Fi may block it (slide 10).'],
+    ['Errors or old figures after upgrading', 'Stop the app, run npm.cmd install and npm.cmd run seed, start it again and sign in once more.'],
   ];
-  const rowH = 0.62;
+  const rowH = 0.56;
   s.addShape(S.RECTANGLE, { x: 0.6, y: 1.35, w: 12.15, h: 0.45, fill: { color: C.text2 }, line: { type: 'none' }, objectName: 'Table header' });
   text(s, 'You see', { x: 0.85, y: 1.35, w: 5, h: 0.45, fontSize: 14, bold: true, color: C.background1, valign: 'middle' });
   text(s, 'Do this', { x: 6.05, y: 1.35, w: 6, h: 0.45, fontSize: 14, bold: true, color: C.background1, valign: 'middle' });
@@ -488,9 +524,9 @@ async function iconData(Icon, hex, px = 256) {
     text(s, see, { x: 1.2, y, w: 4.7, h: rowH, fontSize: 13, bold: true, color: C.text2, valign: 'middle' });
     text(s, fix, { x: 6.05, y, w: 6.55, h: rowH, fontSize: 13, valign: 'middle' });
   }
-  s.addNotes('The most common problems and their fixes. Most come down to three things: type npm.cmd instead of npm, stop the running app before installing or seeding, and run the seed if the data is missing. The full list is in the README troubleshooting section and the handover runbook.');
+  s.addNotes('The most common problems and their fixes. Most come down to three things: type npm.cmd instead of npm, stop the running app before installing or seeding, and run the seed if the data is missing. After upgrading to version 1.4, repeat npm.cmd install and npm.cmd run seed and sign in again, because sign-in now uses a cookie. The full list is in the README troubleshooting section and the handover runbook.');
 
-  // ================= 14. Quick reference =================
+  // ================= 15. Quick reference =================
   s = pres.addSlide({ masterName: 'TITLE_DARK' });
   s.addShape(S.OVAL, { x: 9.6, y: -1.8, w: 5.6, h: 5.6, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle' });
   text(s, 'Quick reference', { x: 0.8, y: 0.7, w: 11, h: 0.9, fontSize: 42, bold: true, color: C.background1, fontFace: 'Century Schoolbook' });
@@ -505,9 +541,10 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: x + 0.25, y: 2.2, w: 3.3, h: 0.45, fontSize: 18, bold: true, color: ICE });
     text(s, lines.map((t, j) => ({ text: t, options: { breakLine: j < lines.length - 1 } })), { x: x + 0.25, y: 2.85, w: 3.35, h: 2.0, fontSize: i === 2 ? 12.5 : 15, fontFace: MONO, color: H.lt1, paraSpaceAfter: 10 });
   }
-  text(s, 'More help: README.md (Getting started, Troubleshooting) and docs/deliverables/07-handover-runbook.md', { x: 0.8, y: 5.5, w: 11.5, h: 0.4, fontSize: 15, color: C.background1 });
+  text(s, 'After getting a newer version: npm.cmd install, npm.cmd run seed, then sign in again.', { x: 0.8, y: 5.35, w: 11.5, h: 0.4, fontSize: 15, bold: true, color: ICE });
+  text(s, 'More help: README.md (Getting started, Troubleshooting) and docs/deliverables/07-handover-runbook.md', { x: 0.8, y: 5.85, w: 11.5, h: 0.4, fontSize: 15, color: C.background1 });
   text(s, 'Demo-only accounts and simulated data. Do not reuse these passwords anywhere real.', { x: 0.8, y: 6.55, w: 10, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
-  s.addNotes('A one-page summary: the three first-time commands, the one command to use after that, the address to open, and the demo sign-ins. More help is in the README and the handover runbook.');
+  s.addNotes('A one-page summary: the three first-time commands, the one command to use after that, the address to open, the demo sign-ins, and what to repeat after an upgrade. More help is in the README and the handover runbook.');
 
   await pres.writeFile({ fileName: OUT });
   if (!process.env.SKIP_THEME) await applyTheme(OUT, THEME);

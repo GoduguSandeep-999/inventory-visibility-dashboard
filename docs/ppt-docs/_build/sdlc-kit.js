@@ -15,8 +15,8 @@ const OUT_DIR = path.resolve(__dirname, '..');
 
 const AUTHOR = 'Sandeep Godugu';
 const DATE = '15 Dec 2026';
-// v1.0 (9 Dec 2026): first issue. v1.1 (11 Dec 2026): figures refreshed for the 120-product catalogue and the enhanced AI assistant. v1.2 (13 Dec 2026): test figures updated (196 tests, incl. the OpenAPI contract test). v1.3 (15 Dec 2026): figures refreshed for 18 locations (5 warehouses, 13 stores) and 180 products.
-const VERSION = '1.3';
+// v1.0 (9 Dec 2026): first issue. v1.1 (11 Dec 2026): figures refreshed for the 120-product catalogue and the enhanced AI assistant. v1.2 (13 Dec 2026): test figures updated (196 tests, incl. the OpenAPI contract test). v1.3 (15 Dec 2026): figures refreshed for 18 locations (5 warehouses, 13 stores) and 180 products. v1.4 (15 Dec 2026): app v1.4.0 (transfers, purchase orders, import, notifications, activity log, new Home page) and figures refreshed for the v1.4 data.
+const VERSION = '1.4';
 const PRODUCT = 'Inventory Visibility Dashboard';
 
 const THEME = {
@@ -210,7 +210,7 @@ function createDeck({ phase, docId, docTitle }) {
       const rows = [
         ['Document ID', docId], ['Title', docTitle], ['Project', PRODUCT],
         ['SDLC phase', P.n ? `${P.n} of 8: ${P.name}` : 'All phases'],
-        ['Version', `${VERSION} (figures refreshed for 18 locations and 180 products)`], ['Date', DATE], ['Prepared by', AUTHOR],
+        ['Version', `${VERSION} (app v1.4.0: transfers, purchase orders, import, notifications, activity log, new Home page)`], ['Date', DATE], ['Prepared by', AUTHOR],
         ['Reviewed by', '[Mentor name], [Manager name]'], ['Audience', audience],
       ];
       s.addTable(rows.map(([k, v], i) => [

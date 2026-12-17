@@ -16,7 +16,7 @@ is the fuller "why" behind them.
 | [D-05](#d-05-stock-status-is-calculated-never-stored) | Stock status calculated, never stored | Accepted | 5 Dec 2026 |
 | [D-06](#d-06-seeded-90-day-simulation-not-random-snapshots) | Seeded 90-day simulation, not random snapshots | Accepted | 5 Dec 2026 |
 | [D-07](#d-07-alerts-synced-by-a-job-with-a-24-h-cooldown) | Alerts synced by a job, with a 24 h cooldown | Accepted | 9 Dec 2026 |
-| [D-08](#d-08-jwt-bearer-token-in-localstorage-for-the-mvp) | JWT bearer token in localStorage (MVP only) | Accepted, revisit | 5 Dec 2026 |
+| [D-08](#d-08-jwt-bearer-token-in-localstorage-for-the-mvp) | JWT bearer token in localStorage (MVP only) | Superseded by D-17 | 5 Dec 2026 |
 | [D-09](#d-09-role-and-location-scoping-in-one-server-function) | Role and location scoping in one server function | Accepted | 5 Dec 2026 |
 | [D-10](#d-10-ai-is-grounded-by-construction-the-server-picks-the-facts) | AI grounded by construction: the server picks the facts | Accepted | 5 Dec 2026 |
 | [D-11](#d-11-rule-based-question-interpreter-not-llm-tool-calling) | Rule-based question interpreter, not LLM tool calling | Accepted, revisit | 11 Dec 2026 |
@@ -24,6 +24,11 @@ is the fuller "why" behind them.
 | [D-13](#d-13-hand-written-openapi-checked-by-a-contract-test) | Hand-written OpenAPI, checked by a contract test | Accepted | 13 Dec 2026 |
 | [D-14](#d-14-each-store-carries-its-own-range) | Each store carries its own range | Accepted | 15 Dec 2026 |
 | [D-15](#d-15-covering-indexes-for-movement-totals) | Covering indexes for movement totals | Accepted | 15 Dec 2026 |
+| [D-16](#d-16-suggest-transfers-before-purchases) | Suggest transfers before purchases | Accepted | 15 Dec 2026 |
+| [D-17](#d-17-session-in-an-httponly-cookie) | Session in an httpOnly cookie | Accepted | 15 Dec 2026 |
+| [D-18](#d-18-audit-trail-as-an-append-only-table) | Audit trail as an append-only table | Accepted | 15 Dec 2026 |
+| [D-19](#d-19-notifications-with-an-outbox-fallback) | Notifications with an outbox fallback | Accepted | 15 Dec 2026 |
+| [D-20](#d-20-import-with-preview-then-apply) | Import with preview-then-apply | Accepted | 15 Dec 2026 |
 
 ---
 
@@ -37,12 +42,12 @@ is the fuller "why" behind them.
 - **Context:** an internal tool behind a login; no public pages, so no SEO need.
 - **Decision:** React 18 + Vite + Tailwind, React Router, TanStack Query for server data, Recharts for charts.
 - **Rejected:** Next.js (server rendering adds hosting complexity with no benefit behind a login); Redux (TanStack Query already handles caching, loading and refetching).
-- **Consequences:** static build, any web server can host it. Pages are code-split, so the initial download is ~83 kB gzip.
+- **Consequences:** static build, any web server can host it. Pages are code-split, so the initial download is ~86 kB gzip.
 
 ### D-03 Express, not NestJS
-- **Context:** 16 endpoints, small team, readability for reviewers.
+- **Context:** 16 endpoints at the start (32 documented in v1.4), small team, readability for reviewers.
 - **Decision:** Express with thin routes (validate → scope → service → JSON) and all logic in `services/`.
-- **Rejected:** NestJS (decorators and DI add concepts without reducing code at this size); Fastify (faster, but the speed isn't needed: the slowest endpoint is 0.53 s, mostly database work).
+- **Rejected:** NestJS (decorators and DI add concepts without reducing code at this size); Fastify (faster, but the speed isn't needed: the slowest endpoint, KPIs, takes 0.42 s in v1.4, mostly database work).
 - **Consequences:** routes stay ~5 lines; services are tested without HTTP.
 
 ### D-04 SQLite via Prisma for the MVP, PostgreSQL later
@@ -55,13 +60,13 @@ is the fuller "why" behind them.
 - **Context:** status depends on on-hand, reserved, reorder point and max. A stored copy can go stale.
 - **Decision:** `getStockStatus()` (pure function) computes status on every read; the seed, API, alerts and AI all use it.
 - **Rejected:** a `status` column updated by triggers or jobs (two sources of truth).
-- **Consequences:** every page agrees, which the reconciliation proves (29 / 29, 0 variance). Inventory filtering by status happens in memory (2,241 rows: ~100 ms). At tens of thousands of rows this moves to a SQL view.
+- **Consequences:** every page agrees, which the reconciliation proves (29 / 29, 0 variance). Inventory filtering by status happens in memory (2,264 rows in v1.4: 74 ms for the list). At tens of thousands of rows this moves to a SQL view.
 
 ### D-06 Seeded 90-day simulation, not random snapshots
 - **Context:** charts, KPIs and days of cover must agree with each other for the demo to be credible.
 - **Decision:** today's stock is the *result* of 90 days of simulated inbound, outbound, transfer and adjustment movements, generated from a fixed random seed.
 - **Rejected:** random current quantities (trend lines and days of cover would contradict the stock); a static fixture file (hard to scale from 60 to 120, then 180 products).
-- **Consequences:** demos are repeatable; the trend ends exactly at current value (tested). Figures still shift daily because "last 30 days" moves, so documents are re-checked before demos.
+- **Consequences:** demos are repeatable; the trend ends exactly at current value (tested). Since v1.4 the simulation runs 30 unsaved warm-up days first and spreads cycle-count corrections over the last 45 days, so the 90-day trend no longer crashes at the start or jumps on the last day (₹3.73 Cr → ₹5.54 Cr, smooth). Figures still shift daily because "last 30 days" moves, so documents are re-checked before demos.
 
 ### D-07 Alerts synced by a job, with a 24 h cooldown
 - **Context:** alerts must follow stock without someone pressing a button. During testing, a resolved alert came straight back 5 minutes later while the reorder was on its way (BUG-05).
@@ -74,6 +79,7 @@ is the fuller "why" behind them.
 - **Decision:** HS256 JWT (8 h), sent as `Authorization: Bearer`, stored in `localStorage`.
 - **Rejected for now:** httpOnly cookies + CSRF protection (safer against XSS token theft, but more moving parts); server sessions (state to store).
 - **Consequences:** an XSS bug could read the token. This is mitigated by React escaping, plain-text AI output and helmet headers. **Revisit before production:** move to httpOnly cookies.
+- **Superseded (15 Dec 2026, v1.4):** by [D-17](#d-17-session-in-an-httponly-cookie). The browser now holds the session in an httpOnly cookie; the Bearer header is kept for API clients.
 
 ### D-09 Role and location scoping in one server function
 - **Context:** a Store Manager must never see another store, even by editing the URL.
@@ -109,13 +115,43 @@ is the fuller "why" behind them.
 - **Context:** real stores don't stock everything, and the user asked for 18 locations with no repeated product names.
 - **Decision:** the 5 warehouses stock all 180 products; each of the 13 stores stocks a share of the catalogue set by `rangeShare` in `server/prisma/seed-data.ts`, and every product is in at least 3 stores (`MIN_STORES_PER_PRODUCT`). The seed fails on a duplicate product name.
 - **Rejected:** every product everywhere (18 × 180 = 3,240 identical-looking rows, and 18 repeats of every name in the inventory list).
-- **Consequences:** 2,241 stock lines. Product detail lists only the locations that stock the product, and a Store Manager gets 404 for a product their store doesn't stock (D-09).
+- **Consequences:** 2,241 stock lines in v1.3 (2,264 after the v1.4 reseed). Product detail lists only the locations that stock the product, and a Store Manager gets 404 for a product their store doesn't stock (D-09).
 
 ### D-15 Covering indexes for movement totals
 - **Context:** at ~211k stock movements, KPIs took 2.6 s and the inventory list 335 ms, over the NFR-04 targets.
 - **Decision:** two covering indexes on `StockMovement`, (timestamp, type, productId, locationId, quantity) and (type, timestamp, productId, locationId, quantity), in migration `20261215090000_movement_covering_indexes`. The daily value trend is summed in SQL instead of loading every movement.
 - **Rejected:** caching (stale numbers on a dashboard meant to be current); a summary table (another thing to keep in sync).
-- **Consequences:** inventory list 97 ms, KPIs 0.53 s, trends 0.32 s. Inserts are slower, so the seed inserts all movements in one transaction (reseeding takes about 1 minute).
+- **Consequences:** inventory list 97 ms, KPIs 0.53 s, trends 0.32 s (v1.3). Re-measured on v1.4 data (~2,15,000 movements): list 74 ms, KPIs 0.42 s, trends 0.20 s. Inserts are slower, so the seed inserts all movements in one transaction (reseeding takes about 1 minute).
+
+### D-16 Suggest transfers before purchases
+- **Context:** the dashboard showed shortages and overstock of the same product at the same time (e.g. Sugar 1kg out of stock at Chennai T. Nagar Store while Nagpur Sitabuldi Store held 133 above max). Buying more while surplus sits elsewhere ties up cash.
+- **Decision:** `transferService` suggests moves before any purchase. A receiver is an Out of stock or Low item; it needs enough to reach its reorder point plus **14 days of cover**, capped at its max stock. Donors are other locations with stock above their own reorder point plus 14 days of sales, **Overstock donors first**, then largest surplus. **One suggestion per receiver** (best donor), quantity rounded down to a **multiple of 5** (min 5). A Planner or Ops Head approves it (`POST /api/transfers`): two Transfer movements with a TRF- reference, stock and alerts updated, activity logged, all in one transaction. The **purchase-order draft subtracts** what suggested transfers already cover.
+- **Rejected:** a network optimiser / linear programme (better totals in theory, but hard to explain line by line and to test; a planner must see *why* each move is suggested); **auto-executing transfers** (moving physical stock needs a human decision: trucks, store capacity, timing).
+- **Consequences:** suggestions are simple, explainable ("Chennai T. Nagar Store is out of stock (14/day); Nagpur Sitabuldi Store holds 464, 133 above max") and deterministic. One donor per receiver can leave part of a need uncovered; the PO draft orders the rest (Sugar: 205 transferred, 290 ordered instead of 495). In the demo data: 272 suggestions, 24,055 units, ₹45,64,800 at cost.
+
+### D-17 Session in an httpOnly cookie
+- **Context:** D-08 kept the JWT in `localStorage`, where any XSS bug could read it; it was marked "revisit before production".
+- **Decision:** `POST /api/auth/login` sets the JWT in an **httpOnly, SameSite=Strict** cookie `ivd_token` (Path `/api`, 8 h, `Secure` in production). The browser keeps only the user's name and role, for an instant reload. `POST /api/auth/logout` clears the cookie. `requireAuth` accepts the cookie **or** an `Authorization: Bearer` header, so Postman, scripts and the tests keep working.
+- **Rejected:** token in `localStorage` (readable by XSS); **separate CSRF tokens** (SameSite=Strict already stops cross-site requests from carrying the cookie, and the app is served same-origin through the `/api` proxy, so a token would add moving parts without extra protection); server-side sessions (state to store and share).
+- **Consequences:** JavaScript can no longer read the session. Everyone signs in once after the upgrade. If the web app and API are ever hosted on different sites, SameSite and CORS (`credentials: true`) must be reviewed.
+
+### D-18 Audit trail as an append-only table
+- **Context:** with transfers, imports and exports the app now changes stock; reviewers need to see who did what and when.
+- **Decision:** a new `AuditLog` table, written by `recordAudit()` (inside the same transaction as the change it describes, where there is one) and never updated or deleted by the app. Recorded: sign-ins, alert acknowledge/resolve, transfers, imports, exports and notifications. Shown on the Activity log page (Planner, Ops Head) via `GET /api/audit`.
+- **Rejected:** log files (hard to filter and show in the app, lost with the server's disk, can't be written in the same transaction as the stock change).
+- **Consequences:** each action has one plain-English line plus optional JSON details. The table grows without limit; archiving is a production task.
+
+### D-19 Notifications with an outbox fallback
+- **Context:** users asked for alerts by email or chat, but the demo must work on a laptop with no mail account or webhook.
+- **Decision:** after each alert sync that creates new alerts at or above `NOTIFY_MIN_SEVERITY` (default High), `notificationService` sends one digest by email (`SMTP_URL`, via nodemailer) and/or to a chat webhook (`ALERT_WEBHOOK_URL`). With neither configured, the message is kept in the **in-app outbox**. Every attempt is a `Notification` row (Sent / Failed / Logged). A send failure is recorded and **never breaks the alert job**. The seed never sends.
+- **Rejected:** email-only (needs an account for every demo); sending inside the request that changed stock (a slow mail server would slow the user down); WhatsApp (needs a business account; not built).
+- **Consequences:** the Notifications page shows channel status, a test button and history. Production needs a real SMTP account or webhook URL.
+
+### D-20 Import with preview-then-apply
+- **Context:** stock counts arrive as spreadsheets; a bad row must not half-update stock.
+- **Decision:** `POST /api/import/stock` (CSV or Excel, max 2 MB) runs in two modes. **Preview** checks every row and labels it update / new / unchanged / error, with a message. **Apply** runs only with 0 errors, all-or-nothing in one transaction: one Adjustment movement per changed row with an **IMP-** reference, items created or updated, alerts re-synced, activity logged.
+- **Rejected:** applying valid rows and skipping bad ones (a partial import is hard to spot and undo); overwriting quantities without movements (history and trends would no longer add up).
+- **Consequences:** imports are traceable in movements and the Activity log, and the trend stays consistent with stock. A template is available (`GET /api/import/template.csv`).
 
 ---
 

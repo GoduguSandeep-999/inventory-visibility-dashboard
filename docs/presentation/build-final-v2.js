@@ -139,11 +139,11 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.OVAL, { x: 9.6, y: -1.8, w: 5.6, h: 5.6, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle 1' });
   s.addShape(S.OVAL, { x: 11.2, y: 4.6, w: 3.8, h: 3.8, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle 2' });
   s.addText('Inventory Visibility Dashboard', { placeholder: 'title' });
-  s.addText('A full-stack MVP that shows every team what is in stock across 18 locations, flags problems automatically, and explains them in plain English', { placeholder: 'body' });
+  s.addText('A full-stack MVP that shows every team what is in stock across 18 locations, flags problems, suggests the fix, and explains it in plain English', { placeholder: 'body' });
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
   text(s, 'GenAI Internship  ·  Final presentation  ·  15 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'All stock data is simulated demo data for 18 fictional locations.', { x: 0.8, y: 6.55, w: 9, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
-  s.addNotes('Good [morning]. My project is the Inventory Visibility Dashboard: one place where planners, store managers and the operations head can see stock across eighteen locations, get alerts before a shortage or overstock costs money, and ask questions in plain English. Everything you will see runs on simulated demo data.');
+  s.addNotes('Good [morning]. My project is the Inventory Visibility Dashboard: one place where planners, store managers and the operations head can see stock across eighteen locations, get alerts before a shortage or overstock costs money, act on them with one-click transfers and draft purchase orders, and ask questions in plain English. Everything you will see runs on simulated demo data.');
 
   // ================= 2. Problem =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -175,13 +175,13 @@ async function iconData(Icon, hex, px = 256) {
   card(s, 0.6, 1.45, 7.7, 5.35, { name: 'Built card' });
   text(s, 'Built and verified (runs locally)', { x: 0.9, y: 1.62, w: 7.2, h: 0.42, fontSize: 19, bold: true, color: C.accent3 });
   const built = [
-    ['Dashboard: ', '6 KPIs vs 30 days ago, 90-day trend, top 5 at-risk items'],
-    ['Inventory explorer: ', 'filter, sort and export any view to CSV'],
-    ['Product drill-down: ', 'stock per location, days of cover, suggested reorder'],
-    ['Alert engine: ', 'low, out-of-stock and overstock, re-checked every 5 minutes'],
-    ['Role-based access: ', '3 roles enforced by the server on all 16 API endpoints'],
+    ['Home: ', '6 KPIs, "Needs action today", 30/60/90-day trend, ageing'],
+    ['Inventory and product: ', 'region filter, CSV / Excel, days of cover, reorder'],
+    ['Transfers and POs: ', 'one-click transfers, PO drafts, a PDF stock report'],
+    ['Alerts: ', 're-checked every 5 min; High ones by email, webhook or outbox'],
+    ['Access and audit: ', '3 roles on all 32 endpoints, cookie sign-in, activity log'],
     ['AI Insights: ', 'daily summary and Q&A built from fetched facts, with fallback'],
-    ['Simulated data: ', '18 locations, 180 products, 90 days, 2,11,399 movements'],
+    ['Data: ', '18 locations, 180 products, 2,14,782 movements; stock import'],
   ];
   for (const [i, [b, rest]] of built.entries()) {
     const y = 2.17 + i * 0.64;
@@ -193,26 +193,26 @@ async function iconData(Icon, hex, px = 256) {
   const notBuilt = [
     'Live ERP / WMS data (simulated data only)',
     'Live Claude answers (needs an API key; the offline writer is used)',
-    'Email or WhatsApp alerts',
-    'Purchase orders and forecasting',
-    'Production deployment',
+    'Hosting with HTTPS, and PostgreSQL',
+    'Demand forecasting',
+    'Finance sign-off of the KPI formulas',
   ];
   for (const [i, item] of notBuilt.entries()) {
     const y = 2.17 + i * 0.9;
     await glyph(s, I.minus, H.accent4, 8.92, y + 0.06, 0.34, 'Not built');
     text(s, item, { x: 9.45, y, w: 3.15, h: 0.8, fontSize: 15 });
   }
-  s.addNotes('Here is exactly what is built and verified, and what is not. Built: the dashboard, the inventory explorer, the product drill-down, an alert engine, role-based access on every endpoint, the AI Insights assistant, and a realistic simulated data set. Not built: a live ERP feed, live Claude answers (it is ready but needs an API key), notifications, purchase orders, forecasting and a production deployment.');
+  s.addNotes('Here is exactly what is built and verified, and what is not. Built: a Home page with the KPIs and a "Needs action today" panel, the inventory explorer with a region filter and Excel export, the product drill-down, and, new in version 1.4, one-click transfers, draft purchase orders and a printable stock report. Alerts are re-checked every five minutes and high-severity ones go out by email or chat webhook, or wait in an in-app outbox. Role-based access covers all 32 endpoints, sign-in uses a secure cookie, and an activity log records who did what. Plus the AI Insights assistant, stock import from CSV or Excel, and a realistic simulated data set. Not built: a live ERP feed, live Claude answers (it is ready but needs an API key), hosting with HTTPS on PostgreSQL, forecasting, and the Finance sign-off of the KPI formulas.');
 
   // ================= 4. Architecture =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Architecture: what runs where', { placeholder: 'title' });
   card(s, 0.6, 1.4, 12.15, 4.65, { line: H.accent2, lineW: 1.25, noShadow: true, name: 'Local machine frame' });
   text(s, 'Runs on one computer (npm run dev)  ·  not deployed', { x: 0.6, y: 1.48, w: 12.15, h: 0.3, fontSize: 12, bold: true, align: 'center' });
-  node(s, 0.9, 2.0, 2.55, 1.25, 'Web app (React)', 'Dashboard · Inventory · Product · Alerts · AI Insights');
-  node(s, 3.95, 2.0, 2.55, 1.25, 'Express API  /api', 'JWT sign-in · Zod validation · role scope · 16 endpoints');
-  node(s, 7.0, 2.0, 2.7, 1.25, 'Services (the rules)', 'stock rules · KPIs · inventory · alerts · AI', { fill: 'EEEFFB' });
-  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '6 tables · 2,241 stock positions · 2,11,399 movements', { fill: 'FBF1E4', line: 'D9B37A' });
+  node(s, 0.9, 2.0, 2.55, 1.25, 'Web app (React)', 'Home · Inventory · Transfers · POs · Alerts · AI · Admin');
+  node(s, 3.95, 2.0, 2.55, 1.25, 'Express API  /api', 'cookie sign-in · Zod validation · role scope · 32 endpoints');
+  node(s, 7.0, 2.0, 2.7, 1.25, 'Services (the rules)', 'stock rules · KPIs · alerts · transfers · POs · import · AI', { fill: 'EEEFFB' });
+  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '8 tables · 2,264 stock positions · 2,14,782 movements', { fill: 'FBF1E4', line: 'D9B37A' });
   arrow(s, 3.45, 2.62, 3.95, 2.62, { name: 'Web to API' });
   arrow(s, 6.5, 2.62, 7.0, 2.62, { name: 'API to services' });
   arrow(s, 9.7, 2.62, 10.2, 2.62, { name: 'Services to DB' });
@@ -223,13 +223,13 @@ async function iconData(Icon, hex, px = 256) {
   node(s, 0.9, 4.75, 2.55, 0.8, 'Claude provider', 'built and tested; needs an API key', { fill: 'F7F8FB', line: '9AA3B5', dash: true, size: 12 });
   arrow(s, 3.95, 4.25, 3.45, 4.15, { name: 'AI to offline' });
   arrow(s, 3.95, 4.5, 3.45, 5.1, { name: 'AI to Claude', dash: true });
-  node(s, 7.0, 3.85, 2.7, 1.0, 'Alert sync job', 'every 5 minutes: open, update, close', { fill: 'E6F4EC', line: '8CC7A8' });
+  node(s, 7.0, 3.85, 2.7, 1.0, 'Alert sync job', 'every 5 minutes: open, update, close; notify by email, webhook or outbox', { fill: 'E6F4EC', line: '8CC7A8', subSize: 10.5 });
   arrow(s, 8.35, 3.85, 8.35, 3.25, { name: 'Job to services' });
-  node(s, 10.2, 3.85, 2.3, 1.0, 'Security', 'bcrypt · JWT (8 h) · scope on every query · AI rate limit', { fill: 'F1F2F4', line: 'B8BDC7', subSize: 10.5 });
+  node(s, 10.2, 3.85, 2.3, 1.0, 'Security', 'bcrypt · httpOnly cookie (8 h) · scope on every query · activity log', { fill: 'F1F2F4', line: 'B8BDC7', subSize: 10.5 });
   card(s, 3.4, 6.17, 6.55, 0.4, { fill: 'F1F2F4', line: 'C9CED8', noShadow: true, r: 0.2, name: 'Not built pill' });
-  text(s, 'Not built: ERP / WMS feed · notifications · production hosting · purchase orders', { x: 3.4, y: 6.17, w: 6.55, h: 0.4, fontSize: 11, color: MUTED, align: 'center', valign: 'middle' });
+  text(s, 'Not built: ERP / WMS feed · hosting with HTTPS · PostgreSQL · forecasting', { x: 3.4, y: 6.17, w: 6.55, h: 0.4, fontSize: 11, color: MUTED, align: 'center', valign: 'middle' });
   text(s, 'Only implemented components are shown. Dashed = built and tested, but not live in the demo (no API key).', { x: 0.6, y: 6.68, w: 12, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('This is everything that runs, and where. The React web app calls an Express API, which checks the token, validates input and applies the role scope. Business logic lives in services, which read SQLite through Prisma. Two helpers sit beside them: a job that re-checks alerts every five minutes, and the AI service, which fetches facts and passes them to a writer. The offline writer is what the demo uses; the Claude provider is built and tested but needs an API key, so it is drawn dashed.');
+  s.addNotes('This is everything that runs, and where. The React web app calls an Express API, which checks the sign-in cookie, validates input and applies the role scope; since version 1.4 the token sits in an httpOnly cookie and is never stored in the browser. Business logic lives in services, now including transfers, purchase-order drafts, stock import and notifications, which read eight SQLite tables through Prisma; the two new ones are the activity log and the notification history. Two helpers sit beside them: a job that re-checks alerts every five minutes and sends new high-severity ones by email, chat webhook or the in-app outbox, and the AI service, which fetches facts and passes them to a writer. The offline writer is what the demo uses; the Claude provider is built and tested but needs an API key, so it is drawn dashed.');
 
   // ================= 5. Alerts =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -237,7 +237,7 @@ async function iconData(Icon, hex, px = 256) {
   card(s, 0.6, 1.45, 7.35, 5.35, { name: 'Workflow card' });
   text(s, 'Alert workflow: actual statuses (Alert.status)', { x: 0.6, y: 1.55, w: 7.35, h: 0.3, fontSize: 12, bold: true, align: 'center' });
   node(s, 2.95, 2.0, 2.65, 0.6, 'Stock check every 5 min', null, { fill: 'F1F2F4', line: 'B8BDC7', size: 12 });
-  node(s, 3.25, 3.0, 2.05, 0.62, 'Open', 'severity set automatically', { fill: 'FBE9E7', line: H.accent5 });
+  node(s, 3.25, 3.0, 2.05, 0.62, 'Open', 'severity set, High notified', { fill: 'FBE9E7', line: H.accent5 });
   node(s, 0.95, 4.25, 2.2, 0.62, 'Acknowledged', '"I\'m on it"', { fill: 'FDF1E2', line: H.accent4 });
   node(s, 5.45, 4.25, 2.2, 0.62, 'Closed by the job', 'stock is healthy again', { fill: 'F1F2F4', line: 'B8BDC7' });
   node(s, 3.25, 5.55, 2.05, 0.62, 'Resolved', 'by a person', { fill: 'E6F4EC', line: H.accent3 });
@@ -265,7 +265,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: 8.45, y: y + 0.12, w: 4.1, h: 0.36, fontSize: 16, bold: true, color: C.text2 });
     text(s, desc, { x: 8.45, y: y + 0.5, w: 4.1, h: 0.68, fontSize: 12.5 });
   }
-  s.addNotes('Alerts follow fixed rules. Every five minutes a job checks every item: if there is a problem it opens an alert with an automatic severity, and if the problem has gone it closes the alert itself. People acknowledge an alert to say they are on it, and a planner or the ops head resolves it. Once resolved, it stays closed for 24 hours so it does not bounce back while the reorder arrives; that rule came from a real bug found in testing.');
+  s.addNotes('Alerts follow fixed rules. Every five minutes a job checks every item: if there is a problem it opens an alert with an automatic severity, and if the problem has gone it closes the alert itself. New High alerts are sent by email or chat webhook, or kept in an in-app outbox, and an approved transfer closes the alert it fixes. People acknowledge an alert to say they are on it, and a planner or the ops head resolves it. Once resolved, it stays closed for 24 hours so it does not bounce back while the reorder arrives; that rule came from a real bug found in testing.');
 
   // ================= 6. AI =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -311,12 +311,12 @@ async function iconData(Icon, hex, px = 256) {
   s.addShape(S.RECTANGLE, { x: 0.56, y: 1.51, w: 8.08, h: 5.13, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
   s.addImage({ path: prodCrop, x: 0.6, y: 1.55, w: 8.0, h: 5.0, altText: 'Product page for Sugar 1kg', objectName: 'Product screenshot' });
   const steps = [
-    ['Flagged', 'Out of stock at Delhi North Warehouse and Surat; low at Jaipur and Pune'],
-    ['Drilled down', '5,524 available of 5,689 on hand, at 14 of 18 locations'],
-    ['Days of cover', '17.7 days overall, but 0 at Delhi (sells ~32.2 a day)'],
-    ['Suggested reorder', '1,405 units for Delhi North (2,700 in total), packs of 5'],
-    ['Decide', 'Mumbai Central holds 2,168 (overstock): transfer to Delhi'],
-    ['Act', 'acknowledge the alerts, reorder, then resolve'],
+    ['Flagged', 'Out of stock at Chennai T. Nagar Store; overstock at Nagpur Sitabuldi'],
+    ['Drilled down', '5,381 available of 5,477 on hand, at 13 of 18 locations'],
+    ['Days of cover', '18.1 days overall, but 0 at Chennai (sells ~14 a day)'],
+    ['Transfer suggested', 'Nagpur holds 133 above max: move 205 units to Chennai'],
+    ['Approve', 'one click: stock moves and the alert closes'],
+    ['Order the rest', 'PO draft orders only 290, not 495; all in the Activity log'],
   ];
   s.addShape(S.LINE, { x: 9.27, y: 1.75, w: 0, h: 4.3, line: { color: ICE, width: 3 }, objectName: 'Timeline line' });
   steps.forEach(([head, sub], i) => {
@@ -326,7 +326,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, sub, { x: 9.7, y: y + 0.28, w: 3.1, h: 0.5, fontSize: 12, color: C.accent6 });
   });
   text(s, 'Real screenshot of the running app with demo data. The figures match the reconciliation (deliverable 06).', { x: 0.6, y: 6.72, w: 12, h: 0.28, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Here is one real item end to end. Sugar 1kg is the number one at-risk item: it is out of stock at the Delhi North Warehouse and at the Surat store, and low at Jaipur and Pune. Overall the product page shows 5,524 units available at 14 of the 18 locations, about 311 sold a day, so 17.7 days of cover, worth 2,16,182 rupees at cost. That healthy-looking average hides the problem: Delhi has nothing and sells about 32 a day, so the suggested order there is 1,405 units, 2,700 across all locations. Meanwhile the Mumbai Central Warehouse is overstocked with 2,168 units, so the obvious decision is a transfer from Mumbai to Delhi. The planner acknowledges the alerts, places the transfer and reorder, and resolves them. I will show this live at the end.');
+  s.addNotes('Here is one real item end to end. Sugar 1kg is out of stock at the Chennai T. Nagar Store, and overstocked at the Nagpur Sitabuldi Store; the other eleven locations are healthy. Overall the product page shows 5,381 units available at 13 of the 18 locations, about 297 sold a day, so 18.1 days of cover, worth 2,08,126 rupees at cost. That healthy-looking average hides the problem: Chennai has nothing and sells about 14 a day, so the suggested order there is 495 units. Meanwhile Nagpur holds 464 units, 133 above its maximum, and sells only about 10 a day. Version 1.4 makes the decision for you: the Transfers page suggests moving 205 units from Nagpur to Chennai and says why. The planner approves it in one click; both stock levels update and the Chennai alert closes. The purchase-order draft then orders only the remaining 290 for Chennai, from FreshFields Foods, instead of 495, and the transfer shows in the Activity log. I will show this live at the end.');
 
   // ================= 8. Trust =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -334,11 +334,11 @@ async function iconData(Icon, hex, px = 256) {
   const dashCrop = path.join(os.tmpdir(), 'ivd-v2-dashboard.png');
   await sharp(`${SHOTS}/dashboard.png`).extract({ left: 0, top: 0, width: 1440, height: 460 }).toFile(dashCrop);
   s.addShape(S.RECTANGLE, { x: 1.38, y: 1.36, w: 10.58, h: 3.44, fill: { color: 'FFFFFF' }, line: { color: BORDER, width: 0.75 }, shadow: shadow(), objectName: 'Screenshot frame' });
-  s.addImage({ path: dashCrop, x: 1.42, y: 1.4, w: 10.5, h: 3.355, altText: 'Dashboard KPI cards', objectName: 'Dashboard screenshot' });
+  s.addImage({ path: dashCrop, x: 1.42, y: 1.4, w: 10.5, h: 3.355, altText: 'Home page KPI cards', objectName: 'Home screenshot' });
   const trust = [
-    ['₹5,20,96,326', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
+    ['₹5,54,37,453', 'Total stock value: the dashboard and an independent SQL query match exactly', C.text2],
     ['29 / 29', 'Reconciliation checks with 0 variance: 11 headline figures and all 18 locations', C.text2],
-    ['₹33,98,410', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
+    ['₹33,54,691', 'A Bengaluru manager sees only their own store, and it matches SQL too', C.accent2],
   ];
   for (const [i, [big, desc, col]] of trust.entries()) {
     const x = 0.6 + i * 4.1;
@@ -347,13 +347,13 @@ async function iconData(Icon, hex, px = 256) {
     text(s, desc, { x: x + 0.3, y: 5.78, w: 3.35, h: 0.75, fontSize: 12.5 });
   }
   text(s, 'Known gap: the KPI formulas are not yet signed off by Finance, and some KPIs change with the date, so figures are re-checked before each demo.', { x: 0.6, y: 6.7, w: 12.15, h: 0.3, fontSize: 11, italic: true, color: C.accent4 });
-  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 29 figures I wrote an independent SQL query and compared: 11 headline figures, such as total stock value, counts by status, alert counts, a single product and the Bengaluru manager view, plus the stock value of each of the 18 locations. All 29 match with zero variance. The open point is that Finance has not yet signed off the KPI formulas.');
+  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 29 figures I wrote an independent SQL query and compared: 11 headline figures, such as total stock value, counts by status, alert counts, a single product and the Bengaluru manager view, plus the stock value of each of the 18 locations. All 29 match with zero variance; I re-ran the check on the version 1.4 data. The open point is that Finance has not yet signed off the KPI formulas.');
 
   // ================= 9. Testing =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Testing: every rule and every role is checked', { placeholder: 'title' });
   const stats = [
-    ['203 / 203', 'Automated tests passed', '157 server + 46 client'],
+    ['313 / 313', 'Automated tests passed', '219 server + 94 client'],
     ['29 / 29', 'Reconciliation checks', 'dashboard vs SQL, 0 variance'],
     ['0', 'Accessibility violations', 'axe-core, WCAG 2.2 AA'],
     ['10 / 11', 'Bugs fixed', 'the open one is a Wi-Fi setting, not code'],
@@ -373,7 +373,7 @@ async function iconData(Icon, hex, px = 256) {
     ]],
     [I.vial, H.accent3, 'How the tests protect the project', [
       'Every run rebuilds a separate test database, so real data is never touched.',
-      'Every endpoint is called as every role: a manager can never read another store.',
+      'Every endpoint is called as every role, transfers and imports included.',
       'Claude is tested through the real SDK with a fake API: no real calls, no cost.',
     ]],
   ];
@@ -384,7 +384,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: x + 1.0, y: 3.98, w: 4.8, h: 0.6, fontSize: 16, bold: true, color: C.text2, valign: 'middle' });
     text(s, items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.3, y: 4.72, w: 5.45, h: 1.95, fontSize: 13, paraSpaceAfter: 6 });
   }
-  s.addNotes('203 automated tests pass: 157 on the server and 46 in the browser app. The reconciliation adds 29 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
+  s.addNotes('313 automated tests pass: 219 on the server and 94 in the browser app, including the new transfers, purchase orders, import, notifications and activity log, and a check that the OpenAPI document matches the real API. The reconciliation adds 29 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
 
   // ================= 10. How I worked =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -428,15 +428,15 @@ async function iconData(Icon, hex, px = 256) {
       'Simulated data only: no ERP or WMS feed yet',
       'Claude answers need an API key; the demo uses the offline writer',
       'Runs on one computer: no hosting, HTTPS or backups',
-      'No email or WhatsApp notifications',
+      'SQLite only: production needs PostgreSQL',
       'KPI formulas not yet signed off by Finance',
       'Phones on public Wi-Fi cannot reach the app (BUG-11)',
     ]],
     ['Next steps', C.accent3, 'FFFFFF', I.arrow, H.accent2, [
       'Connect the ERP / WMS feed, with a stale-data banner',
       'Add an API key and demo Claude answers live',
-      'Deploy with HTTPS, backups and an audit trail',
-      'Email or WhatsApp alerts for High severity',
+      'Deploy with HTTPS and backups, on PostgreSQL',
+      'Demand forecasting',
       'Finance review of the KPI formulas',
       'Measure baselines, run UAT, then go live',
     ]],
@@ -451,7 +451,7 @@ async function iconData(Icon, hex, px = 256) {
       text(s, item, { x: x + 0.85, y, w: 4.9, h: 0.5, fontSize: 15, valign: 'middle' });
     }
   }
-  s.addNotes('To be honest about where it stands: it runs on simulated data, Claude answers need an API key, it is not deployed, there are no notifications, Finance has not signed off the KPI formulas, and phones cannot reach it on public Wi-Fi. The next steps follow directly: connect the real data feed, switch on Claude, deploy safely, add alert notifications, get the Finance sign-off, and measure the baselines before going live.');
+  s.addNotes('To be honest about where it stands: it runs on simulated data, Claude answers need an API key, it is not deployed and still uses SQLite, Finance has not signed off the KPI formulas, and phones cannot reach it on public Wi-Fi. Several earlier gaps are now closed in version 1.4: alert notifications by email or chat, draft purchase orders, an activity log, Excel and PDF output, stock import, the region filter and stock-ageing reports. The next steps follow directly: connect the real data feed, switch on Claude, deploy safely with HTTPS on PostgreSQL, add demand forecasting, get the Finance sign-off, and measure the baselines before going live.');
 
   // ================= 12. Thank you =================
   s = pres.addSlide({ masterName: 'TITLE_DARK' });
@@ -459,10 +459,10 @@ async function iconData(Icon, hex, px = 256) {
   text(s, 'Thank you. Let me show it live.', { x: 0.8, y: 2.0, w: 11.7, h: 1.2, fontSize: 48, bold: true, color: C.background1, align: 'center', valign: 'middle', fontFace: 'Century Schoolbook' });
   text(s, 'Demo accounts (type the email and password; all data is simulated)', { x: 0.8, y: 4.15, w: 11, h: 0.4, fontSize: 17, bold: true, color: ICE });
   const demo = [
-    ['Planner', 'sandeep@demo.local', 'all locations, can resolve'],
+    ['Planner', 'sandeep@demo.local', 'all locations, approves transfers'],
     ['Store Manager', 'naruto@demo.local', 'Bengaluru store only'],
-    ['Ops Head', 'hinata@demo.local', 'KPIs and trends'],
-    ['Product', 'Sugar 1kg', 'days of cover + reorder'],
+    ['Ops Head', 'hinata@demo.local', 'KPIs, ageing, activity log'],
+    ['Product', 'Sugar 1kg', 'move 205 Nagpur → Chennai'],
   ];
   for (const [i, [head, mid, sub]] of demo.entries()) {
     const x = 0.8 + i * 2.95;
@@ -474,7 +474,7 @@ async function iconData(Icon, hex, px = 256) {
     ], { x: x + 0.22, y: 4.7, w: 2.4, h: 1.2, valign: 'middle' });
   }
   text(s, 'Questions are welcome after the demo.', { x: 0.8, y: 6.3, w: 9, h: 0.4, fontSize: 17, color: C.background1 });
-  s.addNotes('Thank you. Let me show it live. [Start the app beforehand with npm.cmd run dev and open http://localhost:5173.] Sign in as the Planner, show the dashboard KPIs and the at-risk list, open Sugar 1kg, filter the inventory to low stock and export it, acknowledge and resolve an alert, ask AI Insights "Which items will run out this week?", then sign in as the Bengaluru manager to show the locked location. Questions are welcome after the demo.');
+  s.addNotes('Thank you. Let me show it live. [Start the app beforehand with npm.cmd run dev and open http://localhost:5173.] Sign in as the Planner, show Home: the KPIs and the "Needs action today" panel. Open Sugar 1kg: out of stock at Chennai T. Nagar, overstock at Nagpur Sitabuldi. On Transfers, approve the suggested 205 units from Nagpur to Chennai in one click; then show the purchase-order draft ordering only the remaining 290, and the transfer in the Activity log. Ask AI Insights "Which items will run out this week?", then sign in as the Bengaluru manager to show the locked location. [Approving the transfer changes the data: run npm.cmd run seed before each rehearsal and before presenting.] Questions are welcome after the demo.');
 
   await pres.writeFile({ fileName: OUT });
   if (!process.env.SKIP_THEME) await applyTheme(OUT, THEME);

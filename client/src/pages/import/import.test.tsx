@@ -7,7 +7,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ImportResult } from '../../api/importStock';
-import { callsTo, jsonResponse, renderPage } from '../reports/pageTestUtils';
+import { callsTo, jsonResponse, expectAccessible, renderPage } from '../reports/pageTestUtils';
 import { changeCount, checkImportFile, ImportPage } from './ImportPage';
 
 const PREVIEW: ImportResult = {
@@ -57,6 +57,7 @@ describe('ImportPage', () => {
     expect(await screen.findByText('Unknown SKU')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Apply/ })).not.toBeInTheDocument();
     expect(screen.getByText(/Fix the 1 error/)).toBeInTheDocument();
+    await expectAccessible();
     const body = JSON.parse(String(callsTo(fetchMock, '/import/stock')[0][1]?.body)) as { mode: string; fileName: string; contentBase64: string };
     expect(body.mode).toBe('preview');
     expect(body.fileName).toBe('stock.csv');

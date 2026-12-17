@@ -26,9 +26,10 @@ module.exports = async function build() {
     ['API', 'Node.js 20+ and Express (server/dist/index.js)', 'Long-running Node process (pm2)', '4000'],
     ['Database', 'SQLite file through Prisma', 'File on the API server disk', '-'],
     ['Scheduled job', 'Alert sync inside the API process', 'At start-up, then every 5 minutes', '-'],
+    ['Notifications (v1.4)', 'Email (nodemailer, SMTP_URL) or chat webhook', 'Outbound from the API; else in-app outbox', '-'],
     ['AI (optional)', 'Claude through the Anthropic API', 'Outbound HTTPS from the API', '-'],
-  ], { colW: [1.9, 4.6, 4.13, 1.5], rowH: 0.62, fontSize: 13 });
-  d.callout(s, 'Detailed references for maintainers: ARCHITECTURE.md (how it fits together), API.md (every endpoint), AI_FEATURE.md (how answers stay grounded).', { y: 5.6, h: 0.75 });
+  ], { colW: [2.3, 4.4, 3.93, 1.5], rowH: 0.56, fontSize: 12.5 });
+  d.callout(s, 'Detailed references for maintainers: ARCHITECTURE.md (how it fits together), API.md and openapi.json (all 32 endpoints), AI_FEATURE.md (how answers stay grounded). The database has 8 tables, including AuditLog (Activity log) and Notification (outbox and history).', { y: 5.75, h: 0.85, size: 12 });
 
   d.section('Operations');
   s = content('Scheduled job: alert sync', null, 'Keeps alerts in step with current stock without anyone having to check.');
@@ -37,15 +38,16 @@ module.exports = async function build() {
     { head: 'Check', body: ['Every item is re-checked against the stock rules'] },
     { head: 'Plan', body: ['Create new alerts', 'Re-rate severity', 'Auto-resolve cleared problems', '24 h cooldown after a manual resolve'] },
     { head: 'Write', body: ['All changes in one transaction', 'Failure leaves alerts unchanged; retried next cycle'] },
+    { head: 'Notify (v1.4)', body: ['New alerts at or above NOTIFY_MIN_SEVERITY (default High): one digest', 'Email, webhook or in-app outbox; a failure is recorded, the job carries on'] },
     { head: 'Log', body: ['[alerts] N created, N resolved, N re-rated', '[alerts] Could not sync alerts... on failure'] },
-  ], { bodyH: 2.5, bodySize: 12.5 });
+  ], { bodyH: 2.5, bodySize: 12 });
   d.callout(s, 'To run it now: restart the API (pm2 restart inventory-api). To change the interval: edit the constant in server/src/index.ts and redeploy.', { y: 5.2, h: 0.75, color: H.dk2 });
 
   s = content('Monitoring', null, 'What to watch and when to act.');
   await d.cards(s, [
     { icon: 'FaHeartbeat', head: 'API up', color: '2E9E6B', body: 'GET /api/health every minute. Alert if not 200 for 2 checks in a row.' },
     { icon: 'FaRedo', head: 'Restarts', color: '1F8FA0', body: 'pm2 status. Alert on more than 3 restarts in an hour.' },
-    { icon: 'FaBell', head: 'Alert sync', color: 'C9801F', body: 'Search logs for "Could not sync alerts". Act on any occurrence.' },
+    { icon: 'FaBell', head: 'Alert sync', color: 'C9801F', body: 'Search logs for "Could not sync alerts". Act on any occurrence. Check the Notifications page for Failed entries.' },
     { icon: 'FaRobot', head: 'AI failures', color: '7B5CC4', body: 'Search logs for "[ai] Provider failed". Users get offline answers meanwhile.' },
     { icon: 'FaHdd', head: 'Disk space', color: 'C0453B', body: 'Database file and logs. Alert above 80% full.' },
     { icon: 'FaSave', head: 'Backups', color: H.dk2, body: 'Daily copy present and less than 24 hours old; 14 days kept.' },
@@ -58,25 +60,29 @@ module.exports = async function build() {
     ['"Can\'t reach database" / "no such table"', 'Wrong DATABASE_URL, missing file, no migrations', 'Fix the path; npx prisma migrate deploy; restore backup'],
     ['API will not start: invalid configuration', 'A variable is missing or invalid', 'Read the message (it names the variable); fix .env'],
     ['Port 4000 is already in use', 'Another copy is running', 'Stop it, or change API_PORT and the nginx proxy'],
-    ['Everyone logged out after a deploy', 'JWT_SECRET changed', 'Expected; keep the secret stable'],
+    ['Everyone logged out after a deploy', 'JWT_SECRET changed, or first upgrade to v1.4 (cookie session)', 'Expected; sign in again; keep the secret stable'],
     ['AI page says "Offline assistant"', 'Key empty, or provider errors', 'Set the key; check billing; restart'],
     ['Web app loads but every request fails', 'nginx not forwarding /api', 'Fix the location /api/ block'],
     ['EPERM on install / seed (Windows)', 'Running API locks Prisma files', 'Stop the API, re-run, start again'],
-  ], { colW: [3.6, 4.4, 4.13], rowH: 0.5, fontSize: 12 });
+    ['Import has no Apply button (v1.4)', 'Preview found error rows, or file over 2 MB', 'Fix the rows named; start from the import template'],
+    ['Alert emails not arriving (v1.4)', 'SMTP / webhook not set, or failing', 'Notifications page: channel status, Send test; read Failed rows'],
+    ['"Who changed this stock?" (v1.4)', 'Transfer, import or alert action', 'Activity log: filter by action; TRF- / IMP- references'],
+    ['npm audit: moderate advisory (uuid)', 'Comes in through exceljs; not reachable by this app', 'Recorded; update exceljs when a fixed version ships'],
+  ], { colW: [3.6, 4.4, 4.13], rowH: 0.37, fontSize: 11 });
 
   d.section('User support');
   s = content('Supporting users: roles and daily tasks', null, 'From the user manual (SOP). Most support questions are "why can\'t I see..." (role) or "what does this status mean".');
   d.table(s, ['Role', 'Can see', 'Can do'], [
-    ['Inventory Planner', 'All warehouses and stores', 'Everything, including resolving alerts'],
-    ['Store Manager', 'Own store only (lock icon on location)', 'View, export, acknowledge alerts (not resolve)'],
-    ['Operations Head', 'All warehouses and stores', 'Everything, including resolving alerts'],
-  ], { colW: [2.6, 4.5, 5.03], rowH: 0.5, fontSize: 13 });
+    ['Inventory Planner', 'All warehouses and stores; region filter', 'Everything: resolve alerts, approve transfers, import, Admin pages'],
+    ['Store Manager', 'Own store only (lock icon on location)', 'View, export, acknowledge alerts, own-store transfer suggestions (no Admin)'],
+    ['Operations Head', 'All warehouses and stores; region filter', 'Everything: resolve alerts, approve transfers, import, Admin pages'],
+  ], { colW: [2.6, 4.2, 5.33], rowH: 0.5, fontSize: 12 });
   d.flow(s, [
-    { head: 'Check', body: 'Dashboard: KPI cards and top 5 at risk' },
+    { head: 'Check', body: 'Home: Needs action today, KPI cards, top 5 at risk' },
     { head: 'Find', body: 'Inventory: search, filter, sort' },
     { head: 'Inspect', body: 'Product: cover and suggested reorder' },
-    { head: 'Act', body: 'Alerts: acknowledge, then resolve' },
-    { head: 'Report', body: 'Export CSV of any filtered view' },
+    { head: 'Act', body: 'Alerts; approve transfers; PO draft' },
+    { head: 'Report', body: 'CSV / Excel export; Reports print' },
     { head: 'Ask', body: 'AI Insights; review before acting' },
   ], { y: 3.85, bodyH: 1.2, bodySize: 12.5, headH: 0.6 });
   d.callout(s, 'Status colours always come with an icon and a label: Healthy (green), Low stock (amber), Out of stock (red), Overstock (purple).', { y: 6.15, h: 0.6 });
@@ -86,13 +92,13 @@ module.exports = async function build() {
   d.table(s, ['#', 'Limitation today', 'Planned change', 'Type'], [
     ['1', 'Simulated data; no live ERP / WMS connection', '15-minute incremental sync with validation and a stale-data banner', 'Adaptive'],
     ['2', 'Not yet on a shared server', 'Deploy with HTTPS, backups and monitoring', 'Adaptive'],
-    ['3', 'Alert history has times but not who acted', 'Audit trail of user actions', 'Perfective'],
-    ['4', 'Login token in browser storage', 'httpOnly cookies', 'Preventive'],
-    ['5', 'SQLite single writer; in-memory rate limiter', 'PostgreSQL; shared limiter', 'Preventive'],
-    ['6', 'DIO and stockout rate not shown as cards', 'Add cards (already derivable)', 'Perfective'],
-    ['7', 'AI uses keyword routing; no follow-up memory', 'Let the model pick from a fixed intent list', 'Perfective'],
-    ['8', 'Phone access blocked on some Wi-Fi (BUG-11)', 'Document hotspot workaround; hosted deployment removes it', 'Corrective'],
-  ], { colW: [0.5, 4.4, 5.53, 1.7], rowH: 0.53, fontSize: 12 });
+    ['3', 'SQLite single writer; in-memory rate limiter', 'PostgreSQL; shared limiter', 'Preventive'],
+    ['4', 'No demand forecasting; fixed 30 / 60 / 90-day windows', 'Forecasts; custom date range', 'Perfective'],
+    ['5', 'AI uses keyword routing; no follow-up memory', 'Let the model pick from a fixed intent list', 'Perfective'],
+    ['6', 'npm audit: moderate uuid advisory via exceljs (not reachable)', 'Update exceljs when a fixed version ships', 'Preventive'],
+    ['7', 'Phone access blocked on some Wi-Fi (BUG-11)', 'Document hotspot workaround; hosted deployment removes it', 'Corrective'],
+  ], { colW: [0.5, 4.7, 5.23, 1.7], rowH: 0.55, fontSize: 12 });
+  d.callout(s, 'Done in v1.4 and removed from this list: audit trail (Activity log), httpOnly cookie sessions, DIO and slow-stock value (Stock ageing on Home).', { y: 6.2, h: 0.55, color: '2E9E6B' });
 
   d.section('Handover');
   s = content('Handover checklist', null, 'Reduces risk R-13 (only one person knows the system).');
@@ -102,9 +108,10 @@ module.exports = async function build() {
     ['3', '1-hour walkthrough: architecture, alert rules, AI grounding', 'To do'],
     ['4', 'Production secrets in the company secret manager, not in documents', 'To do'],
     ['5', 'Known limitations and Phase 2 backlog reviewed', 'To do'],
-    ['6', 'Documentation pack handed over: README, runbook, user manual, this SDLC pack', 'Done'],
-    ['7', 'Run guide deck and demo accounts explained', 'Done'],
-  ], { colW: [0.6, 9.4, 2.13], rowH: 0.52, fontSize: 13, statusCols: [2] });
+    ['6', 'Admin pages shown to the business owner: Activity log, Notifications outbox, import template', 'To do'],
+    ['7', 'Documentation pack handed over: README, runbook, user manual, this SDLC pack', 'Done'],
+    ['8', 'Run guide deck and demo accounts explained', 'Done'],
+  ], { colW: [0.6, 9.4, 2.13], rowH: 0.48, fontSize: 13, statusCols: [2] });
   d.callout(s, 'Support model after handover: maintainer owns fixes and releases; business owner owns user accounts and KPI thresholds; issues logged with the bug template (deliverable 06).', { y: 6.05, h: 0.7, color: H.dk2 });
 
   await d.criteria({

@@ -4,10 +4,11 @@
 |---|---|
 | **Document** | End-User Manual / Standard Operating Procedure (Deliverable 8 of 9) |
 | **For** | Inventory planners, store managers, operations and finance staff |
-| **Version / Date** | 1.0 / [Date] |
+| **Version / Date** | 1.4 / 15 Dec 2026 (app 1.4.0) |
 
-This guide shows you how to sign in, find stock, read the numbers, act on alerts, export reports and
-use the AI assistant. No technical knowledge is needed.
+This guide shows you how to sign in, find stock, read the numbers, see what needs doing today, act on
+alerts, move stock between locations, prepare purchase orders, print reports, import stock counts, set up
+alert messages, check the activity log and use the AI assistant. No technical knowledge is needed.
 
 ---
 
@@ -22,25 +23,29 @@ use the AI assistant. No technical knowledge is needed.
 
 > [Insert Screenshot: the sign-in page, with the email box, password box and Sign in button highlighted. File: docs/screenshots/login.png]
 
-Your session lasts **8 hours**. After that you'll be asked to sign in again.
+Your session lasts **8 hours**. After that you'll be asked to sign in again. Your sign-in is kept in a
+secure cookie, not in the page: always use **Sign out** (your name, top right) on a shared computer.
 
 ### 1.2 What you can see (your role)
 
 | Your role | You can see | You can do |
 |---|---|---|
-| **Inventory Planner** | All warehouses and stores | Everything, including resolving alerts |
-| **Store Manager** | **Your own store only** | View, export, acknowledge alerts (not resolve) |
-| **Operations Head** | All warehouses and stores | Everything, including resolving alerts |
+| **Inventory Planner** | All warehouses and stores; region filter | Everything: resolve alerts, **approve transfers**, purchase orders, reports, **Admin** pages (Import stock, Notifications, Activity log) |
+| **Store Manager** | **Your own store only** | View, export (CSV / Excel), acknowledge alerts (not resolve); see transfer suggestions for your store (not approve); purchase orders and reports for your store. No Admin pages, no region filter |
+| **Operations Head** | All warehouses and stores; region filter | Same as the Inventory Planner |
 
 ### 1.3 Finding your way around
 
-> [Insert Screenshot: full dashboard with callouts: (1) menu on the left, (2) search box, (3) location selector, (4) your name/sign-out menu. File: docs/screenshots/dashboard.png]
+> [Insert Screenshot: Home with callouts: (1) logo, (2) menu groups on the left, (3) search box, (4) location and region selectors, (5) "Data updated" note, (6) your name/sign-out menu. File: docs/screenshots/dashboard.png]
 
 | Area | What it's for |
 |---|---|
-| **Menu (left)** | Dashboard · Inventory · Alerts (red number = open alerts) · AI Insights. Click **Collapse** to make it smaller. On a phone, tap **☰** to open it. |
+| **Logo (top left)** | Click it from any page to go back to **Home**. |
+| **Menu (left)** | Three groups. **Overview:** Home · Inventory · Alerts (red number = open alerts) · AI Insights. **Act:** Transfers · Purchase orders · Reports. **Admin** (Planners and Operations Head only): Import stock · Notifications · Activity log. Click **Collapse** to make it smaller. On a phone, tap **☰** to open it. |
 | **Search box (top)** | Type a product name or SKU code and press Enter to jump to matching stock. |
 | **Location selector (top)** | Choose **All locations** or one warehouse/store. **Every page then shows only that location.** Store managers see their store name with a 🔒 lock. |
+| **Region selector (top)** | Choose **All regions** or North / South / East / West / Central to see only the locations in that region (Home, Inventory, Transfers, Purchase orders, Reports). Not shown to store managers. |
+| **Data updated … ago** | When stock last changed (a sale, delivery, transfer or import). It turns **amber** if nothing has been updated for more than 24 hours. |
 | **Your name (top right)** | Shows your role; **Sign out** is here. |
 
 ## 2. Understanding stock status
@@ -63,8 +68,8 @@ Every item at every location has one status. You'll always see an **icon and a w
 
 ## 3. Daily tasks
 
-### 3.1 Check the overall picture (Dashboard)
-1. Click **Dashboard**.
+### 3.1 Start your day (Home)
+1. Click **Home** (or the logo). The top line greets you, shows which locations you are looking at and when the data was last updated.
 2. Read the **6 cards** at the top:
 
 | Card | Tells you | Good direction |
@@ -77,12 +82,22 @@ Every item at every location has one status. You'll always see an **icon and a w
 | Inventory turnover | How many times a year stock is sold through | ↑ |
 
    The line under each number compares it with **30 days ago**. Green means it moved the good way; red means the bad way.
-3. Look at **Top 5 at-risk items**: the products most likely to cost you sales.
+3. Work through **Needs action today**, your to-do list for the day:
+   - **Suggested transfers:** stock that another location can spare for a location that is short → **Review all transfers** (§3.7).
+   - **Reorders to place:** what still needs buying after those transfers → **Open purchase-order draft** (§3.8).
+   - **High-severity alerts:** the most urgent problems → **Go to alerts** (§3.4).
+4. Look at **Top 5 at-risk items**: the products most likely to cost you sales.
    - **Copy reorder line** copies "SKU, product, location, quantity" so you can paste it into a purchase order or email.
    - **Details** opens the product.
-4. Click **Refresh** to load the latest numbers. "Updated … ago" shows how fresh they are.
+5. Use the charts:
+   - **Stock value trend:** switch between **30d / 60d / 90d**; the dashed line is the average for the period.
+   - **Stock health by category:** click a colour (e.g. the red part of Grocery) to open exactly those items in Inventory.
+   - **Stock by location:** shows the top 10; click **Show all 18** for every location. Click a bar to open that location's stock.
+   - **Stock ageing:** how long stock will last at today's selling rate. **Days of inventory** is the average number of days the stock would last; **tied up in slow stock** is the money in items with more than 90 days of cover or no sales in 30 days. These are good candidates to stop reordering or move elsewhere.
+   - **Regions:** value and share per region; click a region to look at only that region everywhere.
+6. Click **Refresh** to load the latest numbers.
 
-> [Insert Screenshot: the six KPI cards with one card's comparison line circled, and the Top 5 at-risk list with "Copy reorder line" highlighted]
+> [Insert Screenshot: Home with the "Needs action today" panel and the 30/60/90-day switch highlighted. File: docs/screenshots/dashboard.png]
 
 ### 3.2 Find and filter stock (Inventory)
 1. Click **Inventory**.
@@ -121,12 +136,14 @@ Good to know:
 
 > [Insert Screenshot: an alert row with the Acknowledge and Resolve buttons highlighted, and the confirm step. File: docs/screenshots/alerts.png]
 
-### 3.5 Export a report (CSV)
-1. On **Inventory**, set the filters you want (e.g. Category = Grocery, Status = Out of stock).
-2. Click **Export CSV**.
-3. The file `inventory-YYYY-MM-DD.csv` downloads. It contains **all** rows matching your filters, not just the page on screen. Open it in Excel.
+### 3.5 Export a list (Excel or CSV)
+1. On **Inventory**, set the filters you want (e.g. Category = Grocery, Status = Out of stock, Region = South).
+2. Click **Export Excel** (a ready-formatted `.xlsx` file) or **Export CSV**.
+3. The file (e.g. `inventory-YYYY-MM-DD.csv`) downloads. It contains **all** rows matching your filters, not just the page on screen.
 
-> [Insert Screenshot: the Export CSV button and the opened file in Excel]
+Exports are recorded in the Activity log.
+
+> [Insert Screenshot: the Export Excel and Export CSV buttons and the opened file in Excel]
 
 ### 3.6 Ask the AI assistant (AI Insights)
 1. Click **AI Insights**.
@@ -148,14 +165,58 @@ Good to know:
 
 > [Insert Screenshot: an AI answer with "Based on 25 items" expanded and the review label highlighted. File: docs/screenshots/ai-insights.png]
 
+### 3.7 Move stock between locations (Transfers)
+Before buying more, check whether another location has stock to spare.
+1. Click **Transfers** (menu group *Act*). Each row is a suggestion: **product, from → to**, how many units, their value, and **why**, for example *"Chennai T. Nagar Store is out of stock (14/day); Nagpur Sitabuldi Store holds 464, 133 above max"*.
+2. Narrow the list with **Category** or **Search**.
+3. **Planners and Operations Head:** click **Approve transfer**, check or lower the **Quantity to move**, and confirm. A message shows the transfer reference (e.g. `TRF-…`). Stock at both locations, the alerts and Home update straight away, and the transfer is recorded in the Activity log.
+4. **Store managers** see the suggestions that involve their store but cannot approve them; ask your planner.
+
+**Example (Sugar 1kg):** Chennai T. Nagar Store is out of stock while Nagpur Sitabuldi Store holds 133 units
+above its maximum. Transfers suggests moving **205 units from Nagpur to Chennai**. After you approve it, the
+purchase-order draft only asks to buy the remaining **290** for Chennai instead of 495.
+
+> [Insert Screenshot: the Transfers table with a reason highlighted and the Approve transfer dialog. File: docs/screenshots/transfers.png]
+
+### 3.8 Prepare purchase orders (Purchase orders)
+1. Click **Purchase orders**. You'll see a draft order **per supplier** (largest first) for every item at or below its reorder point, **minus what suggested transfers already cover**.
+2. Use **Category** (and the location / region selectors) to narrow it.
+3. Click **Download Excel** or **Download CSV** to send it to purchasing, or **Print**. Nothing is ordered automatically: the draft is a starting point for your normal ordering process.
+
+> [Insert Screenshot: the Purchase orders page with the download buttons highlighted. File: docs/screenshots/purchase-orders.png]
+
+### 3.9 Print a stock report (Reports)
+1. Choose the location or region you want in the top bar.
+2. Click **Reports**. One page shows the key figures, top at-risk items, suggested transfers, the purchase-order draft and stock ageing.
+3. Click **Print / Save as PDF**. In the print window choose your printer, or **Save as PDF** to e-mail it.
+
+### 3.10 Import stock counts (Import stock, Planners and Operations Head)
+Use this after a stock count, or to load figures from another system.
+1. Click **Import stock** (menu group *Admin*) and **Download template**. Fill in one row per product and location: **SKU, Location, OnHand** (required), **Reserved**, **ReorderPoint**, **MaxStock** (needed only for a product the location doesn't stock yet). Save as `.csv` or `.xlsx` (max 2 MB).
+2. Choose or drag the file onto the page. You get a **preview**; **nothing has changed yet**. Each row shows *update*, *new*, *unchanged* or *error* with the reason (e.g. an unknown SKU or location).
+3. If there are errors, fix the file and upload it again (or **Start over**). The **Apply N changes** button only appears when there are **no errors**.
+4. Click **Apply**. All rows are saved together (or none are), each change is recorded as a stock adjustment with an `IMP-` reference, and alerts update.
+
+### 3.11 Alert messages by email or chat (Notifications, Planners and Operations Head)
+New **high-severity** alerts (the level can be changed by IT) are sent as **one summary message** after each 5-minute check, by **email** and/or to a **Slack / Teams chat channel** if IT has set them up. If not, the messages are kept in the app's **Outbox**, so nothing is lost.
+1. Click **Notifications** (menu group *Admin*). The cards show whether **Email** and **Chat webhook** are set up, who receives the emails and the **Minimum severity**.
+2. Click **Send test notification** to check it works.
+3. **History** lists every message: channel, recipient, subject and status (**Sent**, **Failed** or **Logged** in the outbox).
+4. To change recipients or add a channel, ask IT (settings are in the server, see the runbook).
+
+WhatsApp messages are not available; use email or a Slack / Teams channel.
+
+### 3.12 See who did what (Activity log, Planners and Operations Head)
+Click **Activity log** (menu group *Admin*). It lists, newest first, sign-ins, alerts acknowledged or resolved, transfers, imports, exports and notifications: **when, who, their role, what** (e.g. "Acknowledged: … (Out of stock)"). Use the **Action** filter to show one kind only.
+
 ## 4. Using it on a phone or tablet
 Everything works on small screens. Tap **☰** (top left) for the menu. Tables can be swiped sideways inside their box.
 
 ## 5. FAQ
 
 **How up to date are the numbers?**
-Numbers load fresh each time you open a page (the dashboard shows "updated … ago"; click **Refresh** for
-the latest). Alerts are re-checked every **5 minutes**. The AI daily summary is kept for 15 minutes unless
+Numbers load fresh each time you open a page (Home and the top bar show "Data updated … ago", amber if
+older than 24 hours; click **Refresh** for the latest). Alerts are re-checked every **5 minutes**. The AI daily summary is kept for 15 minutes unless
 you click its Refresh. *[When connected to the ERP/WMS: source data is synced every [15] minutes.]*
 
 **Why can't I see other stores?**
@@ -167,6 +228,14 @@ product, it shows as "not found", the same as a product outside your store.
 
 **Why is there no Resolve button for me?**
 Only Inventory Planners and the Operations Head can resolve alerts. You can **Acknowledge**.
+
+**Why can't I approve a transfer, or see the Admin menu?**
+Approving transfers, importing stock, notifications and the activity log are for Inventory Planners and the
+Operations Head. Store managers see transfer suggestions for their own store; ask your planner to approve.
+
+**Does approving a transfer move the goods?**
+No. It records the move in the system (stock goes down at one location and up at the other). Arrange the
+physical shipment as usual.
 
 **What does "No recent sales" mean for days of cover?**
 Nothing sold at that location in the last 30 days, so the stock would last indefinitely at the current rate.
@@ -180,4 +249,4 @@ No. The offline assistant gives the same data-based answers in simpler wording. 
 3. Send it to **[support contact / channel]**. The team checks it against the database using the reconciliation procedure.
 
 **I was signed out.**
-Sessions last 8 hours. Sign in again.
+Sessions last 8 hours. Sign in again. After the update to version 1.4 everyone has to sign in once more.

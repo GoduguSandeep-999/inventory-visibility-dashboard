@@ -15,12 +15,12 @@ module.exports = async function build() {
   let s = content('The project in one slide', null, 'Context for anyone opening the pack for the first time.');
   await d.cards(s, [
     { icon: 'FaExclamationTriangle', head: 'Problem', color: 'C0453B', body: 'No single, trusted view of stock across warehouses and stores: stockouts found late, overstock unnoticed, reports built by hand.' },
-    { icon: 'FaDesktop', head: 'Solution', color: '3E7CD8', body: 'A secure web dashboard for 18 locations and 180 SKUs: KPIs, inventory explorer, product drill-down, automatic alerts, role-based access and a grounded GenAI assistant.' },
-    { icon: 'FaCheckCircle', head: 'Result', color: '2E9E6B', body: '7 / 7 objectives met · 203 / 203 tests pass · 29 / 29 reconciliation checks at 0 variance · 0 accessibility violations.' },
+    { icon: 'FaDesktop', head: 'Solution', color: '3E7CD8', body: 'A secure web dashboard for 18 locations and 180 SKUs: KPIs, inventory explorer, product drill-down, automatic alerts, transfers, purchase-order drafts, stock import, role-based access and a grounded GenAI assistant.' },
+    { icon: 'FaCheckCircle', head: 'Result', color: '2E9E6B', body: '7 / 7 objectives met · 313 / 313 tests pass · 29 / 29 reconciliation checks at 0 variance · 0 accessibility violations.' },
   ], { cols: 3, h: 2.7, bodySize: 13.5 });
   d.stats(s, [
     { value: '8', label: 'SDLC phase documents' },
-    { value: '102', label: 'slides in one consistent format' },
+    { value: '103', label: 'slides in one consistent format' },
     { value: '9 + 1', label: 'source deliverables + user stories', color: H.dk2 },
     { value: '1', label: 'traceable thread: FR to story to test', color: '2E9E6B' },
   ], { y: 4.6, h: 1.4, valueSize: 30 });
@@ -62,7 +62,7 @@ module.exports = async function build() {
   ], { bodyH: 1.3, bodySize: 12, headH: 0.65 });
   d.table(s, ['Thread', 'Starts in', 'Ends in'], [
     ['Objectives O1 to O7', 'Charter (01)', 'Closure: planned vs achieved (08)'],
-    ['Requirements FR-01 to FR-19', 'SRS (02)', 'Traceability to tests (02, 05)'],
+    ['Requirements FR-01 to FR-28', 'SRS (02)', 'Traceability to tests (02, 05)'],
     ['Risks R-01 to R-14', 'Charter and risk log (01)', 'Risk closure (08)'],
     ['Phase 2 items', 'Scope (01)', 'Maintenance backlog and roadmap (07, 08)'],
   ], { y: 4.05, colW: [3.6, 3.6, 4.93], rowH: 0.52, fontSize: 12.5 });

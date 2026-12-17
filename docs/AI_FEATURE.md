@@ -26,7 +26,7 @@ flowchart TD
     Q["User question<br/>'Where do we have excess stock in electronics?'"]
     I["1. INTERPRET (rules)<br/>questionInterpreter.ts<br/>intent = overstock · category = Electronics"]
     S["Location scope<br/>resolveLocationScope(user)<br/>(Managers: own store only)"]
-    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 41 overstocked electronics rows<br/>→ metric: ₹13,10,190 above max"]
+    F["2. FETCH FACTS<br/>insightContext.ts<br/>same services as the dashboard<br/>→ 44 overstocked electronics rows<br/>→ metric: ₹16,31,950 above max"]
     W{"3. WRITE<br/>aiService.ts"}
     M["MockAIProvider<br/>templates using the facts"]
     L["LLMProvider<br/>Claude + system prompt + facts"]
@@ -107,15 +107,15 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
   "date": "2026-12-15",
   "question": "Where do we have excess stock in electronics?",
   "description": "Overstocked items in Electronics (largest excess value first)",
-  "totalMatching": 41,
+  "totalMatching": 44,
   "metrics": [
-    { "label": "Matching items", "value": "41" },
-    { "label": "Value above max stock (at cost)", "value": "₹13,10,190" }
+    { "label": "Matching items", "value": "44" },
+    { "label": "Value above max stock (at cost)", "value": "₹16,31,950" }
   ],
   "items": [
-    { "productName": "27\" LED Monitor", "locationName": "Nagpur Sitabuldi Store",
-      "status": "Overstock", "onHand": 21, "maxStock": 10,
-      "excessUnits": 11, "excessValue": 126500, "…": "…" },
+    { "productName": "27\" LED Monitor", "locationName": "Lucknow Amausi Warehouse",
+      "status": "Overstock", "onHand": 45, "maxStock": 30,
+      "excessUnits": 15, "excessValue": 172500, "…": "…" },
     "…"
   ],
   "notes": []
@@ -124,11 +124,27 @@ inventory word, so "What is the value of pi?" is treated as off-topic.
 
 - At most **25 items** are included (the most relevant first). `totalMatching` records the full
   count, so answers can say "showing the top 5 of 55".
-- **Money is pre-formatted** (₹13,10,190, ₹5.21 Cr) in metrics, so the writer copies numbers rather than computing them.
+- **Money is pre-formatted** (₹16,31,950, ₹5.54 Cr) in metrics, so the writer copies numbers rather than computing them.
 - For a Store Manager, the scope is fixed to their store, and a note says so. Naming another city
   in the question doesn't change which data is fetched.
 - The **daily summary** uses the dashboard KPIs (with 30-day comparisons), alert counts, the top 5
   at-risk items and the 5 largest overstocks.
+
+**More real examples (demo data, 15 Dec 2026, all locations):**
+
+| Question | Facts the server fetched |
+|---|---|
+| "Which items will run out this week?" | 328 items with ≤ 7 days of cover, 117 of them already out of stock |
+| "Where do we have excess stock in electronics?" | 44 overstocked items, ₹16,31,950 above max; largest: 27" LED Monitor at Lucknow Amausi Warehouse (45 vs max 30, ₹1,72,500), then Smartwatch at Delhi North Warehouse (136 vs 78, ₹1,62,400) |
+| "How are almonds doing?" | Almonds 500g (GRO-008): 1,823 units at 10 locations |
+
+**AI and the v1.4 "act" features.** Transfer suggestions, purchase-order drafts, stock ageing and
+the region summary are **rules, not AI**: they are calculated by ordinary services
+(`transferService`, `purchaseOrderService`, `analyticsService`) and tested like any other
+calculation. The assistant can recommend "reorders or transfers" in words, but it never moves stock
+or creates an order; a Planner or Ops Head approves a transfer on the Transfers page. The AI page
+follows the location switcher (or the Manager's own store); the v1.4 region filter is not applied
+to AI answers.
 
 ## 4. Step 3: writing the answer
 
@@ -243,8 +259,8 @@ and the AI page shows a note explaining why.
 1. **Keyword interpretation is simple.** Unusual phrasing ("what's gathering dust?") falls back
    to the overview instead of the exact intent. A fuller version could let the LLM pick an intent
    from a fixed list (via structured output), keeping the server in charge of fetching data.
-2. **One question at a time.** The chat doesn't use earlier messages, so follow-ups like "and in
-   Pune?" need to be asked in full.
+2. **Short memory.** Only the previous question is sent with a follow-up ("and in Pune?"); older
+   messages in the chat are not used.
 3. **Up to 25 items per answer.** Very broad questions are summarised from the most relevant 25
    rows (with the total count stated).
 4. **The LLM can still phrase things imperfectly.** Grounding greatly reduces made-up numbers but
@@ -256,6 +272,9 @@ and the AI page shows a note explaining why.
    for 15 minutes, off-topic questions never reach the LLM, and each user is limited to
    `AI_REQUESTS_PER_MINUTE`.
 7. **No streaming.** With Claude, an answer appears all at once after a few seconds.
+8. **Live Claude answers not yet switched on.** The project has no API key, so every demo and test
+   run uses the offline assistant (an offline answer takes about 83 ms on the demo data). Claude is
+   ready to use as soon as a key is added (§6).
 
 ## 8. Where the code lives, and how it's tested
 
@@ -272,13 +291,13 @@ and the AI page shows a note explaining why.
 | `server/src/routes/ai.ts` | `GET /ai/status`, `POST /ai/summary`, `POST /ai/ask` |
 | `client/src/pages/ai/` | Page, safe text renderer, "data used" panel |
 
-Tests (no API key or network needed):
+Tests (no API key or network needed; 53 of the project's 313 tests):
 
-- `server/tests/ai.test.ts`: interpretation (including off-topic), row selection, offline writer
+- `server/tests/ai.test.ts` (29 tests): interpretation (including off-topic), row selection, offline writer
   grounding, prompt contents, the Claude provider through the **real SDK with a fake network**
   (checks model, fallbacks, system prompt and data block; error and refusal handling), provider selection.
-- `server/tests/ai.api.test.ts`: the endpoints on seeded data: every product named in an answer
+- `server/tests/ai.api.test.ts` (17 tests): the endpoints on seeded data: every product named in an answer
   exists in `basedOn`; headline counts equal `totalMatching`; Manager scoping; validation;
   off-topic; LLM failure → offline fallback with notice.
-- `client/src/pages/ai/ai.test.tsx`: review label, summary with "Based on…", chat flow, fallback
+- `client/src/pages/ai/ai.test.tsx` (7 tests): review label, summary with "Based on…", chat flow, fallback
   notice, no HTML rendering.

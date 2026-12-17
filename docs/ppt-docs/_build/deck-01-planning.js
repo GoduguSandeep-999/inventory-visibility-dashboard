@@ -77,7 +77,7 @@ module.exports = async function build() {
   s = content('Milestone timeline (8 weeks)', null, 'Each week ends with a milestone and a clear exit check. Week 8 is reserved for QA, handover and the presentation.');
   const weeks = [
     ['Kick-off and requirements', 'Charter and SRS reviewed; repo runs dev and test'],
-    ['Database and seed data', '2,241 stock lines and 90 days of movements load in one command'],
+    ['Database and seed data', '2,264 stock lines and 90 days of movements load in one command'],
     ['API, login, roles', 'All endpoints documented and tested'],
     ['Design system and app shell', 'Reusable components; desktop and mobile'],
     ['Dashboard, Inventory, Product', 'Pages on real data; CSV export'],

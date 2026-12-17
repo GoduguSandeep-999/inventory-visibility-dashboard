@@ -7,7 +7,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TransferSuggestion, TransferSuggestionList } from '../../api/transfers';
-import { callsTo, jsonResponse, renderPage } from '../reports/pageTestUtils';
+import { callsTo, jsonResponse, expectAccessible, renderPage } from '../reports/pageTestUtils';
 import { maxTransferQuantity, validateTransferQuantity } from './ApproveTransferDialog';
 import { filterSuggestions, TransfersPage } from './TransfersPage';
 
@@ -73,11 +73,13 @@ describe('TransfersPage', () => {
     expect(await screen.findByText('Toor Dal 1kg')).toBeInTheDocument();
     expect(screen.getByText('₹27K')).toBeInTheDocument();
     expect(screen.getByText('250')).toBeInTheDocument();
+    await expectAccessible();
 
     await userEvent.click(screen.getByRole('button', { name: /Approve transfer of Toor Dal 1kg/ }));
     const dialog = screen.getByRole('dialog', { name: 'Approve transfer' });
     const qty = within(dialog).getByLabelText('Quantity to move');
     expect(qty).toHaveValue(200);
+    await expectAccessible();
 
     await userEvent.clear(qty);
     await userEvent.type(qty, '500');
