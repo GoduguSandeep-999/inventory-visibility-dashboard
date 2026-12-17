@@ -313,7 +313,7 @@ async function shotData(name, crop = true) {
   ], { x: 0.6, y: 6.5, w: 12.13, h: 0.3, fontSize: 13 });
 
   // =====================================================================================
-  section('How we worked', '02', 'How we worked', 'Seven steps from problem to handover, delivered in eight weekly increments plus release 1.4.0');
+  section('How we worked', '02', 'How we worked', 'Seven steps from problem to handover, delivered in four weeks, plus release 1.4.0');
 
   // 9. Work procedure
   s = content('How we worked', 'Work procedure: seven steps from problem to handover', 'Each step ended with a check before the next one started.');
@@ -343,22 +343,22 @@ async function shotData(name, crop = true) {
   ], { x: 0.85, y: 5.65, w: 11.7, h: 0.8, fontSize: 13, valign: 'middle' });
 
   // 10. Timeline
-  s = content('How we worked', 'Delivered in eight weekly increments, then release 1.4.0', 'Each week ended with an exit check from the project charter.');
+  s = content('How we worked', 'Delivered in four weeks, then release 1.4.0', 'Two milestones a week, each ending with an exit check from the project charter.');
   const tl = [
-    ['Kick-off, charter and requirements', 0, 1, H.accent1],
-    ['Database schema and 90-day simulated data', 1, 1, H.accent1],
-    ['API, sign-in and role-based access', 2, 1, H.accent1],
-    ['Design system and app shell', 3, 1, H.accent1],
-    ['Home, Inventory explorer, Product detail', 4, 1, H.accent1],
-    ['Alerts center and AI Insights', 5, 1, H.accent1],
-    ['Claude provider; accessibility and performance', 6, 1, H.accent1],
-    ['QA, reconciliation, documents, handover', 7, 1, H.accent1],
-    ['Release 1.4.0: transfers, POs, import, notifications', 8, 1, H.accent2],
+    ['Kick-off, charter and requirements', 0, 0.5, H.accent1],
+    ['Database schema and 90-day simulated data', 0.5, 0.5, H.accent1],
+    ['API, sign-in and role-based access', 1, 0.5, H.accent1],
+    ['Design system and app shell', 1.5, 0.5, H.accent1],
+    ['Home, Inventory explorer, Product detail', 2, 0.5, H.accent1],
+    ['Alerts center and AI Insights', 2.5, 0.5, H.accent1],
+    ['Claude provider; accessibility and performance', 3, 0.5, H.accent1],
+    ['QA, reconciliation, documents, handover', 3.5, 0.5, H.accent1],
+    ['Release 1.4.0: transfers, POs, import, notifications', 4, 1, H.accent2],
   ];
-  const gx = 5.0, gw = 7.73, cols = 9, cw = gw / cols, gy = 1.75, rh = 0.47;
-  const heads = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'v1.4'];
+  const gx = 5.0, gw = 7.73, cols = 5, cw = gw / cols, gy = 1.7, rh = 0.44;
+  const heads = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'v1.4'];
   for (let c = 0; c < cols; c++) {
-    text(s, heads[c], { x: gx + c * cw, y: gy, w: cw, h: 0.3, fontSize: 11, bold: true, color: c === 8 ? H.accent2 : MUTED, align: 'center' });
+    text(s, heads[c], { x: gx + c * cw, y: gy, w: cw, h: 0.3, fontSize: 11, bold: true, color: c === cols - 1 ? H.accent2 : MUTED, align: 'center' });
     s.addShape(S.LINE, { x: gx + c * cw, y: gy + 0.35, w: 0, h: tl.length * rh + 0.1, line: { color: LINE, width: 0.5, dashType: 'dash' }, objectName: 'Grid line' });
   }
   for (let r = 0; r < tl.length; r++) {
@@ -369,7 +369,7 @@ async function shotData(name, crop = true) {
     s.addShape(S.ROUNDED_RECTANGLE, { x: gx + start * cw + 0.08, y: y + 0.07, w: len * cw - 0.16, h: rh - 0.22, rectRadius: 0.06, fill: { color: col }, line: { type: 'none' }, objectName: `${lab} bar` });
   }
   const tY = gy + 0.55 + tl.length * rh;
-  const facts = [[I.flag, 'Start', 'Week 1: charter approved'], [I.check, 'Handover', 'Week 8: nine deliverables'], [I.clock, 'Release 1.4.0', '15 Dec 2026']];
+  const facts = [[I.flag, 'Start', 'Week 1: charter approved'], [I.check, 'Handover', 'Week 4: nine deliverables'], [I.clock, 'Release 1.4.0', '15 Dec 2026']];
   for (let i = 0; i < facts.length; i++) {
     const x = 0.6 + i * 4.1;
     await iconCircle(s, facts[i][0], x, tY, 0.46, i === 2 ? H.accent2 : H.dk2, 'FFFFFF', facts[i][1]);

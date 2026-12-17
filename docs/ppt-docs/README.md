@@ -27,7 +27,7 @@ An "SDLC phase tracker" in the top-right corner of every slide shows where the d
 
 | Document | Main contents |
 |---|---|
-| 01 Planning | Business problem, objectives O1–O7 with targets, scope in / out, deliverables, 8-week timeline, stakeholders (RACI), assumptions and top risks |
+| 01 Planning | Business problem, objectives O1–O7 with targets, scope in / out, deliverables, 4-week timeline, stakeholders (RACI), assumptions and top risks |
 | 02 Requirements | Personas and RBAC matrix, functional requirements with status (incl. the v1.4 additions), NFRs with measures, KPI dictionary (incl. days of inventory), stock status rules, user stories, a worked Given / When / Then example, traceability |
 | 03 Design | Architecture diagram, technology stack, data model (ER, 8 tables incl. `AuditLog` and `Notification`), integrity rules, 32-endpoint API, security design (httpOnly cookie session), GenAI grounding design, UI layout and states (Home, menu groups Overview / Act / Admin), design decisions |
 | 04 Development | Build summary, weekly increments as delivered, repository structure, coding standards, request flow, feature screenshots, configuration, version control |

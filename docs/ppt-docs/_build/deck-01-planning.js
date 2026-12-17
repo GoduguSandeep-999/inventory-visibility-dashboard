@@ -7,7 +7,7 @@ module.exports = async function build() {
 
   await d.titleSlide({
     title: 'Project Charter and Project Plan',
-    subtitle: 'Why we are building the Inventory Visibility Dashboard, what is in scope, and how it will be delivered in 8 weeks',
+    subtitle: 'Why we are building the Inventory Visibility Dashboard, what is in scope, and how it will be delivered in 4 weeks',
     notes: 'This is the planning-phase document. It sets the problem, objectives, scope, timeline, stakeholders and the main risks, and asks the sponsor to approve the plan.',
   });
 
@@ -74,7 +74,7 @@ module.exports = async function build() {
   ], { colW: [0.5, 4.6, 2.6, 4.43], rowH: 0.6, fontSize: 12.5 });
 
   d.section('Schedule');
-  s = content('Milestone timeline (8 weeks)', null, 'Each week ends with a milestone and a clear exit check. Week 8 is reserved for QA, handover and the presentation.');
+  s = content('Milestone timeline (4 weeks)', null, 'Two milestones a week, each with a clear exit check. The second half of Week 4 is reserved for QA, handover and the presentation.');
   const weeks = [
     ['Kick-off and requirements', 'Charter and SRS reviewed; repo runs dev and test'],
     ['Database and seed data', '2,264 stock lines and 90 days of movements load in one command'],
@@ -91,13 +91,13 @@ module.exports = async function build() {
     const x = x0 + i * step;
     const up = i % 2 === 0;
     s.addShape(d.S.OVAL, { x: x + 0.0, y: ly - 0.22, w: 0.44, h: 0.44, fill: { color: i === 7 ? H.dk2 : d.P.color }, line: { color: 'FFFFFF', width: 2 }, objectName: `Week ${i + 1}` });
-    text(s, `W${i + 1}`, { x, y: ly - 0.22, w: 0.44, h: 0.44, fontSize: 10, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
+    text(s, `W${Math.floor(i / 2) + 1}`, { x, y: ly - 0.22, w: 0.44, h: 0.44, fontSize: 10, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
     const by = up ? 1.6 : 3.85;
     d.card(s, x - 0.35, by, 1.45, 1.55, { name: `Week ${i + 1} card`, noShadow: true, fill: 'F6F8FD' });
     text(s, [{ text: head, options: { bold: true, color: H.dk2, fontSize: 11.5, breakLine: true } }, { text: exit, options: { color: MUTED, fontSize: 10 } }],
       { x: x - 0.28, y: by + 0.08, w: 1.31, h: 1.4, paraSpaceAfter: 3 });
   });
-  d.callout(s, 'Method: iterative delivery in weekly increments. Each week closes with a status report (green / amber / red), updated risk log and a working build.', { y: 5.85, h: 0.7 });
+  d.callout(s, 'Method: iterative delivery, two milestones a week. Each week closes with a status report (green / amber / red), updated risk log and a working build.', { y: 5.85, h: 0.7 });
 
   d.section('Organisation');
   s = content('Stakeholders and responsibilities', null, 'R = responsible, A = accountable, C = consulted, I = informed.');
@@ -128,7 +128,7 @@ module.exports = async function build() {
     entry: [
       'Business problem raised by operations and planning teams',
       'Sponsor and mentor assigned',
-      'Internship length confirmed (8 weeks)',
+      'Internship length confirmed (4 weeks)',
       'Access to a development laptop and a Git repository',
     ],
     exit: [

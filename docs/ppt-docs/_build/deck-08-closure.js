@@ -53,9 +53,9 @@ module.exports = async function build() {
     ['O7', 'Usable by everyone', 'WCAG 2.2 AA', '0 axe violations; 375 px to 1440 px', 'Met'],
   ], { colW: [0.6, 3.0, 2.0, 5.23, 1.3], rowH: 0.62, fontSize: 12.5, statusCols: [4] });
 
-  s = content('Schedule, scope and quality', null, 'Delivered in the planned 8 weeks with the agreed scope.');
+  s = content('Schedule, scope and quality', null, 'Delivered in the planned 4 weeks with the agreed scope.');
   await d.cards(s, [
-    { icon: 'FaCalendarCheck', head: 'Schedule', color: '2E9E6B', body: ['Delivered within the planned 8 weeks', 'Week 8 used as planned for QA, docs and handover', 'Week 7 amber: AI key and Finance review were outside the team'] },
+    { icon: 'FaCalendarCheck', head: 'Schedule', color: '2E9E6B', body: ['Delivered within the planned 4 weeks', 'End of Week 4 used as planned for QA, docs and handover', 'Week 4 amber: AI key and Finance review were outside the team'] },
     { icon: 'FaClipboardCheck', head: 'Scope', color: '3E7CD8', body: ['All in-scope features delivered', 'v1.4 delivered several Phase 2 items early: PDF and Excel export, PO drafts, notifications, audit trail, region filter', 'Still Phase 2: ERP / WMS, hosting, PostgreSQL, forecasting'] },
     { icon: 'FaMedal', head: 'Quality', color: H.dk2, body: ['313 / 313 tests; 0 accessibility violations', '11 bugs logged, 10 fixed, 0 P0 / P1 open', 'Fresh-machine install verified'] },
   ], { cols: 3, h: 3.0, bodySize: 13 });
@@ -107,7 +107,7 @@ module.exports = async function build() {
   s = content('Lessons learned', null, 'What worked, what to do differently, and what to carry into the next project.');
   await d.cards(s, [
     { icon: 'FaThumbsUp', head: 'What went well', color: '2E9E6B', body: ['Pure functions for rules made every page agree', 'Server-side role checks, tested by trying to break them', 'Reconciliation built trust in the numbers', 'Grounded AI design avoided made-up figures'] },
-    { icon: 'FaTools', head: 'What to improve', color: 'C9801F', body: ['Agree KPI formulas with Finance earlier', 'Get the AI API key in week 1, not week 7', 'Record who acted on alerts from the start', 'Test on the demo network before presentation day'] },
+    { icon: 'FaTools', head: 'What to improve', color: 'C9801F', body: ['Agree KPI formulas with Finance earlier', 'Get the AI API key in week 1, not week 4', 'Record who acted on alerts from the start', 'Test on the demo network before presentation day'] },
     { icon: 'FaGraduationCap', head: 'Carry forward', color: '3E7CD8', body: ['Write acceptance criteria before building', 'Keep docs updated with each feature', 'Treat accessibility as a test, not a review', 'Deterministic data makes demos and tests repeatable'] },
   ], { cols: 3, bodySize: 15 });
 

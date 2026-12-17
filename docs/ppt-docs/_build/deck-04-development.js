@@ -34,16 +34,16 @@ module.exports = async function build() {
   ], { y: 3.3, h: 1.45 });
   d.callout(s, 'Result: every "Must" requirement is built and covered by automated tests. v1.4 added transfers, purchase-order drafts, stock import, notifications, an activity log and a new Home page, and completed PDF (print) and Excel export and the region filter. Still open: backorders, custom date range.', { y: 5.05, h: 1.1, size: 12.5 });
 
-  s = content('Build plan as delivered (8 weekly increments)', null, 'Each increment ended with a working build, passing tests and a status report.');
+  s = content('Build plan as delivered (4 weeks, 8 increments)', null, 'Two increments a week; each ended with a working build and passing tests, and each week with a status report.');
   d.table(s, ['Week', 'Increment', 'What was delivered', 'Status'], [
     ['1', 'Project setup', 'npm workspaces monorepo; dev, test, seed, build scripts; vulnerable packages upgraded', 'Done'],
-    ['2', 'Database and seed', 'Prisma schema and migrations; deterministic 90-day simulation (214,782 movements in v1.4)', 'Done'],
-    ['3', 'API and security', 'JWT login, role and location scoping, Zod validation, Supertest API tests', 'Done'],
-    ['4', 'Design system and shell', 'Reusable UI components, sidebar / drawer, top bar, location switcher', 'Done'],
-    ['5', 'Core pages', 'Dashboard, Inventory explorer with CSV export, Product detail with charts', 'Done'],
-    ['6', 'Alerts and AI (offline)', 'Alert sync job, acknowledge / resolve; AI summary and Q&A with data panel', 'Done'],
-    ['7', 'Claude and polish', 'Claude provider with fallback; accessibility audit; code splitting', 'Done'],
-    ['8', 'QA and handover', 'Reconciliation, documentation, run guide, presentation', 'Done'],
+    ['1', 'Database and seed', 'Prisma schema and migrations; deterministic 90-day simulation (214,782 movements in v1.4)', 'Done'],
+    ['2', 'API and security', 'JWT login, role and location scoping, Zod validation, Supertest API tests', 'Done'],
+    ['2', 'Design system and shell', 'Reusable UI components, sidebar / drawer, top bar, location switcher', 'Done'],
+    ['3', 'Core pages', 'Dashboard, Inventory explorer with CSV export, Product detail with charts', 'Done'],
+    ['3', 'Alerts and AI (offline)', 'Alert sync job, acknowledge / resolve; AI summary and Q&A with data panel', 'Done'],
+    ['4', 'Claude and polish', 'Claude provider with fallback; accessibility audit; code splitting', 'Done'],
+    ['4', 'QA and handover', 'Reconciliation, documentation, run guide, presentation', 'Done'],
     ['v1.4', 'Act and Admin features', 'Home page; transfers; PO drafts; reports; import; notifications; activity log; region filter; Excel export; cookie session; smoother 90-day seed', 'Done'],
   ], { colW: [0.8, 2.6, 7.43, 1.3], rowH: 0.52, fontSize: 12, statusCols: [3] });
 

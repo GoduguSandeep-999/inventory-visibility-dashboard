@@ -8,7 +8,7 @@
 | **Version / Date** | 1.0 / [Date] |
 | **Status** | Draft for sign-off |
 
-> **Timeline assumption:** this charter assumes an **8-week** internship. If yours differs, adjust §5 only.
+> **Timeline assumption:** this charter assumes a **4-week** internship. If yours differs, adjust §5 only.
 
 ---
 
@@ -75,18 +75,20 @@ formulas and live Claude answers.
 | 5 | Handover: README, runbook, user manual | `README.md`, `docs/deliverables/07`, `08` |
 | 6 | Final report and demo presentation | `docs/deliverables/09` |
 
-## 5. Milestone timeline (8 weeks)
+## 5. Milestone timeline (4 weeks)
+
+Two milestones a week.
 
 | Week | Milestone | Exit criteria |
 |---|---|---|
 | 1 | Kick-off, charter, requirements; project setup | Charter and SRS reviewed; repo runs `npm run dev` and `npm test` |
-| 2 | Database schema and realistic seed data | 2,264 inventory items (warehouses stock every product, each store its own range) and 90 days of movements load with one command |
-| 3 | Backend API, login, role-based access, API tests | All endpoints documented and tested; Managers restricted to their store |
-| 4 | Design system and app shell (login, layout, components) | Reusable components catalogued; works on desktop and mobile |
-| 5 | Dashboard, Inventory explorer, Product detail | Pages working on real data; CSV export |
-| 6 | Alerts center; AI Insights (offline provider) | Alerts generated and actionable; AI answers show their data |
-| 7 | Real LLM provider; polish (accessibility, performance, error states) | 0 accessibility violations; LLM fallback tested |
-| 8 | QA and reconciliation, documentation, handover, final presentation | Reconciliation at 0% variance; all 9 deliverables submitted |
+| 1 | Database schema and realistic seed data | 2,264 inventory items (warehouses stock every product, each store its own range) and 90 days of movements load with one command |
+| 2 | Backend API, login, role-based access, API tests | All endpoints documented and tested; Managers restricted to their store |
+| 2 | Design system and app shell (login, layout, components) | Reusable components catalogued; works on desktop and mobile |
+| 3 | Dashboard, Inventory explorer, Product detail | Pages working on real data; CSV export |
+| 3 | Alerts center; AI Insights (offline provider) | Alerts generated and actionable; AI answers show their data |
+| 4 | Real LLM provider; polish (accessibility, performance, error states) | 0 accessibility violations; LLM fallback tested |
+| 4 | QA and reconciliation, documentation, handover, final presentation | Reconciliation at 0% variance; all 9 deliverables submitted |
 
 ## 6. Stakeholders and roles
 

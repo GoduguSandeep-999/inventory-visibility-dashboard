@@ -480,7 +480,7 @@ const I = {
 
   // ================= 12. Journey =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'Results' });
-  s.addText('Eight weeks from idea to handover', { placeholder: 'title' });
+  s.addText('Four weeks from idea to handover', { placeholder: 'title' });
   const weeks = [
     ['Setup and requirements', 'Charter, SRS, project tooling'],
     ['Data model and simulation', '90 days of realistic movements'],
@@ -500,15 +500,15 @@ const I = {
     const cx = first + i * step;
     const up = i % 2 === 0;
     s.addShape(S.OVAL, { x: cx - 0.3, y: 3.65, w: 0.6, h: 0.6, fill: { color: i === 7 ? C.accent2 : C.accent1 }, line: { color: 'F8FAFC', width: 3 }, objectName: `Week ${i + 1} node` });
-    text(s, `W${i + 1}`, { x: cx - 0.3, y: 3.65, w: 0.6, h: 0.6, fontSize: 13, bold: true, color: C.background1, align: 'center', valign: 'middle' });
+    text(s, `W${Math.floor(i / 2) + 1}`, { x: cx - 0.3, y: 3.65, w: 0.6, h: 0.6, fontSize: 13, bold: true, color: C.background1, align: 'center', valign: 'middle' });
     const y = up ? 1.5 : 4.5;
     card(s, cx - CW / 2, y, CW, 1.85, { name: `Week ${i + 1} card` });
-    text(s, `Week ${i + 1}`, { x: cx - CW / 2 + 0.15, y: y + 0.15, w: CW - 0.3, h: 0.3, fontSize: 12, bold: true, color: i === 7 ? C.accent2 : C.accent1 });
+    text(s, `Week ${Math.floor(i / 2) + 1}`, { x: cx - CW / 2 + 0.15, y: y + 0.15, w: CW - 0.3, h: 0.3, fontSize: 12, bold: true, color: i === 7 ? C.accent2 : C.accent1 });
     text(s, name, { x: cx - CW / 2 + 0.15, y: y + 0.45, w: CW - 0.3, h: 0.7, fontSize: 15, bold: true, color: C.text2 });
     text(s, desc, { x: cx - CW / 2 + 0.15, y: y + 1.12, w: CW - 0.3, h: 0.65, fontSize: 13, color: MUTED });
     s.addShape(S.LINE, { x: cx, y: up ? 3.35 : 4.25, w: 0, h: up ? 0.3 : 0.25, line: { color: BORDER, width: 1.5 }, objectName: `Week ${i + 1} connector` });
   });
-  s.addNotes('This is how the eight weeks went. [Adjust to your actual internship length.] Weeks one and two set up the project and built a realistic 90-day dataset. Week three delivered the secure API. Weeks four and five built the design system and the core pages. Week six added alerts and the offline AI assistant, week seven the Claude provider and polish, and week eight was quality assurance, documentation and handover.');
+  s.addNotes('This is how the four weeks went, two milestones a week. Week one set up the project and built a realistic 90-day dataset. Week two delivered the secure API and the design system. Week three built the core pages, the alerts and the offline AI assistant. Week four added the Claude provider and polish, then quality assurance, documentation and handover.');
 
   // ================= 13. Impact and next =================
   pres.addSection({ title: 'Next steps' });

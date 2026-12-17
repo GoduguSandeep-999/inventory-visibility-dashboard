@@ -6,7 +6,7 @@
 | **Author** | [Intern Name] → [Mentor Name] |
 | **Cadence** | Every [Friday], before the 1:1 |
 
-Part A is a **blank template** to copy each week. Part B is a **filled-in example (Week 7)** based on
+Part A is a **blank template** to copy each week. Part B is a **filled-in example (Week 4)** based on
 real events in this project, followed by a short **v1.4 release update (15 Dec 2026)**. Part C is the
 **Risk Log**, kept as one living table across all weeks.
 
@@ -49,16 +49,16 @@ real events in this project, followed by a short **v1.4 release update (15 Dec 2
 
 ---
 
-## Part B: Example, Week 7
+## Part B: Example, Week 4
 
-# Weekly Status: Week 7 ([dates])
+# Weekly Status: Week 4 ([dates])
 
 **Overall status:** 🟡 **Amber**: the build is complete and tested, but a live LLM test is waiting on an API key and the KPI formulas still need Finance sign-off.
 
 | Area | Status | Comment |
 |---|---|---|
 | Scope | 🟢 | All 7 feature areas built; Phase 2 items agreed in the charter |
-| Schedule | 🟢 | Week 8 reserved for QA documentation, handover and the presentation |
+| Schedule | 🟢 | The rest of Week 4 reserved for QA documentation, handover and the presentation |
 | Quality | 🟢 | 166 / 166 automated tests passing; 0 accessibility violations |
 
 ### Completed this week
@@ -71,7 +71,7 @@ real events in this project, followed by a short **v1.4 release update (15 Dec 2
 ### In progress
 - QA test plan and data reconciliation document: reconciliation queries written and passing; writing up (due Tue).
 
-### Planned for next week
+### Planned for the rest of the week
 - QA and reconciliation report, user manual, deployment runbook.
 - Final report and demo rehearsal (target: Thu).
 
@@ -145,7 +145,7 @@ Tests: 313 passing · Accessibility violations: 0 · Documented endpoints: 32
 | R-10 | **Security**: secrets leaked in repo or screenshots | L | H | `.env` git-ignored; `.env.example` has no secrets; secret scan before commits; demo-only passwords | Intern | Mitigated |
 | R-11 | Login token stored in browser `localStorage` (readable by scripts if an XSS bug existed) | L | M | v1.4: session moved to an httpOnly, SameSite=Strict cookie; the token is no longer stored in the browser | Tech lead | Closed (v1.4) |
 | R-12 | **Demo fails on presentation day** (Wi-Fi blocks device-to-device access; ports in use; Windows script policy) | M | H | Present from the laptop itself; rehearse; use `npm.cmd`; troubleshooting table in README; screenshots as backup | Intern | Open |
-| R-13 | **Key-person dependency**: only the intern knows the system | H | M | README, architecture, API, runbook and user manual; handover session with the maintainer | Intern + Manager | Mitigating (Week 8) |
+| R-13 | **Key-person dependency**: only the intern knows the system | H | M | README, architecture, API, runbook and user manual; handover session with the maintainer | Intern + Manager | Mitigating (Week 4) |
 | R-14 | **Third-party package vulnerabilities** | M | M | `npm audit` at install; vulnerable versions of zod and react-router were upgraded in Week 1; v1.4: moderate advisory in `uuid` (via `exceljs`) affects a buffer argument this app never uses; re-check before handover | Intern | Mitigated |
 | R-15 | **Wrong stock file imported** overwrites good stock figures | M | H | Preview every row before applying; apply only with 0 errors, all-or-nothing; each change an Adjustment movement with an IMP- reference; Planner/Ops Head only; recorded in the activity log | Intern | Mitigated |
 | R-16 | **Alert notifications not delivered** (no mail account, webhook down) | M | M | Failures stored as Failed and never stop the alert job; in-app outbox when no channel is set up; test button on the Notifications page | Tech lead | Open (needs SMTP / webhook) |

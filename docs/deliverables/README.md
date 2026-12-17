@@ -5,7 +5,7 @@ from its actual code, data and test results.
 
 | # | Deliverable | File | Audience | Submit |
 |---|---|---|---|---|
-| 1 | Project Scope / Charter | [01-project-charter.md](01-project-charter.md) | Manager, stakeholders | Week 1–2 |
+| 1 | Project Scope / Charter | [01-project-charter.md](01-project-charter.md) | Manager, stakeholders | Week 1 |
 | 2 | SRS / BRD & KPI Dictionary | [02-srs-and-kpi-dictionary.md](02-srs-and-kpi-dictionary.md) | Product, Finance, Ops | Before coding |
 | 2a | User Stories & Acceptance Criteria | [02a-user-stories.md](02a-user-stories.md) | Product, Ops, QA | Before coding |
 | 3 | Architecture, Data Dictionary & API Spec | [03-data-dictionary-and-sync.md](03-data-dictionary-and-sync.md) + [ARCHITECTURE.md](../ARCHITECTURE.md) + [API.md](../API.md) + [openapi.json](../openapi.json) + [DECISIONS.md](../DECISIONS.md) | Engineering | Before core build |
@@ -23,7 +23,7 @@ The same material as one presentation-ready deck per SDLC phase, with document c
 ## Before you submit
 
 - [ ] Replace the placeholders: `[Intern Name]`, `[Mentor Name]`, `[Manager Name]`, `[Date]`, `[support contact]`, dashboard address.
-- [ ] **Timeline:** these documents assume an 8-week internship (Charter §5, Weekly Status). Adjust if yours differs.
+- [ ] **Timeline:** these documents assume a 4-week internship (Charter §5, Weekly Status). Adjust if yours differs.
 - [ ] **Verify KPI formulas with Finance/Operations** before presenting numbers (`02` §5 and §7).
 - [ ] Re-run the reconciliation and update `06` §3.3 and `09` if you re-seed or present on a later date (some KPIs depend on today's date).
 - [ ] No secrets or real personal data: documents use demo accounts and placeholders only.
