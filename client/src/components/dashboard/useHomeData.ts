@@ -7,6 +7,7 @@
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
+import { periodQuery, type Period } from '../../api/products';
 import type { DashboardKpis, DashboardTrends } from '../../lib/types';
 
 export interface HomeScope {
@@ -25,12 +26,12 @@ export function useHomeKpis(scope: HomeScope) {
   });
 }
 
-export function useHomeTrends(scope: HomeScope, days: TrendRange) {
+export function useHomeTrends(scope: HomeScope, period: Period) {
   return useQuery({
-    queryKey: ['dashboard', 'home-trends', scope.locationId ?? 'all', scope.region ?? 'all', days],
+    queryKey: ['dashboard', 'home-trends', scope.locationId ?? 'all', scope.region ?? 'all', period],
     queryFn: ({ signal }) =>
       apiFetch<DashboardTrends>('/dashboard/trends', {
-        query: { locationId: scope.locationId, region: scope.region, days },
+        query: { locationId: scope.locationId, region: scope.region, ...periodQuery(period) },
         signal,
       }),
     placeholderData: keepPreviousData,

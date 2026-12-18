@@ -35,17 +35,19 @@ It runs fully offline with a built-in rule-based assistant; add an Anthropic API
 ## Features
 
 1. **Login**: branded sign-in, clear errors, show/hide password. The session lives in a secure **httpOnly cookie** (the token is never stored in the browser), with role-based access.
-2. **Home**: greeting, data-freshness indicator and 6 KPI cards with change vs the last 30 days; a **"Needs action today"** panel (suggested transfers, reorders to place, high-severity alerts); a stock value trend with a **30 / 60 / 90-day** switch; stock health by category and stock by location (click a bar to open those items); **stock ageing** (days of inventory, cash tied up in slow stock); a **regions** summary; top 5 at-risk items. Clicking the logo always returns here.
+2. **Home**: greeting, data-freshness indicator and 7 KPI cards (including the **stockout rate**) with change vs the last 30 days; a **"Needs action today"** panel (suggested transfers, reorders to place, high-severity alerts, customers waiting); a stock value trend with a **30 / 60 / 90-day or custom date range**; stock health by category and stock by location (click a bar to open those items); **stock ageing** (days of inventory, cash tied up in slow stock); a **regions** summary; top 5 at-risk items. Clicking the logo always returns here.
 3. **Inventory explorer**: search, filter (region, location, category, status), sort, paginate, and **export the filtered view to Excel or CSV**. Filters live in the URL, so views can be bookmarked and shared.
-4. **Product detail**: stock at each location that carries the product, **days of cover**, **suggested reorder quantity**, closing-stock and daily in/out charts (30/60/90 days), recent movements.
+4. **Product detail**: stock at each location that carries the product, **days of cover**, **suggested reorder quantity**, closing-stock and daily in/out charts (30/60/90 days or custom dates), a **28-day demand forecast** with **suggested reorder point and max stock** per location (Apply to use them), waiting backorders, recent movements.
 5. **Transfers**: suggested moves from locations with surplus to locations that are short, with the reason; approve one (editable quantity) and stock, alerts and the dashboard update at once.
-6. **Purchase orders**: draft orders grouped by supplier for everything at or below its reorder point, minus what transfers already cover; download as **Excel or CSV**, or print.
-7. **Reports**: a one-page stock report for the current scope, **printable / saveable as PDF**.
-8. **Alerts center**: alerts generated automatically from reorder-point / max-stock rules, grouped by severity, with **Acknowledge** and **Resolve** (Resolve is Planner/OpsHead only). New high-severity alerts are **sent by email or to a chat webhook** when configured, or kept in an in-app outbox.
-9. **Import stock** (Planner, Ops Head): upload a CSV or Excel stock file, **preview** every row with clear errors, then apply; each change is recorded as an adjustment.
-10. **Activity log** (Planner, Ops Head): who did what and when: sign-ins, alert actions, transfers, imports, exports and notifications.
-11. **AI Insights**: a daily inventory summary and an "Ask your inventory" chat. Answers use only data from the API, show the data used ("Based on 12 items…"), and carry a visible "review before acting" label.
-12. **Role-based access**: Managers only ever see their own location, enforced by the API on every request (a product their store doesn't stock returns "not found"); the menu shows each role only what it may use.
+6. **Backorders**: customer orders waiting for stock, oldest first, with the units and sales value waiting; fulfilled automatically as soon as stock covers them, or by hand (Planner, Ops Head).
+7. **Purchase orders**: draft orders grouped by supplier for everything at or below its reorder point, minus what transfers already cover; download as **Excel or CSV**, or print.
+8. **Reports**: a one-page stock report for the current scope, **printable / saveable as PDF**.
+9. **Alerts center**: alerts generated automatically from reorder-point / max-stock rules, grouped by severity, with **Acknowledge** and **Resolve** (Resolve is Planner/OpsHead only). New high-severity alerts are **sent by email or to a chat webhook** when configured, or kept in an in-app outbox.
+10. **Import stock** (Planner, Ops Head): upload a CSV or Excel stock file, **preview** every row with clear errors, then apply; each change is recorded as an adjustment.
+11. **Data sync** (Planner, Ops Head): stock movements loaded from the ERP / warehouse system on a schedule, with run history, rejected rows and **Sync now**; an amber banner on every page when the data is out of date. Off by default.
+12. **Activity log** (Planner, Ops Head): who did what and when: sign-ins, alert actions, transfers, imports, exports, notifications, sync runs, backorders and applied forecasts.
+13. **AI Insights**: a daily inventory summary and an "Ask your inventory" chat. Answers use only data from the API, show the data used ("Based on 12 items…"), and carry a visible "review before acting" label.
+14. **Role-based access**: Managers only ever see their own location, enforced by the API on every request (a product their store doesn't stock returns "not found"); the menu shows each role only what it may use.
 
 Plus: responsive layout (sidebar becomes a drawer on phones), WCAG 2.2 AA checks with axe (0 violations
 on every page), keyboard navigation, skeleton loaders, empty/error states, toasts and code-split pages.
@@ -135,13 +137,13 @@ npm test             # all tests: server (Vitest + Supertest) then client (Vites
 npm run typecheck    # TypeScript checks for both projects
 ```
 
-- **Server (222 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
-  scoping, CSV escaping, every API route (including transfers, purchase-order drafts, imports, analytics, notifications, the activity log and cookie sign-in), the seed data (unique product names, 5 warehouses and 13 stores), an **OpenAPI contract test** (every route documented in
+- **Server (262 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
+  scoping, CSV escaping, every API route (including transfers, purchase-order drafts, imports, analytics, notifications, the activity log, cookie sign-in, the data sync, backorders, forecasting, custom date ranges and the health check), the seed data (unique product names, 5 warehouses and 13 stores), an **OpenAPI contract test** (every route documented in
   [docs/openapi.json](docs/openapi.json), real responses match it), and the AI feature (question interpretation, grounding,
   prompt building, the Claude provider with a fake network, LLM-failure fallback). API tests run
   against a separate `server/prisma/test.db` that is rebuilt and seeded before each run, so your
-  dev data is never touched.
-- **Client (94 tests):** components, formatting, URL filters, login and cookie sessions, the home page and navigation, alerts, AI, transfers, purchase orders, reports, import, notifications and activity pages,
+  dev data is never touched. The same tests also run on PostgreSQL (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §9).
+- **Client (106 tests):** components, formatting, URL filters, the custom date range, login and cookie sessions, the home page and navigation, alerts, AI, transfers, purchase orders, backorders, data sync and the stale-data banner, reports, import, notifications and activity pages,
   plus automated **axe** accessibility checks.
 
 ## Environment variables
@@ -164,6 +166,10 @@ All variables live in `server/.env` (created from [`server/.env.example`](server
 | `ALERT_EMAIL_FROM` / `ALERT_EMAIL_TO` | *(empty)* | Optional. Sender, and comma-separated recipients, of alert emails |
 | `ALERT_WEBHOOK_URL` | *(empty)* | Optional. Slack / Teams-style incoming webhook for alert messages |
 | `NOTIFY_MIN_SEVERITY` | `High` | Lowest alert severity that triggers a notification |
+| `SYNC_SOURCE` | `off` | ERP/WMS data sync: `off`, `simulated` (a demo feed, to see it work) or `http` |
+| `SYNC_INTERVAL_MINUTES` | `15` | How often the sync runs |
+| `SYNC_STALE_AFTER_MINUTES` | `30` | When the "data may be out of date" banner appears |
+| `ERP_URL` / `ERP_API_KEY` | *(empty)* | For `SYNC_SOURCE=http`: the ERP endpoint and an optional bearer token |
 
 With no email or webhook configured, notifications are kept in the in-app outbox (Notifications page).
 
@@ -180,6 +186,8 @@ The server validates these at startup and refuses to start with a clear message 
 | `npm run build` | Production build of both projects |
 | `npm run screenshots` | Re-captures the README screenshots (needs `npm run dev` running and Edge or Chrome installed) |
 | `npm run db:studio -w server` | Opens Prisma Studio to browse the database |
+| `npm run db:pg:schema` / `db:pg:check` | Regenerates / checks the PostgreSQL schema after a schema change |
+| `docker compose up -d --build` | Runs the production stack: PostgreSQL, the app, HTTPS, backups ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
 
 ## Project structure
 
@@ -222,6 +230,7 @@ Everything someone needs to run this without us, kept in the repo next to the co
 | **README**: what it is, how to run it | This file |
 | **Architecture**: HLD, LLD, design decisions | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagram, folders, data model, request flow), [docs/AI_FEATURE.md](docs/AI_FEATURE.md) (AI pipeline, prompt, grounding) |
 | **API spec**: endpoints, errors | [docs/openapi.json](docs/openapi.json) (OpenAPI 3.1, import into Postman or Swagger UI), [docs/API.md](docs/API.md) (guide with real examples) |
+| **Deployment**: PostgreSQL, Docker, HTTPS, backups | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | **Runbook**: deploy, monitor, roll back | [docs/deliverables/07-handover-runbook.md](docs/deliverables/07-handover-runbook.md) |
 | **Test report**: RTM and NFR results | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), plus test cases, SQL reconciliation and bug log in [deliverable 06](docs/deliverables/06-qa-test-plan-and-reconciliation.md) |
 | **Release notes**: changes, known issues | [CHANGELOG.md](CHANGELOG.md) |

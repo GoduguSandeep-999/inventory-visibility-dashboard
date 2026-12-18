@@ -39,3 +39,9 @@ export async function patchAs(role: Role, path: string, body: object) {
   const { token } = await loginAs(role);
   return request(app).patch(path).set('Authorization', `Bearer ${token}`).send(body);
 }
+
+/** POST a path as the given role. */
+export async function postAs(role: Role, path: string, body: object = {}) {
+  const { token } = await loginAs(role);
+  return request(app).post(path).set('Authorization', `Bearer ${token}`).send(body);
+}

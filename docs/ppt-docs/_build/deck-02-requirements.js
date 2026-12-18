@@ -34,13 +34,13 @@ module.exports = async function build() {
   ], { y: 4.8, colW: [4.13, 2.6, 2.8, 2.6], rowH: 0.35, fontSize: 12 });
 
   d.section('Functional requirements');
-  s = content('Functional requirements (FR-01 to FR-28)', null, '26 built, 1 partly built, 1 Phase 2. FR-20 to FR-28 were added in v1.4; FR-13 (PDF) and FR-18 (region filter) were completed in v1.4.');
+  s = content('Functional requirements (FR-01 to FR-28)', null, 'All 28 built. FR-20 to FR-28 were added in v1.4; FR-13 (PDF) and FR-18 (region filter) were completed in v1.4, and FR-14 (backorders) and FR-19 (custom date range) in v1.5 (Phase 2), which also added the stockout-rate KPI card.');
   d.table(s, ['ID', 'Requirement', 'Status', 'ID', 'Requirement', 'Status'], [
     ['FR-01', 'Sign in; sessions expire (8 h)', 'Built', 'FR-15', 'AI daily summary', 'Built'],
     ['FR-02', 'Multi-location stock: on hand, reserved, available', 'Built', 'FR-16', 'AI questions answered from system data', 'Built'],
     ['FR-03', 'Status: Healthy, Low, Out of stock, Overstock', 'Built', 'FR-17', '"Review before acting" label on AI output', 'Built'],
-    ['FR-04', '6 KPI cards with change vs 30 days', 'Built', 'FR-18', 'Region filter (North / South / East / West / Central)', 'Built v1.4'],
-    ['FR-05', 'Trend, category and location charts', 'Built', 'FR-19', 'Custom date range (30 / 60 / 90-day switch today)', 'Partial'],
+    ['FR-04', '7 KPI cards with change vs 30 days (v1.5)', 'Built', 'FR-18', 'Region filter (North / South / East / West / Central)', 'Built v1.4'],
+    ['FR-05', 'Trend, category and location charts', 'Built', 'FR-19', 'Custom date range: presets or any from–to dates', 'Built v1.5'],
     ['FR-06', 'Top 5 at-risk items with actions', 'Built', 'FR-20', 'Home page with "Needs action today" (added v1.4)', 'Built v1.4'],
     ['FR-07', 'SKU search by name or code', 'Built', 'FR-21', 'Suggested transfers; approve updates stock (added v1.4)', 'Built v1.4'],
     ['FR-08', 'Filter, sort, paginate', 'Built', 'FR-22', 'Purchase-order draft by supplier, Excel / CSV (added v1.4)', 'Built v1.4'],
@@ -49,12 +49,13 @@ module.exports = async function build() {
     ['FR-11', 'Acknowledge / resolve with role rules', 'Built', 'FR-25', 'Alert notifications: email, webhook or outbox (added v1.4)', 'Built v1.4'],
     ['FR-12', 'CSV and Excel export of the filtered view', 'Built', 'FR-26', 'Activity log of user actions (added v1.4)', 'Built v1.4'],
     ['FR-13', 'PDF export (Reports page: Print / Save as PDF)', 'Built v1.4', 'FR-27', 'Stock ageing: DIO, value in slow stock (added v1.4)', 'Built v1.4'],
-    ['FR-14', 'Backorder tracking', 'Phase 2', 'FR-28', 'Regions summary, click to filter (added v1.4)', 'Built v1.4'],
+    ['FR-14', 'Backorder tracking (Act → Backorders)', 'Built v1.5', 'FR-28', 'Regions summary, click to filter (added v1.4)', 'Built v1.4'],
   ], { colW: [0.72, 3.88, 1.05, 0.72, 4.66, 1.1], rowH: 0.35, fontSize: 10.5, statusCols: [2, 5] });
 
-  s = content('Non-functional requirements', null, 'Each NFR states how it is measured.');
+  s = content('Non-functional requirements', null, 'Each NFR states how it is measured. All 13 are met: NFR-02, the source data sync, was met in v1.5; it is tested against a simulated feed and a fake HTTP endpoint, and still has to be checked against the real ERP.');
   d.table(s, ['ID', 'Category', 'Requirement', 'Measured by', 'Status'], [
     ['NFR-01', 'Data freshness', 'Current data on load; Refresh; "updated X ago"', 'Cache 30 s; alerts every 5 min', 'Built'],
+    ['NFR-02', 'Data freshness: source', 'ERP / WMS data synced every 15 min', 'Sync job (v1.5); stale banner after 30 min', 'Built v1.5'],
     ['NFR-03', 'Performance: load', 'Login screen loads quickly', 'Main bundle 86 kB compressed', 'Built'],
     ['NFR-04', 'Performance: API', 'Inventory < 200 ms; KPIs < 1.5 s', 'Measured ~85 ms and ~0.22 s', 'Built'],
     ['NFR-05', 'Security: login', 'Hashed passwords; expiring tokens; generic errors', 'bcrypt; JWT HS256 in httpOnly cookie', 'Built'],
@@ -65,8 +66,8 @@ module.exports = async function build() {
     ['NFR-10', 'Accessibility', 'WCAG 2.2 AA', 'axe: 0 violations, in npm test', 'Built'],
     ['NFR-11', 'Responsiveness', 'Desktop, tablet and phone', '1440, 1100, 768, 375 px', 'Built'],
     ['NFR-12', 'Reliability: AI', 'Works with no key; falls back if LLM fails', 'Tested', 'Built'],
-    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '316 tests; strict TypeScript', 'Built'],
-  ], { colW: [0.95, 1.95, 4.2, 3.73, 1.3], rowH: 0.41, fontSize: 11.5, statusCols: [4] });
+    ['NFR-13', 'Maintainability', 'Typed code, tests, documentation', '368 tests; strict TypeScript', 'Built'],
+  ], { colW: [0.95, 1.95, 4.2, 3.73, 1.3], rowH: 0.37, fontSize: 11.5, statusCols: [4] });
 
   d.section('KPI dictionary');
   s = content('KPI dictionary: one formula for every number', null, 'Thresholds are proposals for Finance and Operations to confirm.');
@@ -79,7 +80,7 @@ module.exports = async function build() {
     ['Inventory turnover', 'COGS in 30 days / average daily stock value x 365 / 30', 'Investigate if < 8 times a year (now 17)'],
     ['Days of cover', 'Available / average daily units sold (30 days)', '7 days or less = at risk'],
     ['Suggested reorder', 'If low: max - available, in packs of 5 (min 5)', '-'],
-    ['Stockout rate', 'Out-of-stock items / all items x 100', 'Investigate if > 3% (now 120 / 2,253 = 5.3%)'],
+    ['Stockout rate (7th KPI card, v1.5)', 'Out-of-stock positions / stocked positions x 100', 'Investigate if > 3% (now 120 / 2,253 = 5.3%)'],
     ['Days of inventory (DIO), added v1.4', 'Stock value / (COGS in 30 days / 30)', 'Review if rising (now 19.9 days)'],
     ['Value tied up in slow stock, added v1.4', 'Stock value of items with > 90 days of cover or no sales in 30 days', 'Review monthly (now ₹73,26,131, 13.8%)'],
   ], { colW: [2.9, 5.1, 4.13], rowH: 0.43, fontSize: 11.5 });
@@ -100,8 +101,8 @@ module.exports = async function build() {
   s = content('User stories: 20 stories in 7 epics', null, 'Each story has a priority, a linked FR, Given / When / Then acceptance criteria and the tests that prove it.');
   d.stats(s, [
     { value: '20', label: 'user stories with acceptance criteria' },
-    { value: '18', label: 'built and tested (PDF export added in v1.4)', color: '2E9E6B' },
-    { value: '2', label: 'open: backorders (Phase 2); custom date range (region filter built v1.4)', color: 'C9801F' },
+    { value: '20', label: 'built and tested (the last two, US-19 and US-20, in v1.5)', color: '2E9E6B' },
+    { value: '0', label: 'open: backorders and the custom date range were built in v1.5', color: 'C9801F' },
     { value: '106', label: 'test references, all verified to exist', color: H.dk2 },
   ], { h: 1.4 });
   d.table(s, ['Epic', 'Stories', 'Examples'], [
@@ -111,7 +112,7 @@ module.exports = async function build() {
     ['D  Alerts', 'US-10 to US-12', 'Automatic alerts; acknowledge; resolve without it bouncing back'],
     ['E  AI Insights', 'US-14 to US-16', 'Daily summary; ask in plain English; answer even if the AI fails'],
     ['F  Quality for every user', 'US-17', 'Use with a keyboard or screen reader'],
-    ['G  Phase 2 candidates', 'US-18 to US-20', 'PDF export (built v1.4); backorders; region (built v1.4) and custom date range'],
+    ['G  Phase 2 candidates', 'US-18 to US-20', 'PDF export and region (v1.4); backorders and custom date range (v1.5)'],
     ['v1.4 additions', 'FR-20 to FR-28', 'Home, transfers, PO drafts, reports, import, notifications, activity log, ageing, regions'],
   ], { y: 3.25, colW: [3.0, 2.6, 6.53], rowH: 0.4, fontSize: 12 });
 
@@ -151,7 +152,7 @@ module.exports = async function build() {
     ['NFR-10 Accessibility', 'US-17', 'a11y.test.tsx (axe)', 'Built'],
     ['FR-13 PDF, FR-18 Region', 'US-18, US-20', 'reports.test.tsx, analytics.api.test, inventory.api.test', 'Built'],
     ['FR-20 to FR-28 (added v1.4)', '-', 'transfers, purchaseOrders, import, notifications, audit .api.test; page tests', 'Built'],
-    ['FR-14 Backorders, FR-19 Date range', 'US-19, US-20', 'Not yet tested', 'Partial'],
+    ['FR-14 Backorders, FR-19 Date range (v1.5)', 'US-19, US-20', 'backorders.api.test, phase2.api.test, PeriodPicker.test', 'Built'],
   ], { colW: [3.3, 2.0, 5.33, 1.5], rowH: 0.37, fontSize: 11.5, statusCols: [3] });
 
   await d.criteria({

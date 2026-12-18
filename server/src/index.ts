@@ -8,12 +8,19 @@
  * alert; problems that went away have their alert resolved automatically.
  * When a check raises NEW alerts at or above NOTIFY_MIN_SEVERITY, one digest is sent by email /
  * webhook (or kept in the in-app outbox). A failed send never stops the job.
+ * The same job fulfils backorders that available stock now covers.
+ *
+ * Phase 2: when SYNC_SOURCE is not "off", the ERP/WMS data sync runs on startup and then every
+ * SYNC_INTERVAL_MINUTES (15 by default). Each run is logged in the SyncRun table.
  */
 import { createApp } from './app';
 import { env } from './config/env';
 import { prisma } from './db/prisma';
 import { syncAlerts } from './services/alertService';
+import { fulfilAllCoveredBackorders } from './services/backorderService';
 import { sendAlertDigest } from './services/notificationService';
+import { configuredSource } from './services/sync/sources';
+import { isSyncRunning, runSync } from './services/sync/syncService';
 
 const ALERT_SYNC_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -31,6 +38,8 @@ async function runAlertSync(): Promise<void> {
     if (sent.length > 0) {
       console.log(`[notify] Alert digest: ${sent.map((n) => `${n.channel} ${n.status}`).join(', ')}`);
     }
+    const fulfilled = await fulfilAllCoveredBackorders(prisma);
+    if (fulfilled > 0) console.log(`[backorders] ${fulfilled} fulfilled from new stock`);
   } catch (error) {
     console.error(
       '[alerts] Could not sync alerts. Has the database been created? Run `npm run seed`.\n',
@@ -39,13 +48,33 @@ async function runAlertSync(): Promise<void> {
   }
 }
 
+async function runDataSync(): Promise<void> {
+  const source = configuredSource();
+  if (!source || isSyncRunning()) return;
+  try {
+    const result = await runSync(prisma, source);
+    console.log(
+      result.status === 'Succeeded'
+        ? `[sync] ${source.name}: ${result.rowsApplied} loaded, ${result.rowsSkipped} skipped, ${result.rowsRejected} rejected`
+        : `[sync] ${source.name} failed: ${result.error}`,
+    );
+  } catch (error) {
+    console.error('[sync] Could not run the data sync:', error instanceof Error ? error.message : error);
+  }
+}
+
 async function start(): Promise<void> {
   await runAlertSync();
   // unref(): this timer alone won't keep the process alive (clean shutdown).
   setInterval(() => void runAlertSync(), ALERT_SYNC_INTERVAL_MS).unref();
 
+  if (env.SYNC_SOURCE !== 'off') {
+    await runDataSync();
+    setInterval(() => void runDataSync(), env.SYNC_INTERVAL_MINUTES * 60_000).unref();
+  }
+
   createApp().listen(env.API_PORT, () => {
-    console.log(`[server] API ready at http://localhost:${env.API_PORT}/api (AI: ${env.AI_PROVIDER})`);
+    console.log(`[server] API ready at http://localhost:${env.API_PORT}/api (AI: ${env.AI_PROVIDER}, sync: ${env.SYNC_SOURCE})`);
   });
 }
 

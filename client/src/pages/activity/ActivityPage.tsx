@@ -27,6 +27,9 @@ export const ACTION_LABELS: Record<string, string> = {
   'import.stock': 'Imported stock',
   'export.inventory': 'Exported inventory',
   'notification.send': 'Sent notification',
+  'sync.run': 'Ran data sync',
+  'backorder.fulfil': 'Fulfilled backorder',
+  'inventory.applyForecast': 'Applied forecast levels',
 };
 
 /** "transfer.create" -> "Transferred stock"; unknown codes become "Some thing". */

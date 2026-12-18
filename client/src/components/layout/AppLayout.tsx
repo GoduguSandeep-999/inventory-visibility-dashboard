@@ -17,6 +17,7 @@ import { cn } from '../../lib/cn';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { PageLoading } from '../PageLoading';
 import { MobileDrawer, Sidebar } from './Sidebar';
+import { StaleDataBanner } from './StaleDataBanner';
 import { TopBar } from './TopBar';
 
 export function AppLayout() {
@@ -60,6 +61,7 @@ export function AppLayout() {
           tabIndex={-1}
           className="mx-auto max-w-[1440px] px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
         >
+          <StaleDataBanner />
           <ErrorBoundary key={pathname}>
             <Suspense fallback={<PageLoading />}>
               <Outlet />

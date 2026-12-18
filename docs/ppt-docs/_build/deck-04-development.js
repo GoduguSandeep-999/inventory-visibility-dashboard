@@ -19,12 +19,12 @@ module.exports = async function build() {
   });
 
   d.section('Summary');
-  let s = content('Build at a glance', null, 'Figures counted from the repository on 17 Dec 2026.');
+  let s = content('Build at a glance', null, 'Figures counted from the repository on 18 Dec 2026 (release 1.5.0).');
   d.stats(s, [
-    { value: '13', label: 'feature areas delivered (6 added in v1.4)' },
-    { value: '32', label: 'documented REST API endpoints' },
-    { value: '~14,700', label: 'lines of application code (TypeScript)' },
-    { value: '316', label: 'automated tests, all passing', color: H.dk2 },
+    { value: '17', label: 'feature areas delivered (6 added in v1.4, 4 in v1.5)' },
+    { value: '40', label: 'documented REST API endpoints' },
+    { value: '~18,000', label: 'lines of application code (TypeScript, excl. tests)' },
+    { value: '368', label: 'automated tests, all passing', color: H.dk2 },
   ], { h: 1.45 });
   d.stats(s, [
     { value: '3', label: 'user roles enforced by the server', color: '7B5CC4' },
@@ -32,7 +32,7 @@ module.exports = async function build() {
     { value: '0', label: 'accessibility violations (axe, WCAG 2.2 AA)', color: '2E9E6B' },
     { value: '2', label: 'AI providers behind one interface', color: 'C9801F' },
   ], { y: 3.3, h: 1.45 });
-  d.callout(s, 'Result: every "Must" requirement is built and covered by automated tests. v1.4 added transfers, purchase-order drafts, stock import, notifications, an activity log and a new Home page, and completed PDF (print) and Excel export and the region filter. Still open: backorders, custom date range.', { y: 5.05, h: 1.1, size: 12.5 });
+  d.callout(s, 'Result: all 28 functional requirements are built and covered by automated tests. v1.4 added transfers, purchase-order drafts, stock import, notifications, an activity log and a new Home page. v1.5 (Phase 2) added backorders, the custom date range, a stockout-rate KPI, a demand forecast, the ERP / WMS data sync and a PostgreSQL / Docker production setup.', { y: 5.05, h: 1.1, size: 12.5 });
 
   s = content('Build plan as delivered (4 weeks, 8 increments)', null, 'Two increments a week; each ended with a working build and passing tests, and each week with a status report.');
   d.table(s, ['Week', 'Increment', 'What was delivered', 'Status'], [
@@ -45,21 +45,23 @@ module.exports = async function build() {
     ['4', 'Claude and polish', 'Claude provider with fallback; accessibility audit; code splitting', 'Done'],
     ['4', 'QA and handover', 'Reconciliation, documentation, run guide, presentation', 'Done'],
     ['v1.4', 'Act and Admin features', 'Home page; transfers; PO drafts; reports; import; notifications; activity log; region filter; Excel export; cookie session; smoother 90-day seed', 'Done'],
-  ], { colW: [0.8, 2.6, 7.43, 1.3], rowH: 0.52, fontSize: 12, statusCols: [3] });
+    ['v1.5', 'Phase 2', 'ERP / WMS data sync and Data sync page; backorders; demand forecast; stockout rate; custom date range; PostgreSQL and Docker Compose; /api/health', 'Done'],
+  ], { colW: [0.8, 2.6, 7.43, 1.3], rowH: 0.46, fontSize: 12, statusCols: [3] });
 
   d.section('Code structure');
   s = content('Repository structure', null, 'One repository, two workspaces. Business logic sits only in server/src/services, so it is testable without HTTP.');
   const tree = [
     ['/', 'npm workspaces root: dev, test, seed, build scripts'],
-    ['  server/prisma/', 'schema, migrations, seed script and catalogue'],
+    ['  server/prisma/', 'schema, migrations, seed; postgres/ (v1.5)'],
     ['  server/src/config/', 'environment variables, validated at start-up'],
     ['  server/src/middleware/', 'auth (JWT cookie or Bearer), roles, rate limit'],
     ['  server/src/routes/', 'thin HTTP layer: validate, scope, call, JSON'],
-    ['  server/src/services/', 'all business logic; ai/ for the GenAI feature'],
+    ['  server/src/services/', 'all business logic; ai/ GenAI, sync/ ERP'],
     ['  server/tests/', 'unit + Supertest API tests (separate test DB)'],
     ['  client/src/api/', 'TanStack Query hooks per feature'],
     ['  client/src/components/', 'ui/ design system, charts/, layout/'],
     ['  client/src/pages/', 'one folder per page'],
+    ['  deploy/', 'Caddy and nightly backups (Docker, v1.5)'],
     ['  docs/', 'architecture, API, AI, deliverables, decks'],
   ];
   d.card(s, 0.6, 1.6, 7.0, 5.15, { name: 'Code tree', fill: '1A1F3C', noShadow: true });
@@ -115,13 +117,16 @@ module.exports = async function build() {
     ['Purchase orders, Reports (v1.4)', 'purchaseOrderService', 'pages/purchaseOrders, reports', 'Minus transfer cover; Excel / CSV; print to PDF'],
     ['Import stock (v1.4)', 'importService', 'pages/import', 'Preview every row; apply only with 0 errors (IMP-)'],
     ['Notifications, Activity (v1.4)', 'notificationService (nodemailer), auditService', 'pages/notifications, activity', 'Email, webhook or in-app outbox; AuditLog'],
-  ], { colW: [2.4, 3.6, 2.4, 3.73], rowH: 0.45, fontSize: 11 });
+    ['Backorders (v1.5)', 'backorderService', 'pages/backorders', 'Filled oldest first when stock arrives; Fulfil (BO-)'],
+    ['Demand forecast (v1.5)', 'forecast, forecastService', 'ProductPage', '28 days; reorder point and max at 95%; Apply'],
+    ['Data sync (v1.5)', 'services/sync (syncService, sources)', 'pages/sync, StaleDataBanner', 'Simulated or HTTP source; bad rows kept'],
+  ], { colW: [2.4, 3.6, 2.4, 3.73], rowH: 0.36, fontSize: 10.5 });
 
   d.section('Configuration');
   s = content('Configuration and environment', null, 'All settings come from server/.env, validated at start-up. The server refuses to start with a clear message if a value is wrong.');
   d.table(s, ['Variable', 'Purpose', 'Default / example'], [
     ['API_PORT', 'Port the API listens on', '4000'],
-    ['DATABASE_URL', 'SQLite file location', 'file:./dev.db'],
+    ['DATABASE_URL', 'SQLite file, or PostgreSQL URL in production (v1.5)', 'file:./dev.db'],
     ['JWT_SECRET', 'Signs login tokens (16+ characters, unique per environment)', 'change-me... (replace before shared use)'],
     ['JWT_EXPIRES_IN', 'Login lifetime', '8h'],
     ['CORS_ORIGIN', 'Web app address allowed to call the API', 'http://localhost:5173'],
@@ -131,8 +136,10 @@ module.exports = async function build() {
     ['SMTP_URL, ALERT_EMAIL_FROM / _TO (v1.4)', 'Optional: email new alerts', '(empty: in-app outbox)'],
     ['ALERT_WEBHOOK_URL (v1.4)', 'Optional: chat webhook for new alerts', '(empty)'],
     ['NOTIFY_MIN_SEVERITY (v1.4)', 'Lowest severity that is notified', 'High'],
-  ], { colW: [3.6, 5.4, 3.13], rowH: 0.39, fontSize: 11.5 });
-  d.callout(s, 'npm install creates server/.env from server/.env.example. The .env file is git-ignored; no secrets are in the repository.', { y: 6.35, h: 0.5, color: 'C0453B' });
+    ['SYNC_SOURCE (v1.5)', 'ERP / WMS sync: off, simulated or http (ERP_URL, ERP_API_KEY)', 'off'],
+    ['SYNC_INTERVAL_MINUTES (v1.5)', 'Minutes between syncs; banner after SYNC_STALE_AFTER_MINUTES', '15 (banner: 30)'],
+  ], { colW: [3.6, 5.4, 3.13], rowH: 0.34, fontSize: 11 });
+  d.callout(s, 'npm install creates server/.env from server/.env.example. The .env file is git-ignored; no secrets are in the repository.', { y: 6.42, h: 0.45, color: 'C0453B' });
 
   s = content('Version control and developer workflow', null, 'Simple, repeatable commands on Windows (npm.cmd) and macOS / Linux (npm).');
   await d.twoLists(s,
@@ -140,14 +147,14 @@ module.exports = async function build() {
       'Git repository hosted on GitHub (private)',
       'Main branch always runnable; small, descriptive commits',
       'Secrets excluded by .gitignore; .env.example documents every variable',
-      'Release v1.4.0 (CHANGELOG.md); new dependencies exceljs and nodemailer',
+      'Release v1.5.0 (CHANGELOG.md): Phase 2; Dockerfile and docker-compose.yml',
       'Package versions locked by package-lock.json (npm ci)',
     ] },
     { head: 'Everyday commands', icon: 'FaTerminal', color: H.dk2, items: [
       'npm.cmd install  -  install everything, create server/.env',
       'npm.cmd run seed  -  create the database with demo data',
       'npm.cmd run dev  -  API on 4000, web app on 5173',
-      'npm.cmd test  -  316 tests (server, client, accessibility)',
+      'npm.cmd test  -  368 tests (server, client, accessibility)',
       'npm.cmd run build  -  production build of both parts',
     ] });
 
@@ -159,7 +166,7 @@ module.exports = async function build() {
     ],
     exit: [
       'All "Must" user stories implemented',
-      'All automated tests pass (316 / 316)',
+      'All automated tests pass (368 / 368)',
       'Code reviewed against REVIEW_CHECKLIST.md',
       'No secrets in the repository',
       'Production build succeeds (npm run build)',

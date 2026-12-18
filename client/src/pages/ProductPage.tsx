@@ -7,10 +7,18 @@
  *   - closing stock level and daily stock in/out over the last 30/60/90 days
  *   - the 25 most recent movements
  */
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, CalendarClock, IndianRupee, PackageCheck, PackageX, ShoppingCart, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, CalendarClock, ClipboardList, IndianRupee, PackageCheck, PackageX, ShoppingCart, SlidersHorizontal, TrendingUp, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { useParams } from 'react-router';
-import { useProduct, useProductMovements } from '../api/products';
+import { Link, useParams } from 'react-router';
+import { useBackorders } from '../api/backorders';
+import { useApplyForecast, useProductForecast, type LocationForecast } from '../api/forecast';
+import { useProduct, useProductMovements, type Period } from '../api/products';
+import { useCurrentUser } from '../auth/AuthContext';
+import { ForecastChart } from '../components/charts/ForecastChart';
+import { Button } from '../components/ui/Button';
+import { PeriodPicker, periodLabel } from '../components/ui/PeriodPicker';
+import { useToast } from '../components/ui/Toast';
+import { canAct, errorText } from './reports/shared';
 import { DailyMovementChart, StockLevelChart } from '../components/charts/MovementCharts';
 import { Card } from '../components/ui/Card';
 import { ChartCard } from '../components/ui/ChartCard';
@@ -18,7 +26,6 @@ import { DataTable, type Column } from '../components/ui/DataTable';
 import { EmptyState, ErrorState } from '../components/ui/EmptyState';
 import { KpiCard } from '../components/ui/KpiCard';
 import { PageHeader } from '../components/ui/PageHeader';
-import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Skeleton } from '../components/ui/Skeleton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ApiError } from '../lib/api';
@@ -82,18 +89,125 @@ const MOVEMENT_COLUMNS: Column<RecentMovement>[] = [
   { id: 'ref', header: 'Reference', hideBelow: 'sm', cell: (m) => <span className="font-mono text-xs text-slate-600">{m.reference}</span> },
 ];
 
-const RANGE_OPTIONS = [
-  { value: 30, label: '30 days' },
-  { value: 60, label: '60 days' },
-  { value: 90, label: '90 days' },
-];
+const RANGE_PRESETS = [30, 60, 90] as const;
+/** The product charts can look back over the 90 days of movement history the server keeps. */
+const MOVEMENT_HISTORY_DAYS = 90;
+
+/** Suggested stock levels from the demand forecast, per location, with Apply (Phase 2). */
+function ForecastLevels({ rows, loading }: { rows: LocationForecast[]; loading: boolean }) {
+  const user = useCurrentUser();
+  const mayApply = canAct(user.role);
+  const apply = useApplyForecast();
+  const toast = useToast();
+  const onApply = (row: LocationForecast) =>
+    apply.mutate(row.inventoryItemId, {
+      onSuccess: (r) =>
+        toast.success(
+          `${row.locationName}: reorder point ${formatNumber(r.before.reorderPoint)} → ${formatNumber(r.after.reorderPoint)}, max stock ${formatNumber(r.before.maxStock)} → ${formatNumber(r.after.maxStock)}`,
+        ),
+      onError: (error) => toast.error(errorText(error, 'Could not apply the forecast levels.')),
+    });
+
+  const levels = (current: number, suggested: number | undefined) =>
+    suggested === undefined ? (
+      <span className="tabular-nums">{formatNumber(current)}</span>
+    ) : (
+      <span className="whitespace-nowrap tabular-nums">
+        {formatNumber(current)}
+        {suggested !== current && (
+          <>
+            <span aria-hidden="true" className="px-1 text-slate-400">→</span>
+            <span className="sr-only"> suggested </span>
+            <strong className="font-semibold text-slate-900">{formatNumber(suggested)}</strong>
+          </>
+        )}
+      </span>
+    );
+
+  const columns: Column<LocationForecast>[] = [
+    {
+      id: 'location',
+      header: 'Location',
+      cell: (r) => (
+        <div>
+          <p className="font-medium text-slate-900">{r.locationName}</p>
+          <p className="text-xs text-slate-500">
+            {r.locationType} · lead time {r.leadTimeDays} days
+          </p>
+        </div>
+      ),
+    },
+    { id: 'demand', header: 'Sells / day', align: 'right', hideBelow: 'sm', cell: (r) => <span className="tabular-nums">{formatDecimal(r.avgDailyDemand)}</span> },
+    { id: 'next', header: 'Next 28 days', align: 'right', hideBelow: 'md', cell: (r) => <span className="tabular-nums">{formatNumber(r.forecastUnits)}</span> },
+    { id: 'rop', header: 'Reorder point', align: 'right', cell: (r) => levels(r.current.reorderPoint, r.suggested?.reorderPoint) },
+    { id: 'max', header: 'Max stock', align: 'right', cell: (r) => levels(r.current.maxStock, r.suggested?.maxStock) },
+    ...(mayApply
+      ? [
+          {
+            id: 'apply',
+            header: 'Action',
+            align: 'right' as const,
+            cell: (r: LocationForecast) => {
+              const same = !r.suggested || (r.suggested.reorderPoint === r.current.reorderPoint && r.suggested.maxStock === r.current.maxStock);
+              return (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={same || apply.isPending}
+                  loading={apply.isPending && apply.variables === r.inventoryItemId}
+                  onClick={() => onApply(r)}
+                  aria-label={`Apply suggested levels at ${r.locationName}`}
+                  title={!r.suggested ? 'No sales to forecast from' : same ? 'Already at the suggested levels' : undefined}
+                >
+                  Apply
+                </Button>
+              );
+            },
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <DataTable
+      caption="Current and suggested stock levels per location"
+      columns={columns}
+      rows={rows}
+      getRowId={(r) => r.inventoryItemId}
+      loading={loading}
+      skeletonRows={4}
+      empty={<EmptyState title="Nothing to forecast" description="This product isn’t stocked in your view." compact />}
+    />
+  );
+}
+
+function WaitingBackorders({ productId, locationId }: { productId: number; locationId?: number }) {
+  const query = useBackorders({ productId, locationId, status: 'Open', pageSize: 1 });
+  const s = query.data?.summary;
+  if (!s || s.open === 0) return null;
+  return (
+    <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <ClipboardList className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+      <span>
+        <strong>
+          {formatNumber(s.open)} customer {s.open === 1 ? 'order is' : 'orders are'} waiting
+        </strong>{' '}
+        for {formatNumber(s.openUnits)} units of this product.
+      </span>
+      <Link to="/backorders" className="font-medium underline hover:text-amber-950">
+        See backorders
+      </Link>
+    </p>
+  );
+}
 
 export function ProductPage() {
   const productId = Number(useParams().productId);
   const { locationId, currentLocation } = useLocationScope();
-  const [days, setDays] = useState(90);
+  const [period, setPeriod] = useState<Period>(90);
   const product = useProduct(productId, locationId);
-  const movements = useProductMovements(productId, locationId, days);
+  const movements = useProductMovements(productId, locationId, period);
+  const forecast = useProductForecast(productId, locationId);
 
   const back = { to: '/inventory', label: 'Back to inventory' };
 
@@ -159,6 +273,8 @@ export function ProductPage() {
         </p>
       )}
 
+      <WaitingBackorders productId={productId} locationId={locationId} />
+
       <section aria-label="Key numbers" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           loading={!totals}
@@ -220,12 +336,12 @@ export function ProductPage() {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-section text-slate-900">Movement history</h2>
-        <SegmentedControl label="Time range" value={days} options={RANGE_OPTIONS} onChange={setDays} />
+        <PeriodPicker label="Time range" value={period} presets={RANGE_PRESETS} maxLookbackDays={MOVEMENT_HISTORY_DAYS} onChange={setPeriod} />
       </div>
       <div className="mt-3 grid grid-cols-1 gap-6">
         <ChartCard
           title="Closing stock level"
-          description={`Units on hand at the end of each day, last ${days} days`}
+          description={`Units on hand at the end of each day, ${periodLabel(period)}`}
           loading={movements.isPending}
           error={movements.error ? movements.error.message : null}
           onRetry={() => void movements.refetch()}
@@ -248,6 +364,38 @@ export function ProductPage() {
         >
           {movements.data && <DailyMovementChart data={movements.data.daily} />}
         </ChartCard>
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-section text-slate-900">Demand forecast</h2>
+        {forecast.data && <p className="text-sm text-slate-600">{forecast.data.method}</p>}
+      </div>
+      <div className="mt-3 grid grid-cols-1 gap-6">
+        <ChartCard
+          title="Units sold and forecast"
+          description={
+            forecast.data
+              ? `About ${formatNumber(forecast.data.totalForecastUnits)} units expected in the next ${forecast.data.horizonDays} days`
+              : 'Next 28 days, from the last 90 days of sales'
+          }
+          loading={forecast.isPending}
+          error={forecast.error ? forecast.error.message : null}
+          onRetry={() => void forecast.refetch()}
+          height={240}
+        >
+          {forecast.data && <ForecastChart data={forecast.data.series} />}
+        </ChartCard>
+        <div>
+          <h3 className="mb-2 flex items-center gap-2 font-semibold text-slate-900">
+            <TrendingUp className="h-4 w-4 text-slate-500" aria-hidden="true" />
+            Suggested stock levels
+          </h3>
+          <p className="mb-3 text-sm text-slate-600">
+            Reorder point = demand during the supplier lead time + safety stock for a 95% service level. Max stock = reorder point + 14 days of
+            demand. Nothing changes until you press Apply.
+          </p>
+          <ForecastLevels rows={forecast.data?.locations ?? []} loading={forecast.isPending} />
+        </div>
       </div>
 
       <h2 className="mb-3 mt-8 text-section text-slate-900">Recent movements</h2>

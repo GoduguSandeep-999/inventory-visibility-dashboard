@@ -9,6 +9,7 @@
 import { prisma } from '../db/prisma';
 import { MOVEMENT_TYPES, type MovementType } from '../domain/constants';
 import { AppError } from '../utils/AppError';
+import { inRange, type DateRange } from '../utils/dateRange';
 import { addDays, dayKey, dayKeysEndingToday, startOfDay } from '../utils/dates';
 import { daysOfCover } from './inventoryMetrics';
 import { loadInventoryRows, type InventoryRow } from './inventoryService';
@@ -102,9 +103,12 @@ export interface RecentMovement {
 export async function getProductMovements(
   productId: number,
   locationId: number | undefined,
-  days: number,
+  period: number | DateRange,
   now = new Date(),
-): Promise<{ days: number; daily: DailyMovementPoint[]; recent: RecentMovement[] }> {
+): Promise<{ days: number; range: { from: string; to: string; custom: boolean }; daily: DailyMovementPoint[]; recent: RecentMovement[] }> {
+  // A custom range (Phase 2) reads back to its start; the chart then keeps only its days.
+  const range = typeof period === 'number' ? null : period;
+  const days = range ? range.lookback : (period as number);
   await findProductOr404(productId);
   const rows = await loadInventoryRows({ productId, locationId }, now);
   if (rows.length === 0) throw AppError.notFound('Product not found at this location');
@@ -148,7 +152,9 @@ export async function getProductMovements(
     level -= netByDay.get(daily[i].date) ?? 0;
   }
 
-  const recent = movements.slice(0, 25).map((m) => ({
+  const shown = range ? daily.filter((p) => inRange(p.date, range)) : daily;
+  const inPeriod = range ? movements.filter((m) => inRange(dayKey(m.timestamp), range)) : movements;
+  const recent = inPeriod.slice(0, 25).map((m) => ({
     id: m.id,
     type: MOVEMENT_TYPES.find((t) => t === m.type) ?? 'Adjustment',
     quantity: m.quantity,
@@ -158,5 +164,10 @@ export async function getProductMovements(
     locationName: m.location.name,
   }));
 
-  return { days, daily, recent };
+  return {
+    days: shown.length,
+    range: { from: shown[0]?.date ?? '', to: shown[shown.length - 1]?.date ?? '', custom: range !== null },
+    daily: shown,
+    recent,
+  };
 }

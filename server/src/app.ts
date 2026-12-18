@@ -7,9 +7,22 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { env } from './config/env';
+import { prisma } from './db/prisma';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { createApiRouter } from './routes';
+
+/** The app version, from server/package.json (kept in step with the root package). */
+const APP_VERSION: string = (() => {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return (require('../package.json') as { version: string }).version;
+  } catch {
+    return 'unknown';
+  }
+})();
 
 export function createApp(): Express {
   const app = express();
@@ -22,13 +35,38 @@ export function createApp(): Express {
   app.use('/api/import', express.json({ limit: '3mb' }));
   app.use(express.json({ limit: '100kb' })); // parse JSON bodies, with a size cap
 
-  // Health check: a public endpoint to confirm the API is up (used by the client in Step 1).
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', aiProvider: env.AI_PROVIDER, time: new Date().toISOString() });
+  // Health check (public): is the API up AND can it reach the database? Load balancers, Docker
+  // and monitoring call this. 200 = healthy, 503 = the database is unreachable.
+  app.get('/api/health', async (_req, res) => {
+    const started = Date.now();
+    let database: 'ok' | 'unreachable' = 'ok';
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+    } catch {
+      database = 'unreachable';
+    }
+    res.status(database === 'ok' ? 200 : 503).json({
+      status: database === 'ok' ? 'ok' : 'degraded',
+      version: APP_VERSION,
+      database,
+      databaseLatencyMs: Date.now() - started,
+      uptimeSeconds: Math.round(process.uptime()),
+      aiProvider: env.AI_PROVIDER,
+      syncSource: env.SYNC_SOURCE,
+      time: new Date().toISOString(),
+    });
   });
 
   // All feature routes. Everything except /api/auth/login and /api/auth/logout requires a valid token.
   app.use('/api', createApiRouter());
+
+  // Production (Phase 2): the API also serves the built web app, so one container runs both.
+  // Any non-API path returns index.html and the React router takes over.
+  const clientDist = process.env.CLIENT_DIST ?? path.resolve(__dirname, '../../client/dist');
+  if (env.NODE_ENV === 'production' && existsSync(path.join(clientDist, 'index.html'))) {
+    app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
+    app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+  }
 
   // Must come last: anything unmatched becomes a 404, and every error gets the standard format.
   app.use(notFoundHandler);

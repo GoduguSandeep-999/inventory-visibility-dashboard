@@ -5,7 +5,7 @@
 | **Document** | User Stories and Acceptance Criteria (companion to Deliverable 2, the SRS) |
 | **System** | Inventory Visibility Dashboard |
 | **Author** | Sandeep Godugu |
-| **Version / Date** | 1.4 / 17 Dec 2026 (1.0 of 9 Dec 2026, plus the stories added in v1.4, marked *v1.4*) |
+| **Version / Date** | 1.5 / 18 Dec 2026 (1.0 of 9 Dec 2026, plus the stories added in v1.4 and v1.5, marked *v1.4* / *v1.5*) |
 | **Reviewers** | Product: Meera · Operations: [Name] |
 
 This document turns the requirements in the [SRS](02-srs-and-kpi-dictionary.md) into user stories
@@ -24,7 +24,8 @@ automated tests that check it.
 **Roles** (see SRS §1 and §2): the **Inventory Planner** sees every location and can resolve alerts;
 the **Store Manager** sees only their own store; the **Operations Head** sees every location, with a
 focus on KPIs and trends. Since v1.4, only the Planner and the Ops Head may **act** (approve
-transfers, import stock, manage notifications, read the activity log).
+transfers, import stock, manage notifications, read the activity log); since v1.5 also fulfil
+backorders, apply suggested stock levels and run the data sync.
 
 ---
 
@@ -50,8 +51,8 @@ transfers, import stock, manage notifications, read the activity log).
 | US-16 | Get an answer even if the AI service fails | All | Should | FR-16 | ✅ |
 | US-17 | Use the dashboard with a keyboard or screen reader | All | Must | NFR | ✅ |
 | US-18 | Export a report as PDF | Ops Head | Could | FR-13, FR-23 | ✅ (v1.4) |
-| US-19 | Track backorders | Planner | Could | FR-14 | ⏭ |
-| US-20 | Filter by region and by a custom date range | Ops Head | Could | FR-18, FR-19 | 🟡 (region ✅ in v1.4) |
+| US-19 | Track backorders | Planner | Could | FR-14 | ✅ (v1.5) |
+| US-20 | Filter by region and by a custom date range | Ops Head | Could | FR-18, FR-19 | ✅ (region v1.4, custom range v1.5) |
 | US-21 | Know what needs action today (*v1.4*) | Planner | Must | FR-20 | ✅ |
 | US-22 | Move stock from surplus to shortage before buying (*v1.4*) | Planner | Must | FR-21 | ✅ |
 | US-23 | Get draft purchase orders by supplier (*v1.4*) | Planner | Should | FR-22 | ✅ |
@@ -60,6 +61,9 @@ transfers, import stock, manage notifications, read the activity log).
 | US-26 | See who did what, and when (*v1.4*) | Ops Head | Should | FR-26, NFR-09 | ✅ |
 | US-27 | See how much cash is tied up in slow stock (*v1.4*) | Ops Head | Should | FR-27 | ✅ |
 | US-28 | Compare regions (*v1.4*) | Ops Head | Could | FR-28, FR-18 | ✅ |
+| US-29 | Get stock movements from the ERP / WMS automatically (*v1.5*) | Planner | Could | FR-29, FR-30, NFR-02 | ✅ (real ERP not yet connected) |
+| US-30 | Know when the numbers may be out of date (*v1.5*) | All | Could | FR-31 | ✅ |
+| US-31 | Set reorder points from expected demand (*v1.5*) | Planner | Could | FR-32 | ✅ |
 
 ---
 
@@ -109,7 +113,7 @@ what I can act on and cannot see other stores' data.
 ## Epic B: Home (the Dashboard until v1.3)
 
 ### US-03 See stock health at a glance
-**As an** Operations Head, **I want** six KPI cards with their change versus 30 days ago,
+**As an** Operations Head, **I want** KPI cards (six, seven since v1.5) with their change versus 30 days ago,
 **so that** I know in seconds whether stock health is getting better or worse.
 
 | Priority | Requirement | Status |
@@ -122,8 +126,9 @@ what I can act on and cannot see other stores' data.
 3. **Given** a KPI where a fall is good (for example low-stock items), **when** it rises, **then** the change is shown in red.
 4. **Given** the Home counts, **then** they match the inventory list exactly (for example 279 low-stock items on both).
 5. **Given** I am a Store Manager, **then** the KPIs cover my store only.
+6. *(v1.5)* **Given** Home, **then** a seventh card shows the **Stockout rate** = out-of-stock positions ÷ stocked positions (today 120 of 2,253 = 5.3%), with its change in percentage points; a rise is shown in red.
 
-**Tests:** `dashboard.api.test.ts › returns every KPI with value, previous and change`, `› status counts match the inventory API`, `› scopes Managers to their location` · `DashboardPage.test.tsx › shows KPI values, using absolute change for counts and % for money` · `components.test.tsx › colours an increase red when down is good`
+**Tests:** `phase2.api.test.ts › = out-of-stock positions ÷ all positions, in %, 1 decimal`, `› pure function: 120 of 2,253 is 5.3%, no positions is 0` · `dashboard.api.test.ts › returns every KPI with value, previous and change`, `› status counts match the inventory API`, `› scopes Managers to their location` · `DashboardPage.test.tsx › shows KPI values, using absolute change for counts and % for money` · `components.test.tsx › colours an increase red when down is good`
 
 ### US-04 See trends over 90 days
 **As an** Operations Head, **I want** charts of stock value and stock health, **so that** I can
@@ -139,6 +144,7 @@ see the direction over time and where problems sit.
 3. **Given** the stock-by-location chart, **then** a Planner sees 18 locations and a Store Manager sees 1.
 4. *(v1.4)* **Given** the trend, **when** I switch between 30, 60 and 90 days, **then** the chart redraws for that window with an average line (the API accepts 7–180 days and rejects other values).
 5. *(v1.4)* **Given** the location chart, **then** the top 10 are shown with "Show all 18"; **when** I click a bar or a category segment, **then** Inventory opens filtered to those items.
+6. *(v1.5)* **Given** the trend, **when** I choose Custom and pick a from and a to date, **then** the chart shows exactly those days (see US-20).
 
 **Tests:** `dashboard.api.test.ts › returns 90 daily points ending at the current stock value`, `› health by category covers all 2,253 items across 6 categories`, `› stock by location: 18 for Planner, 1 for Manager`, `› ?days= sets the trend length (7-180) and rejects values outside it` · `DashboardPage.test.tsx › switches the trend range`, `› offers the top 10 locations with a toggle to show all`
 
@@ -374,28 +380,47 @@ week?", **so that** I get answers without building a report.
 
 ---
 
-## Epic G: Phase 2 (not in this MVP)
+## Epic G: Phase 2 (built in v1.5, 18 Dec 2026)
 
-These were agreed out of scope in the [Charter](01-project-charter.md). They are written down so
-the next phase starts from clear stories.
+These were agreed out of scope in the [Charter](01-project-charter.md) for the MVP. US-20's region
+part was built in v1.4; the rest of both stories was built in v1.5.
 
 *US-18 (PDF report) was built in v1.4 and moved to Epic H.*
 
-### US-19 Track backorders ⏭
+### US-19 Track backorders
 **As an** Inventory Planner, **I want** to see orders waiting for stock, **so that** I can
 prioritise reorders by customer demand.
-*Needs order data the system does not hold yet.* (FR-14)
 
-### US-20 Filter by region and by a custom date range 🟡
+| Priority | Requirement | Status |
+|---|---|---|
+| Could | FR-14 | ✅ (v1.5) |
+
+**Acceptance criteria**
+1. **Given** I open Act → Backorders, **then** I see open customer orders, oldest first, with the units and the value (at selling price) customers are waiting for. Demo data: 64 open orders (1,009 units, ₹10.1 L) and 25 fulfilled.
+2. **Given** an open order, **when** the item's available stock at that location covers it, **then** it is fulfilled automatically, oldest first; a newer order never jumps an older one for the same item. This runs every 5 minutes and after each data sync.
+3. **Given** I am a Planner or the Ops Head and stock covers an order, **when** I click **Fulfil**, **then** an Outbound movement with reference `BO-<id>` is written, stock goes down, the order is Fulfilled and the activity log records it. If stock is short the server refuses with "409".
+4. **Given** I am a Store Manager, **then** I see only my own location's orders, without a Fulfil button, and the server refuses a fulfil with "403".
+5. **Given** Home, **then** a "Customers waiting" tile lists the open orders; **given** a product page, **then** it shows how many orders are waiting for it.
+6. **Given** the status and product filters, **then** the list follows them, and the summary follows the product filter.
+
+**Tests:** `backorders.api.test.ts › lists every backorder for a Planner, open first, with a summary that matches the database`, `› a Store Manager sees only their own location, and 403 for another`, `› filters by status and validates input`, `› a product filter narrows the summary too, not only the rows`, `› Store Managers may not fulfil (403)`, `› 409 when available stock does not cover the order`, `› ships the order: Outbound movement BO-<id>, stock down, audit row`, `› fulfils covered orders first in, first out, and never lets a newer order jump an older one` · `backorders.test.tsx › lists open orders with a summary; Fulfil only works when stock covers the order`, `› switching to Fulfilled asks the server for fulfilled orders`, `› Store Managers see their orders but no Fulfil button`
+
+### US-20 Filter by region and by a custom date range
 **As an** Operations Head, **I want** to filter by region and pick any date range, **so that** I
 can compare areas and periods.
-*Region part built in v1.4:* a North / South / East / West / Central filter in the top bar applies
-to Home, Inventory, KPIs, trends, transfers, purchase orders and analytics, together with the location
-filter (tests: `inventory.api.test.ts › limits rows to locations in that region, and intersects with
-locationId`, `› a Manager filtering by another region sees nothing; a bad region is a 400`,
-`dashboard.api.test.ts › ?region= limits KPIs and trends to that region, matching the inventory API`,
-`layout.test.tsx › filters locations by the chosen region`). *Still open:* a custom date range;
-charts use 30/60/90-day windows. (FR-18, FR-19)
+
+| Priority | Requirement | Status |
+|---|---|---|
+| Could | FR-18, FR-19 | ✅ (region v1.4, custom range v1.5) |
+
+**Acceptance criteria**
+1. *(v1.4)* **Given** the region filter in the top bar (North / South / East / West / Central), **then** Home, Inventory, KPIs, trends, transfers, purchase orders and analytics follow it, together with the location filter.
+2. *(v1.5)* **Given** the Home value trend, **when** I choose Custom and pick from and to dates (up to 180 days back), **then** the chart shows exactly those days; the 30 / 60 / 90-day presets still work.
+3. *(v1.5)* **Given** a product page, **then** its charts take a custom range too (up to 90 days back, the length of the history).
+4. *(v1.5)* **Given** an invalid range (from after to, a date in the future, or too far back), **then** the picker explains the problem and does not apply it; the API answers "400".
+5. *(v1.5)* **Given** a day shown in a custom range, **then** its value is the same as in the "last 90 days" view.
+
+**Tests:** `inventory.api.test.ts › limits rows to locations in that region, and intersects with locationId`, `› a Manager filtering by another region sees nothing; a bad region is a 400` · `dashboard.api.test.ts › ?region= limits KPIs and trends to that region, matching the inventory API` · `layout.test.tsx › filters locations by the chosen region` · `phase2.api.test.ts › trends: from/to returns exactly those days, marked custom`, `› trends: the same day in a custom range and in "last 90 days" has the same value`, `› product movements: custom range within the 90-day history` · `PeriodPicker.test.tsx › accepts a valid range and explains every problem`, `› labels and counts periods`, `› switches presets, then applies a valid custom range and rejects an invalid one`
 
 ---
 
@@ -414,7 +439,8 @@ charts use 30/60/90-day windows. (FR-18, FR-19)
 2. **Given** Home, **then** a "Needs action today" panel shows the suggested transfers, the reorders to place and the open high-severity alerts, each with a link to the page that acts on it, and an empty state when there is nothing to do.
 3. **Given** one of the Home tiles fails to load, **then** the other tiles still work.
 4. **Given** any page, **when** I click the logo (sidebar, collapsed sidebar, top bar or mobile drawer), **then** I return to Home.
-5. **Given** the menu, **then** it is grouped Overview (Home, Inventory, Alerts, AI Insights) · Act (Transfers, Purchase orders, Reports) · Admin (Import stock, Notifications, Activity log), and I see only the items my role may use.
+5. **Given** the menu, **then** it is grouped Overview (Home, Inventory, Alerts, AI Insights) · Act (Transfers, Purchase orders, Reports) · Admin (Import stock, Notifications, Activity log), and I see only the items my role may use. *(v1.5: Backorders joins Act, Data sync joins Admin.)*
+6. *(v1.5)* **Given** open backorders, **then** the panel also shows a "Customers waiting" tile (see US-19).
 
 **Tests:** `DashboardPage.test.tsx › greets the user by first name and shows the scope and data freshness`, `› shows what needs action today, with empty states`, `› keeps the other tiles working when one endpoint fails` · `layout.test.tsx › links the logo to Home in the sidebar and the top bar`, `› links the logo to Home when the sidebar is collapsed`, `› closes the mobile drawer when its logo is clicked, and offers the region filter`, `› groups the menu and shows the admin group to Planners`, `› shows how fresh the data is, with a warning when stale` · `status.api.test.ts › reports the latest movement and the later of movement and import`
 
@@ -552,6 +578,60 @@ which part of the country needs attention.
 
 ---
 
+## Epic I: Live data and forecasting (added in v1.5, 18 Dec 2026)
+
+### US-29 Get stock movements from the ERP / WMS automatically
+**As an** Inventory Planner, **I want** stock movements loaded from the ERP / warehouse system on a
+schedule, with bad rows set aside and explained, **so that** the dashboard stays current without
+uploading files.
+
+| Priority | Requirement | Status |
+|---|---|---|
+| Could | FR-29, FR-30, NFR-02 | ✅ (tested against a simulated feed and a fake HTTP endpoint; the real ERP is not connected yet, risk R-01) |
+
+**Acceptance criteria**
+1. **Given** `SYNC_SOURCE` is `simulated` or `http`, **then** a sync runs at start-up and every `SYNC_INTERVAL_MINUTES` (default 15); with `off` (the default) nothing runs and the demo figures never move.
+2. **Given** a batch of rows, **then** every row is checked (shape, known SKU and location, the location stocks the product, sign matches the type, not in the future, stock never below zero); good rows are loaded in one transaction with stock, alerts and backorders, and each bad row is kept with the reason and the row as sent.
+3. **Given** the same rows again, **then** rows whose reference was already loaded are skipped, so nothing is loaded twice.
+4. **Given** the ERP fails, **then** the run is marked Failed with the error and the next run continues from the last good cursor. HTTP calls retry 3 times (1, 2, 4 s, or what `Retry-After` says) and give up at once on a 4xx other than 429.
+5. **Given** I am a Planner or the Ops Head, **when** I open Admin → Data sync, **then** I see the source, schedule, last success, run history and rejected rows, and can press **Sync now** (disabled while the sync is off; the server answers "409"). Each run is in the activity log.
+6. **Given** I am a Store Manager, **then** the page is not in my menu and the server answers "403".
+
+**Tests:** `sync.api.test.ts › loads valid rows, rejects bad ones with a reason, and logs the run`, `› is idempotent: running the same rows again loads nothing new`, `› records a failed run with the error, and the next run continues from the last good cursor`, `› the simulated ERP feed sends valid rows plus two bad ones`, `› retries 503 / 429 with back-off (honouring Retry-After), then reads rows and cursor`, `› gives up on a 401 without retrying`, `› retry delays: Retry-After wins, otherwise 1s, 2s, 4s`, `› Planner sees the run history and rejected rows; a Store Manager gets 403`, `› POST /sync/run is refused (409) while the sync is switched off` · `sync.test.tsx › shows the source, run history and rejected rows, and runs a sync on demand`, `› Sync now is disabled while the sync is switched off`, `› is not available to Store Managers`
+
+### US-30 Know when the numbers may be out of date
+**As a** user, **I want** a clear warning when the data hasn't been refreshed from the source for a
+while, **so that** I don't act on old numbers without knowing.
+
+| Priority | Requirement | Status |
+|---|---|---|
+| Could | FR-31 | ✅ |
+
+**Acceptance criteria**
+1. **Given** the sync is on and its last success is older than `SYNC_STALE_AFTER_MINUTES` (default 30), **then** every page shows an amber banner with the time of the last sync.
+2. **Given** I am a Planner or the Ops Head, **then** the banner links to the Data sync page ("Check the data sync"); a Store Manager gets the warning without the link.
+3. **Given** the sync is up to date, or switched off, **then** no banner is shown.
+
+**Tests:** `sync.api.test.ts › freshness reports the last successful sync; no banner while the sync is off` · `sync.test.tsx › warns on every page when the sync is behind, with a link for Planners`, `› Store Managers get the warning without the admin link`, `› stays hidden when the sync is up to date or switched off` · checked in the browser with a 2-minute threshold
+
+### US-31 Set reorder points from expected demand
+**As an** Inventory Planner, **I want** a demand forecast and suggested reorder point and max stock
+per location, **so that** stock levels follow what actually sells instead of old guesses.
+
+| Priority | Requirement | Status |
+|---|---|---|
+| Could | FR-32 | ✅ |
+
+**Acceptance criteria**
+1. **Given** a product page, **then** a chart shows the last 28 days of actual sales and the next 28 days of forecast (weekday-seasonal moving average).
+2. **Given** each location that stocks the product, **then** a "Suggested stock levels" table shows the current and suggested reorder point and max stock: reorder point = lead-time demand + 1.65 × σ × √(lead time) (95% service level; 7 days for a warehouse, 3 for a store); max stock = reorder point + 14 days of demand, rounded up to packs of 5. A location with no sales in 28 days gets no suggestion.
+3. **Given** I am a Planner or the Ops Head, **when** I press **Apply**, **then** the suggested levels are saved for that location, its alerts are re-checked and the activity log records the before and after. Nothing changes until Apply.
+4. **Given** I am a Store Manager, **then** I see the forecast for my location only, and the server refuses Apply with "403".
+
+**Tests:** `forecast.test.ts › learns the level and the weekday pattern, with no error on a perfect pattern`, `› suggests reorder point = lead-time demand + safety stock, and max = ROP + 14 days, in packs of 5`, `› returns no suggestion when nothing sold`, `› forecasts every location carrying the product: 28 days of actuals then 28 days ahead`, `› a Store Manager gets only their location; unknown product is 404`, `› Store Managers get 403; a Planner sets the suggested levels, logged in the activity log` · Apply checked in the browser
+
+---
+
 ## Traceability: requirement → story → tests
 
 | Requirement | Story | Covered by tests |
@@ -569,12 +649,12 @@ which part of the country needs attention.
 | FR-11 Acknowledge and resolve | US-11, US-12 | ✅ |
 | FR-12 CSV and Excel export | US-13 | ✅ |
 | FR-13 PDF export (Reports) | US-18 | ✅ (v1.4) |
-| FR-14 Backorders | US-19 | ⏭ |
+| FR-14 Backorders | US-19 | ✅ (v1.5) |
 | FR-15 AI summary | US-14 | ✅ |
 | FR-16 AI Q&A | US-15, US-16 | ✅ |
 | FR-17 Review-before-acting label | US-14, US-15 | ✅ |
 | FR-18 Region filter | US-20, US-28 | ✅ (v1.4) |
-| FR-19 Custom date range | US-20 | 🟡 |
+| FR-19 Custom date range | US-20 | ✅ (v1.5) |
 | FR-20 Home and "Needs action today" | US-21 | ✅ |
 | FR-21 Transfers | US-22 | ✅ |
 | FR-22 Purchase-order drafts | US-23 | ✅ |
@@ -584,12 +664,16 @@ which part of the country needs attention.
 | FR-26 Activity log, NFR-09 Audit logging | US-26 | ✅ |
 | FR-27 Stock ageing | US-27 | ✅ |
 | FR-28 Regions summary | US-28 | ✅ |
+| FR-29, FR-30 ERP / WMS sync and Data sync page, NFR-02 | US-29 | ✅ (v1.5) |
+| FR-31 Stale-data banner | US-30 | ✅ (v1.5) |
+| FR-32 Demand forecast and Apply | US-31 | ✅ (v1.5) |
+| Stockout rate KPI (SRS §5) | US-03 | ✅ (v1.5) |
 | Accessibility (SRS §4) | US-17 | ✅ |
 
-**Result (v1.4):** 26 of 28 stories are built, and every acceptance criterion of those 26 is checked
-by at least one of the 316 automated tests (222 server, 94 client) or by the reconciliation in
-deliverable 06. The other 2 are Phase 2: US-19 backorders (not started) and US-20 (region filter built,
-custom date range still open). *(v1.0: 17 of 20 stories, 203 tests.)*
+**Result (v1.5):** all 31 stories are built, and every acceptance criterion is checked by at least one
+of the 368 automated tests (262 server, 106 client), by the reconciliation in deliverable 06 or, where
+marked, in the browser. US-29 is tested against a simulated feed and a fake HTTP endpoint; the real ERP
+is not connected yet (risk R-01). *(v1.4: 26 of 28 stories, 316 tests. v1.0: 17 of 20 stories, 203 tests.)*
 
 ## Sign-off
 

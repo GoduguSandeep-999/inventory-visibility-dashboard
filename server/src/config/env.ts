@@ -46,6 +46,17 @@ const envSchema = z.object({
     ),
   ALERT_WEBHOOK_URL: optionalText.refine((v) => v === undefined || URL.canParse(v), 'must be a full URL'),
   NOTIFY_MIN_SEVERITY: z.enum(['High', 'Medium', 'Low']).default('High'),
+  // ERP/WMS data sync (Phase 2). Off by default, so the seeded demo figures never change.
+  //   simulated = a built-in fake ERP feed (for demos and testing)
+  //   http      = GET ERP_URL?since=<cursor>, which must answer { rows: [...], cursor }
+  SYNC_SOURCE: z.enum(['off', 'simulated', 'http']).default('off'),
+  SYNC_INTERVAL_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+  SYNC_STALE_AFTER_MINUTES: z.coerce.number().int().min(1).max(10_080).default(30),
+  ERP_URL: optionalText.refine((v) => v === undefined || URL.canParse(v), 'must be a full URL'),
+  ERP_API_KEY: optionalText,
+}).refine((e) => e.SYNC_SOURCE !== 'http' || e.ERP_URL !== undefined, {
+  message: 'ERP_URL is required when SYNC_SOURCE=http',
+  path: ['ERP_URL'],
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Inventory Visibility Dashboard API",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "summary": "Stock across warehouses and stores, alerts, KPIs and a grounded AI assistant.",
     "description": "REST API behind the Inventory Visibility Dashboard.\n\n* Every endpoint except `POST /auth/login` and `GET /health` needs `Authorization: Bearer <token>`.\n* **Location scope:** endpoints that read stock accept an optional `locationId`. Planners and Operations Heads may pass any location (or none = all locations). Store Managers are always limited to their own location; passing another `locationId` returns `403`.\n* All input is validated (Zod). Money is INR at cost unless stated; dates are ISO 8601 (UTC).\n* Errors always use the `Error` shape.\n\nHuman-readable guide with real examples: `docs/API.md`. This file is checked against the running API by `server/tests/openapi.contract.test.ts`."
   },
@@ -62,6 +62,15 @@
     },
     {
       "name": "Status"
+    },
+    {
+      "name": "Sync"
+    },
+    {
+      "name": "Backorders"
+    },
+    {
+      "name": "Forecast"
     }
   ],
   "paths": {
@@ -202,7 +211,7 @@
         "tags": [
           "Dashboard"
         ],
-        "summary": "90-day stock value trend, health by category, stock by location",
+        "summary": "Stock value trend (last N days or a custom range), health by category, stock by location",
         "operationId": "getTrends",
         "parameters": [
           {
@@ -213,6 +222,12 @@
           },
           {
             "$ref": "#/components/parameters/Days"
+          },
+          {
+            "$ref": "#/components/parameters/From"
+          },
+          {
+            "$ref": "#/components/parameters/To"
           }
         ],
         "responses": {
@@ -428,6 +443,12 @@
               "maximum": 90,
               "default": 90
             }
+          },
+          {
+            "$ref": "#/components/parameters/From"
+          },
+          {
+            "$ref": "#/components/parameters/To"
           }
         ],
         "responses": {
@@ -779,30 +800,125 @@
         "tags": [
           "System"
         ],
-        "summary": "Liveness check",
+        "summary": "Health check: API up and database reachable",
         "operationId": "health",
         "security": [],
         "responses": {
           "200": {
-            "description": "Server is up",
+            "description": "Healthy",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
                     "status",
+                    "version",
+                    "database",
+                    "uptimeSeconds",
                     "aiProvider",
+                    "syncSource",
                     "time"
                   ],
                   "properties": {
                     "status": {
-                      "const": "ok"
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "degraded"
+                      ]
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "database": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "unreachable"
+                      ]
+                    },
+                    "databaseLatencyMs": {
+                      "type": "integer"
+                    },
+                    "uptimeSeconds": {
+                      "type": "integer"
                     },
                     "aiProvider": {
                       "type": "string",
                       "enum": [
                         "mock",
                         "llm"
+                      ]
+                    },
+                    "syncSource": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "simulated",
+                        "http"
+                      ]
+                    },
+                    "time": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "version",
+                    "database",
+                    "uptimeSeconds",
+                    "aiProvider",
+                    "syncSource",
+                    "time"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "degraded"
+                      ]
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "database": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "unreachable"
+                      ]
+                    },
+                    "databaseLatencyMs": {
+                      "type": "integer"
+                    },
+                    "uptimeSeconds": {
+                      "type": "integer"
+                    },
+                    "aiProvider": {
+                      "type": "string",
+                      "enum": [
+                        "mock",
+                        "llm"
+                      ]
+                    },
+                    "syncSource": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "simulated",
+                        "http"
                       ]
                     },
                     "time": {
@@ -1517,6 +1633,351 @@
           }
         }
       }
+    },
+    "/sync/status": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Data sync settings and last success",
+        "operationId": "syncStatus",
+        "description": "Planner and Operations Head only.",
+        "responses": {
+          "200": {
+            "description": "Sync status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/sync/runs": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Sync run history, newest first",
+        "operationId": "listSyncRuns",
+        "description": "Planner and Operations Head only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRunPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/sync/rejections": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Source rows the sync refused, and why",
+        "operationId": "listSyncRejections",
+        "description": "Planner and Operations Head only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "runId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rejected rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRejectionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/sync/run": {
+      "post": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Run a data sync now",
+        "operationId": "runSync",
+        "description": "Planner and Operations Head only. 409 when SYNC_SOURCE=off or a run is in progress. Recorded in the activity log.",
+        "responses": {
+          "200": {
+            "description": "Run result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRunResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/backorders": {
+      "get": {
+        "tags": [
+          "Backorders"
+        ],
+        "summary": "Customer orders waiting for stock (open first, oldest first)",
+        "operationId": "listBackorders",
+        "description": "All roles; Store Managers see only their location.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LocationId"
+          },
+          {
+            "$ref": "#/components/parameters/Region"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Open",
+                "Fulfilled"
+              ]
+            }
+          },
+          {
+            "name": "productId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Backorders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackorderList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/backorders/{id}/fulfil": {
+      "post": {
+        "tags": [
+          "Backorders"
+        ],
+        "summary": "Fulfil a backorder from available stock",
+        "operationId": "fulfilBackorder",
+        "description": "Planner and Operations Head only. Writes an Outbound movement (BO-<id>) and lowers stock. 409 when available stock does not cover it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fulfilled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "status",
+                    "fulfilledAt"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "const": "Fulfilled"
+                    },
+                    "fulfilledAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/products/{id}/forecast": {
+      "get": {
+        "tags": [
+          "Forecast"
+        ],
+        "summary": "28-day demand forecast and suggested stock levels per location",
+        "operationId": "getProductForecast",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/LocationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Forecast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductForecast"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/inventory/{id}/apply-forecast": {
+      "post": {
+        "tags": [
+          "Forecast"
+        ],
+        "summary": "Set an inventory item’s reorder point and max stock to the forecast suggestion",
+        "operationId": "applyForecast",
+        "description": "Planner and Operations Head only. `id` is the inventory item id. Recorded in the activity log; alerts are re-checked. 409 when the item had no sales to forecast from.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Levels changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyForecastResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1629,6 +2090,47 @@
           "maximum": 180,
           "default": 90
         }
+      },
+      "From": {
+        "name": "from",
+        "in": "query",
+        "required": false,
+        "description": "Start of a custom date range (YYYY-MM-DD, inclusive). Give together with `to`; overrides `days`.",
+        "schema": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "To": {
+        "name": "to",
+        "in": "query",
+        "required": false,
+        "description": "End of a custom date range (YYYY-MM-DD, inclusive, not in the future).",
+        "schema": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "PageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
       }
     },
     "responses": {
@@ -1674,6 +2176,16 @@
       },
       "RateLimited": {
         "description": "Too many AI requests (code RATE_LIMITED); see the Retry-After header",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The request conflicts with the current state (e.g. not enough stock, sync switched off)",
         "content": {
           "application/json": {
             "schema": {
@@ -2031,7 +2543,8 @@
               "lowStockItems",
               "outOfStockItems",
               "overstockItems",
-              "inventoryTurnover"
+              "inventoryTurnover",
+              "stockoutRate"
             ],
             "properties": {
               "totalSkus": {
@@ -2051,6 +2564,10 @@
               },
               "inventoryTurnover": {
                 "$ref": "#/components/schemas/KpiValue"
+              },
+              "stockoutRate": {
+                "$ref": "#/components/schemas/KpiValue",
+                "description": "Out-of-stock positions as a % of all positions (1 decimal)"
               }
             }
           },
@@ -2066,11 +2583,35 @@
       "DashboardTrends": {
         "type": "object",
         "required": [
+          "range",
           "stockValueTrend",
           "healthByCategory",
           "stockByLocation"
         ],
         "properties": {
+          "range": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "days",
+              "custom"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "days": {
+                "type": "integer"
+              },
+              "custom": {
+                "type": "boolean"
+              }
+            }
+          },
           "stockValueTrend": {
             "type": "array",
             "items": {
@@ -2249,6 +2790,7 @@
         "type": "object",
         "required": [
           "days",
+          "range",
           "daily",
           "recent"
         ],
@@ -2332,6 +2874,25 @@
                 "locationName": {
                   "type": "string"
                 }
+              }
+            }
+          },
+          "range": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "custom"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "custom": {
+                "type": "boolean"
               }
             }
           }
@@ -3487,7 +4048,12 @@
           "lastImportAt",
           "lastUpdatedAt",
           "minutesSinceUpdate",
-          "stale"
+          "stale",
+          "syncEnabled",
+          "lastSyncAt",
+          "minutesSinceSync",
+          "syncStaleAfterMinutes",
+          "syncStale"
         ],
         "properties": {
           "lastMovementAt": {
@@ -3519,6 +4085,602 @@
           },
           "stale": {
             "type": "boolean"
+          },
+          "syncEnabled": {
+            "type": "boolean",
+            "description": "false when SYNC_SOURCE=off"
+          },
+          "lastSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "minutesSinceSync": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "syncStaleAfterMinutes": {
+            "type": "integer"
+          },
+          "syncStale": {
+            "type": "boolean",
+            "description": "Sync is on and its last success is older than syncStaleAfterMinutes"
+          }
+        }
+      },
+      "SyncStatus": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "source",
+          "intervalMinutes",
+          "staleAfterMinutes",
+          "running",
+          "lastSuccessAt"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "off",
+              "simulated",
+              "http"
+            ]
+          },
+          "intervalMinutes": {
+            "type": "integer"
+          },
+          "staleAfterMinutes": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "lastSuccessAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SyncRun": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "status",
+          "startedAt",
+          "finishedAt",
+          "rowsRead",
+          "rowsApplied",
+          "rowsSkipped",
+          "rowsRejected",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Running",
+              "Succeeded",
+              "Failed"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "rowsRead": {
+            "type": "integer"
+          },
+          "rowsApplied": {
+            "type": "integer"
+          },
+          "rowsSkipped": {
+            "type": "integer"
+          },
+          "rowsRejected": {
+            "type": "integer"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SyncRunPage": {
+        "type": "object",
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "totalPages",
+          "runs"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncRun"
+            }
+          }
+        }
+      },
+      "SyncRejectionPage": {
+        "type": "object",
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "totalPages",
+          "rejections"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "rejections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "runId",
+                "reference",
+                "row",
+                "reason",
+                "createdAt"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "runId": {
+                  "type": "integer"
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "row": {
+                  "type": "string",
+                  "description": "The source row as JSON text"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SyncRunResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "status",
+          "rowsRead",
+          "rowsApplied",
+          "rowsSkipped",
+          "rowsRejected",
+          "backordersFulfilled",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Succeeded",
+              "Failed"
+            ]
+          },
+          "rowsRead": {
+            "type": "integer"
+          },
+          "rowsApplied": {
+            "type": "integer"
+          },
+          "rowsSkipped": {
+            "type": "integer"
+          },
+          "rowsRejected": {
+            "type": "integer"
+          },
+          "backordersFulfilled": {
+            "type": "integer"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Backorder": {
+        "type": "object",
+        "required": [
+          "id",
+          "customerRef",
+          "status",
+          "quantity",
+          "createdAt",
+          "fulfilledAt",
+          "ageDays",
+          "available",
+          "canFulfil",
+          "product",
+          "location"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "customerRef": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Open",
+              "Fulfilled"
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fulfilledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "ageDays": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer"
+          },
+          "canFulfil": {
+            "type": "boolean"
+          },
+          "product": {
+            "type": "object",
+            "required": [
+              "id",
+              "sku",
+              "name",
+              "category",
+              "unitPrice"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "number"
+              }
+            }
+          },
+          "location": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "$ref": "#/components/schemas/LocationType"
+              }
+            }
+          }
+        }
+      },
+      "BackorderList": {
+        "type": "object",
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "totalPages",
+          "summary",
+          "backorders"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "open",
+              "openUnits",
+              "openValue",
+              "fulfilledLast30Days"
+            ],
+            "properties": {
+              "open": {
+                "type": "integer"
+              },
+              "openUnits": {
+                "type": "integer"
+              },
+              "openValue": {
+                "type": "number"
+              },
+              "fulfilledLast30Days": {
+                "type": "integer"
+              }
+            }
+          },
+          "backorders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Backorder"
+            }
+          }
+        }
+      },
+      "ProductForecast": {
+        "type": "object",
+        "required": [
+          "productId",
+          "method",
+          "horizonDays",
+          "series",
+          "totalForecastUnits",
+          "locations"
+        ],
+        "properties": {
+          "productId": {
+            "type": "integer"
+          },
+          "method": {
+            "type": "string"
+          },
+          "horizonDays": {
+            "type": "integer"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "actual",
+                "forecast"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "actual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "forecast": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "totalForecastUnits": {
+            "type": "integer"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "inventoryItemId",
+                "locationId",
+                "locationName",
+                "locationType",
+                "avgDailyDemand",
+                "forecastUnits",
+                "leadTimeDays",
+                "current",
+                "suggested"
+              ],
+              "properties": {
+                "inventoryItemId": {
+                  "type": "integer"
+                },
+                "locationId": {
+                  "type": "integer"
+                },
+                "locationName": {
+                  "type": "string"
+                },
+                "locationType": {
+                  "$ref": "#/components/schemas/LocationType"
+                },
+                "avgDailyDemand": {
+                  "type": "number"
+                },
+                "forecastUnits": {
+                  "type": "integer"
+                },
+                "leadTimeDays": {
+                  "type": "integer"
+                },
+                "current": {
+                  "type": "object",
+                  "required": [
+                    "reorderPoint",
+                    "maxStock"
+                  ],
+                  "properties": {
+                    "reorderPoint": {
+                      "type": "integer"
+                    },
+                    "maxStock": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "suggested": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "reorderPoint",
+                    "maxStock",
+                    "leadTimeDemand",
+                    "safetyStock"
+                  ],
+                  "properties": {
+                    "reorderPoint": {
+                      "type": "integer"
+                    },
+                    "maxStock": {
+                      "type": "integer"
+                    },
+                    "leadTimeDemand": {
+                      "type": "number"
+                    },
+                    "safetyStock": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ApplyForecastResult": {
+        "type": "object",
+        "required": [
+          "inventoryItemId",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "inventoryItemId": {
+            "type": "integer"
+          },
+          "before": {
+            "type": "object",
+            "required": [
+              "reorderPoint",
+              "maxStock"
+            ],
+            "properties": {
+              "reorderPoint": {
+                "type": "integer"
+              },
+              "maxStock": {
+                "type": "integer"
+              }
+            }
+          },
+          "after": {
+            "type": "object",
+            "required": [
+              "reorderPoint",
+              "maxStock"
+            ],
+            "properties": {
+              "reorderPoint": {
+                "type": "integer"
+              },
+              "maxStock": {
+                "type": "integer"
+              }
+            }
           }
         }
       }

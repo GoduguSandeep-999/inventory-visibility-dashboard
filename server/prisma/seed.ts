@@ -58,6 +58,8 @@ function createRandom(seed: number) {
 const rand = createRandom(20261205);
 /** A separate sequence for dating corrections, so the main sequence (and every count) is unchanged. */
 const correctionRand = createRandom(20261216);
+/** Backorders (Phase 2) get their own sequence too, so adding them changed no other figure. */
+const backorderRand = createRandom(20261218);
 
 // ─── Dates ──────────────────────────────────────────────────────
 // Day 0 is 89 days ago, day 89 is today.
@@ -354,6 +356,9 @@ async function main(): Promise<void> {
   // Clear tables (children first, because of foreign keys). `migrate reset` already
   // empties the database; this makes `tsx prisma/seed.ts` safe to run directly too.
   await prisma.$transaction([
+    prisma.syncRejection.deleteMany(),
+    prisma.syncRun.deleteMany(),
+    prisma.backorder.deleteMany(),
     prisma.auditLog.deleteMany(),
     prisma.notification.deleteMany(),
     prisma.alert.deleteMany(),
@@ -518,6 +523,51 @@ async function main(): Promise<void> {
   });
   await prisma.alert.createMany({ data: history });
 
+  // Backorders (Phase 2): customer orders waiting for stock. Open ones sit on out-of-stock items
+  // and on a few low items, always for MORE than is available, so none is fulfilled on startup.
+  // The fulfilled ones are history from the last month.
+  const stocked = await prisma.inventoryItem.findMany({
+    select: { productId: true, locationId: true, quantityOnHand: true, quantityReserved: true, reorderPoint: true, maxStock: true },
+    orderBy: { id: 'asc' },
+  });
+  let customerOrder = 0;
+  const customerRef = (day: number) => `CO-${dateCode(day)}-${String(++customerOrder).padStart(4, '0')}`;
+  const backorders: { productId: number; locationId: number; quantity: number; customerRef: string; status: string; createdAt: Date; fulfilledAt: Date | null }[] = [];
+  for (const item of stocked) {
+    const status = getStockStatus(item);
+    const available = item.quantityOnHand - item.quantityReserved;
+    const odds = status === 'OutOfStock' ? 0.3 : status === 'Low' ? 0.03 : 0;
+    if (odds === 0 || !backorderRand.chance(odds)) continue;
+    const orders = backorderRand.chance(0.25) ? 2 : 1;
+    for (let o = 0; o < orders; o++) {
+      const day = DAYS - 1 - backorderRand.int(0, 9);
+      backorders.push({
+        productId: item.productId,
+        locationId: item.locationId,
+        quantity: Math.max(1, available) + backorderRand.int(2, 20),
+        customerRef: customerRef(day),
+        status: 'Open',
+        createdAt: timeOn(day, backorderRand.int(9, 18), backorderRand.int(0, 59)),
+        fulfilledAt: null,
+      });
+    }
+  }
+  for (let i = 0; i < 25; i++) {
+    const item = stocked[backorderRand.int(0, stocked.length - 1)];
+    const day = DAYS - 1 - backorderRand.int(10, 40);
+    const createdAt = timeOn(day, backorderRand.int(9, 18), backorderRand.int(0, 59));
+    backorders.push({
+      productId: item.productId,
+      locationId: item.locationId,
+      quantity: backorderRand.int(2, 25),
+      customerRef: customerRef(day),
+      status: 'Fulfilled',
+      createdAt,
+      fulfilledAt: new Date(createdAt.getTime() + backorderRand.int(2, 8) * DAY_MS),
+    });
+  }
+  await prisma.backorder.createMany({ data: backorders });
+
   // Summary
   const statusCounts: Record<StockStatus, number> = { Healthy: 0, Low: 0, OutOfStock: 0, Overstock: 0 };
   for (const row of inventoryRows) statusCounts[getStockStatus(row)] += 1;
@@ -530,6 +580,8 @@ async function main(): Promise<void> {
     stockMovements: movementRows.length,
     activeAlerts: plan.create.length,
     resolvedHistoryAlerts: history.length,
+    openBackorders: backorders.filter((b) => b.status === 'Open').length,
+    fulfilledBackorders: backorders.filter((b) => b.status === 'Fulfilled').length,
     users: DEMO_USERS.length,
   });
   console.log('Stock health:');

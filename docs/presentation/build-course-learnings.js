@@ -193,7 +193,7 @@ async function shotData(name, crop = true) {
   ], { x: 4.0, y: 5.4, w: 3.0, h: 0.8 });
   card(s, 7.55, 1.65, 5.2, 3.25 + 0.08, { fill: '13294B', noLine: true, r: 0.04, name: 'Screenshot backing' });
   s.addImage({ data: await shotData('dashboard'), x: 7.63, y: 1.73, w: 5.04, h: 3.15, altText: 'Home page of the Inventory Visibility Dashboard', objectName: 'Cover screenshot' });
-  text(s, 'Release v1.4.0  ·  React, Node.js, SQLite  ·  GenAI internship project', { x: 7.55, y: 5.1, w: 5.2, h: 0.3, fontSize: 11, color: NAVY_SOFT, align: 'right' });
+  text(s, 'Release v1.5.0  ·  React, Node.js, SQLite / PostgreSQL  ·  GenAI internship project', { x: 7.55, y: 5.1, w: 5.2, h: 0.3, fontSize: 11, color: NAVY_SOFT, align: 'right' });
   s.addNotes(`Good morning. I am ${AUTHOR}. I will show the Inventory Visibility Dashboard and explain how I used the course concepts: where AI tools helped in each SDLC phase, how I created the high-level and low-level designs, why the architecture is a modular monolith, and which non-functional requirements I set and how they are tested.`);
 
   // 2. Agenda
@@ -224,8 +224,8 @@ async function shotData(name, crop = true) {
     [{ text: '1  Planning', options: { bold: true } }, 'Drafted the project charter, risk log and weekly status template', 'Scope, objectives O1–O7, the 4-week plan'],
     [{ text: '2  Requirements', options: { bold: true } }, 'Drafted the SRS: 28 functional and 13 non-functional requirements, KPI dictionary, 28 user stories', 'Must / Should priorities; KPI formulas'],
     [{ text: '3  Design', options: { bold: true } }, 'Drafted the architecture document, Mermaid diagrams, OpenAPI contract and decision log', 'Choosing between options (e.g. SQLite now, PostgreSQL later)'],
-    [{ text: '4  Development', options: { bold: true } }, 'Wrote code feature by feature, from v1.0 to v1.4', 'Reviewed each change against the review checklist'],
-    [{ text: '5  Testing', options: { bold: true } }, 'Wrote 316 automated tests, accessibility checks, contract test, reconciliation queries', 'Bugs triaged and fixed: 10 of 11'],
+    [{ text: '4  Development', options: { bold: true } }, 'Wrote code feature by feature, from v1.0 to v1.5', 'Reviewed each change against the review checklist'],
+    [{ text: '5  Testing', options: { bold: true } }, 'Wrote 368 automated tests, accessibility checks, contract test, reconciliation queries', 'Bugs triaged and fixed: 10 of 11'],
     [{ text: '6  Deployment', options: { bold: true } }, 'Wrote the README, handover runbook and setup script', 'Install verified on a fresh computer'],
     [{ text: '7  Maintenance', options: { bold: true } }, 'Kept the changelog and documents current with every release', 'What goes into each release'],
     [{ text: '8  Closure', options: { bold: true } }, 'Drafted the final report, SDLC deck pack and presentations', 'Final review and sign-off'],
@@ -237,17 +237,17 @@ async function shotData(name, crop = true) {
   card(s, 0.6, 1.7, 5.95, 2.45, { shadow: true, name: 'Building card' });
   await iconCircle(s, I.code, 0.85, 1.92, 0.55, H.dk2, 'FFFFFF', 'Building');
   text(s, 'AI to build the product', { x: 1.55, y: 1.95, w: 4.8, h: 0.5, fontSize: 16, bold: true, color: H.dk2, valign: 'middle' });
-  text(s, bullets(['Claude Code drafted documents, code and tests', 'I reviewed every change before committing it', 'Every change must pass 316 tests and the type check']), { x: 0.9, y: 2.6, w: 5.45, h: 1.45, fontSize: 12.5 });
+  text(s, bullets(['Claude Code drafted documents, code and tests', 'I reviewed every change before committing it', 'Every change must pass 368 tests and the type check']), { x: 0.9, y: 2.6, w: 5.45, h: 1.45, fontSize: 12.5 });
   card(s, 6.78, 1.7, 5.95, 2.45, { shadow: true, name: 'In-product card' });
   await iconCircle(s, I.robot, 7.03, 1.92, 0.55, H.accent2, H.dk2, 'In product');
   text(s, 'AI inside the product (AI Insights)', { x: 7.73, y: 1.95, w: 4.9, h: 0.5, fontSize: 16, bold: true, color: H.dk2, valign: 'middle' });
   text(s, bullets(['The server picks and fetches the facts; Claude only words them', 'Every answer shows the data it used', 'Offline assistant if Claude fails; 20 requests a minute per user']), { x: 7.08, y: 2.6, w: 5.45, h: 1.45, fontSize: 12.5 });
   text(s, 'GUARDRAILS', { x: 0.6, y: 4.4, w: 4, h: 0.3, fontSize: 11, bold: true, color: H.accent2, charSpacing: 2 });
   const guards = [
-    [I.check, '316 / 316', 'automated tests on every change'],
+    [I.check, '368 / 368', 'automated tests on every change'],
     [I.scale, '29 / 29', 'reconciliation checks, 0% variance'],
     [I.clipboard, 'Checklist', 'review checklist before each commit'],
-    [I.book, '20 decisions', 'recorded with rejected options'],
+    [I.book, '24 decisions', 'recorded with rejected options'],
   ];
   for (let i = 0; i < guards.length; i++) {
     const x = 0.6 + i * 3.08;
@@ -280,8 +280,8 @@ async function shotData(name, crop = true) {
   }
   const how = [
     [I.file, 'Text, not pictures', 'Diagrams written in Mermaid inside Markdown, so they render on GitHub and show changes in a diff.'],
-    [I.history, 'Updated every release', 'The v1.4 changes (transfers, import, notifications) were added to the HLD and LLD before release.'],
-    [I.scale, 'Decisions recorded', '20 decisions, each with context, the choice, rejected options and consequences (DECISIONS.md).'],
+    [I.history, 'Updated every release', 'The v1.4 and v1.5 changes (transfers, import, data sync, forecast) were added to the HLD and LLD before release.'],
+    [I.scale, 'Decisions recorded', '24 decisions, each with context, the choice, rejected options and consequences (DECISIONS.md).'],
   ];
   for (let i = 0; i < how.length; i++) {
     const x = 0.6 + i * 4.1;
@@ -305,20 +305,20 @@ async function shotData(name, crop = true) {
   box(3.9, 3.1, 4.5, 0.7, 'Routes', 'Zod validation · location scope', { fill: SOFT });
   box(3.9, 3.95, 2.15, 0.95, 'Services', 'stock rules, KPIs, alerts, transfers, import', { fill: SOFT, size: 12 });
   box(6.25, 3.95, 2.15, 0.95, 'AI service', 'interpret → facts → write', { fill: SOFT, size: 12 });
-  box(3.9, 5.05, 4.5, 0.8, 'Alert sync job', 'start-up and every 5 min → notifications', { fill: 'FBF5E6', line: H.accent2 });
+  box(3.9, 5.05, 4.5, 0.8, 'Scheduled jobs', 'alerts every 5 min · optional ERP / WMS sync every 15 min', { fill: 'FBF5E6', line: H.accent2 });
   arrow(s, 6.15, 2.95, 6.15, 3.1, { color: H.accent1 });
   arrow(s, 6.15, 3.8, 6.15, 3.95, { color: H.accent1 });
   arrow(s, 2.8, 3.4, 3.65, 3.4, { color: H.accent1, name: 'Browser to API' });
   text(s, 'HTTPS', { x: 2.8, y: 3.1, w: 0.85, h: 0.25, fontSize: 9, color: MUTED, align: 'center' });
   text(s, 'cookie', { x: 2.8, y: 3.47, w: 0.85, h: 0.25, fontSize: 9, color: MUTED, align: 'center' });
-  box(9.4, 1.7, 3.33, 1.25, 'Database', 'SQLite via Prisma · 8 tables', { line: H.accent3, fill: 'EAF5EE' });
+  box(9.4, 1.7, 3.33, 1.25, 'Database', 'Prisma · 11 tables · SQLite (dev), PostgreSQL 16 (production)', { line: H.accent3, fill: 'EAF5EE' });
   box(9.4, 3.25, 3.33, 1.25, 'AI providers', 'Offline assistant, or Claude via Anthropic API', { line: H.accent6, fill: 'F1EDF8', dash: true });
   box(9.4, 4.8, 3.33, 1.25, 'Mail / chat webhook', 'Optional; otherwise in-app outbox', { line: '8A94A6', dash: true });
   arrow(s, 8.65, 2.3, 9.4, 2.3, { color: H.accent3, name: 'API to database' });
   arrow(s, 8.65, 3.88, 9.4, 3.88, { color: H.accent6, name: 'AI to providers' });
   arrow(s, 8.65, 5.43, 9.4, 5.43, { color: '8A94A6', name: 'Job to notifications' });
   text(s, 'Solid: always present  ·  Dashed: optional external service', { x: 0.6, y: 6.35, w: 8, h: 0.3, fontSize: 11, italic: true, color: MUTED });
-  s.addNotes('This is the high-level design. The browser runs the React app and calls one API server. Inside the server, requests pass through middleware, routes and services. An alert job runs inside the same process. The server talks to the SQLite database and, optionally, to Claude and to email or a chat webhook.');
+  s.addNotes('This is the high-level design. The browser runs the React app and calls one API server. Inside the server, requests pass through middleware, routes and services. An alert job and the optional ERP and WMS data sync run inside the same process. The server talks to the database, SQLite in development and PostgreSQL in production, and, optionally, to Claude and to email or a chat webhook.');
 
   // 9. LLD artefacts
   s = content('HLD and LLD', 'Low-level design: what was documented, and where', 'Each artefact is used by someone: reviewers, testers, or the next developer.');
@@ -326,11 +326,11 @@ async function shotData(name, crop = true) {
     ['Folder structure', 'One line per folder: what lives where', 'ARCHITECTURE.md §2'],
     ['Server module table', 'Each route file, its service, what it does, which roles may call it', 'ARCHITECTURE.md §2.1'],
     ['Client pages and routes', 'Menu groups, page routes, role visibility', 'ARCHITECTURE.md §2.2'],
-    ['Entity-relationship diagram', '8 tables and their relationships (Mermaid erDiagram)', 'ARCHITECTURE.md §3, deliverable 03'],
+    ['Entity-relationship diagram', '11 tables and their relationships (Mermaid erDiagram)', 'ARCHITECTURE.md §3, deliverable 03'],
     ['Sequence diagrams', '5 flows: read data, sign in, approve transfer, import file, notifications', 'ARCHITECTURE.md §4'],
     ['Data dictionary', 'Every field: type, meaning, rules; data-sync design for ERP / WMS', 'Deliverable 03'],
     ['AI pipeline', 'Interpret question → build facts → write answer; limits', 'AI_FEATURE.md'],
-    ['API contract', '32 endpoints in OpenAPI 3.1; a test checks real responses match', 'openapi.json, API.md'],
+    ['API contract', '40 endpoints in OpenAPI 3.1; a test checks real responses match', 'openapi.json, API.md'],
     ['UI specification', 'Design tokens, navigation, screen-by-screen layout', 'Deliverable 04'],
   ], { y: 1.7, colW: [2.75, 6.3, 3.08], rowH: 0.53 });
   s.addNotes('The low-level design goes down to modules, tables and request flows. The sequence diagrams show exactly what happens, for example when a transfer is approved: stock movements, stock levels, alerts and the activity log change in one transaction. The API contract is checked by an automated test, so the documentation cannot drift from the code.');
@@ -342,8 +342,8 @@ async function shotData(name, crop = true) {
   s = content('Architecture', 'The architecture: a three-tier modular monolith', 'One API process, one database, and clear module boundaries inside.');
   const tiers = [
     [I.desktop, 'Presentation tier', 'React single-page app', 'Built to static files; any web server can host it', 'EEF3FA', H.accent1],
-    [I.server, 'Application tier', 'One Express API process', 'Middleware → routes → services → Prisma, plus the alert job', 'FFFFFF', H.dk2],
-    [I.database, 'Data tier', 'One SQLite database', '8 tables; Prisma migrations; PostgreSQL-ready', 'EAF5EE', H.accent3],
+    [I.server, 'Application tier', 'One Express API process', 'Middleware → routes → services → Prisma, plus the scheduled jobs', 'FFFFFF', H.dk2],
+    [I.database, 'Data tier', 'One database', '11 tables; SQLite for development, PostgreSQL 16 in production', 'EAF5EE', H.accent3],
   ];
   for (let i = 0; i < tiers.length; i++) {
     const y = 1.7 + i * 1.6;
@@ -360,13 +360,14 @@ async function shotData(name, crop = true) {
     'Stock rules and KPIs (pure functions)',
     'Inventory, products and analytics',
     'Alerts and the alert sync job',
-    'Transfers and purchase orders',
+    'Transfers, purchase orders and backorders',
+    'ERP / WMS data sync and demand forecast',
     'Import, notifications and activity log',
     'AI Insights (interpreter, facts, providers)',
     'Auth and role / location scoping',
   ]), { x: 7.85, y: 2.45, w: 4.65, h: 3.0, fontSize: 12.5, color: 'FFFFFF', space: 7 });
   text(s, 'Each module is a separate service file with its own tests; routes stay about 5 lines.', { x: 7.85, y: 5.45, w: 4.65, h: 0.65, fontSize: 11, italic: true, color: NAVY_SOFT });
-  s.addNotes('It is a monolith in deployment, one API process and one database, but modular inside. Each business area is its own service module with its own tests, and routes are thin. That gives the simplicity of a monolith with boundaries that could be split later.');
+  s.addNotes('It is a monolith in deployment, one API process and one database, even after the Phase 2 additions of data sync, backorders and forecasting, but modular inside. Each business area is its own service module with its own tests, and routes are thin. That gives the simplicity of a monolith with boundaries that could be split later.');
 
   // 12. Why
   s = content('Architecture', 'Why a monolith, not microservices', 'The deciding factors were team size, data consistency and scale.');
@@ -375,7 +376,7 @@ async function shotData(name, crop = true) {
     [{ text: 'Data consistency', options: { bold: true } }, 'A transfer changes movements, stock, alerts and the log together', status('One database transaction', H.accent3), status('Sagas and compensating steps', H.accent5)],
     [{ text: 'Scale', options: { bold: true } }, '18 locations, 2,253 stock lines; slowest API 0.22 s', status('Easily enough', H.accent3), status('Independent scaling not needed', H.accent4)],
     [{ text: 'Cost and running it', options: { bold: true } }, 'Must run on a laptop; ₹0 today', status('3 commands to start', H.accent3), status('Containers and orchestration', H.accent5)],
-    [{ text: 'Testing', options: { bold: true } }, '316 tests run in one command', status('Services tested directly', H.accent3), status('Contract tests between services', H.accent4)],
+    [{ text: 'Testing', options: { bold: true } }, '368 tests run in one command', status('Services tested directly', H.accent3), status('Contract tests between services', H.accent4)],
     [{ text: 'Independent releases', options: { bold: true } }, 'Single team; one release train', status('Not needed yet', H.accent4), status('Main benefit', H.accent3)],
   ], { y: 1.7, colW: [2.4, 3.9, 2.85, 2.98], rowH: 0.55 });
   card(s, 0.6, 5.85, 12.13, 0.7, { fill: 'FBF5E6', line: H.accent2, name: 'Conclusion' });
@@ -385,8 +386,8 @@ async function shotData(name, crop = true) {
   // 13. Growth path
   s = content('Architecture', 'How the architecture can grow', 'The module boundaries make each future step a contained change, not a rewrite.');
   const path3 = [
-    [I.flag, 'Today (v1.4)', H.accent1, ['Modular monolith on a laptop', 'SQLite, simulated 90-day data', 'Optional Claude, email, webhook']],
-    [I.server, 'Phase 2: production', H.accent2, ['PostgreSQL (Prisma provider change)', 'Company server with HTTPS and backups', 'ERP / WMS feed every 15 minutes']],
+    [I.flag, 'Phase 2 built (v1.5)', H.accent1, ['PostgreSQL 16 (generated schema)', 'ERP / WMS sync every 15 min, off by default', 'Docker Compose: HTTPS, nightly backups']],
+    [I.server, 'Next: go live', H.accent2, ['Connect the real ERP feed (risk R-01)', 'Run the Docker stack on a company server', 'Finance review of the KPI formulas']],
     [I.layers, 'Later, only if load needs it', H.accent6, ['Split out AI Insights first', 'Then notifications', 'Both already sit behind interfaces']],
   ];
   for (let i = 0; i < path3.length; i++) {
@@ -399,17 +400,17 @@ async function shotData(name, crop = true) {
     if (i < path3.length - 1) arrow(s, x + 3.95, 3.9, x + 4.08, 3.9, { color: H.dk2, width: 2 });
   }
   text(s, 'Why these two first: they already talk to outside systems (Anthropic API, mail and webhooks) and have their own failure handling.', { x: 0.6, y: 6.25, w: 12.13, h: 0.35, fontSize: 11.5, italic: true, color: MUTED });
-  s.addNotes('The monolith is a starting point, not a dead end. Phase 2 is PostgreSQL, a real server and the ERP feed, all without changing the architecture. Only if load demands it would I split out services, starting with AI Insights and notifications, which already sit behind interfaces and talk to outside systems.');
+  s.addNotes('The monolith is a starting point, not a dead end. Release 1.5 delivered Phase 2 without changing the architecture: PostgreSQL, the ERP and WMS data sync, and a Docker Compose setup with HTTPS and backups. What is still open is going live: connecting the real ERP feed, which so far is tested only against a simulated feed and a fake endpoint, running the Docker stack on a company server, and a Finance review of the KPI formulas. Only if load demands it would I split out services, starting with AI Insights and notifications, which already sit behind interfaces and talk to outside systems.');
 
   // =====================================================================================
-  section('NFRs and testing', '04', 'Non-functional requirements and testing', '13 NFRs: 12 met and measured, 1 waiting for live data', 'Each NFR has a measurable target in the SRS and a named test or measurement in the test report.');
+  section('NFRs and testing', '04', 'Non-functional requirements and testing', '13 NFRs: all 13 met and measured (v1.5)', 'Each NFR has a measurable target in the SRS and a named test or measurement in the test report.');
 
   // 15. NFR table
-  s = content('NFRs and testing', 'The 13 NFRs, their targets, and how each is tested', 'From SRS section 4 and TEST_REPORT section 3 (measured 17 Dec 2026 on the full demo data).');
+  s = content('NFRs and testing', 'The 13 NFRs, their targets, and how each is tested', 'From SRS section 4 and TEST_REPORT section 3 (v1.5, measured 18 Dec 2026 on the full demo data).');
   const met = status('Met', H.accent3);
   table(s, ['NFR', 'Target', 'How it is tested', 'Result'], [
     ['NFR-01 Data freshness', '"Updated N min ago"; amber after 24 h', 'Freshness endpoint test; alerts re-checked every 5 min', met],
-    ['NFR-02 Source sync', 'ERP / WMS data every 15 min', 'Phase 2, with the live feed', status('Not yet', H.accent4)],
+    ['NFR-02 Source sync', 'ERP / WMS data every 15 min', 'Sync API tests: simulated feed, fake HTTP ERP', met],
     ['NFR-03 First load', 'Sign-in screen loads quickly', 'Bundle size measured: 86 kB compressed', met],
     ['NFR-04 API speed', 'List < 200 ms; KPIs < 1.5 s', 'Timed 7 runs, median: 85 ms and 0.22 s', met],
     ['NFR-05 Authentication', 'Hashed passwords; expiring token', 'API tests: expired / forged token, cookie flags, logout', met],
@@ -420,16 +421,16 @@ async function shotData(name, crop = true) {
     ['NFR-10 Accessibility', 'WCAG 2.2 AA', 'axe-core in every page test: 0 violations', met],
     ['NFR-11 Responsiveness', 'Desktop, tablet and phone', 'Checked at 1440, 1100, 768 and 375 px', met],
     ['NFR-12 AI reliability', 'Works with no key or if Claude fails', 'Fallback test with a simulated network failure', met],
-    ['NFR-13 Maintainability', 'Typed, tested, documented', 'Strict TypeScript, 316 tests, OpenAPI', met],
+    ['NFR-13 Maintainability', 'Typed, tested, documented', 'Strict TypeScript, 368 tests, OpenAPI', met],
   ], { y: 1.6, colW: [2.55, 3.4, 5.08, 1.1], rowH: 0.375 });
-  s.addNotes('Each NFR in the SRS has a measurable target, and each has a test or measurement. Twelve are met. NFR-02, the source data sync, can only be tested once a live ERP feed exists, which is Phase 2.');
+  s.addNotes('Each NFR in the SRS has a measurable target, and each has a test or measurement. All thirteen are met. NFR-02, the source data sync, was met in release 1.5: the sync runs every 15 minutes and is tested against a simulated feed and a fake HTTP endpoint. It still has to be checked against the real ERP before go-live.');
 
   // 16. Test methods
   s = content('NFRs and testing', 'Six ways the NFRs are verified', 'Most checks run automatically in npm test; two are measured by hand today.');
   const methods = [
     [I.vial, 'API tests', 'Supertest against a separate test database: security, roles, rate limit, audit', 'NFR-05 to 09, 12', true],
     [I.universal, 'Accessibility', 'axe-core inside every page test; keyboard and screen-reader checks', 'NFR-10', true],
-    [I.file, 'Contract test', 'Real responses checked against the OpenAPI document (32 endpoints)', 'NFR-07, 13', true],
+    [I.file, 'Contract test', 'Real responses checked against the OpenAPI document (40 endpoints)', 'NFR-07, 13', true],
     [I.scale, 'Reconciliation', '29 dashboard figures compared with independent SQL: 0 variance', 'Data accuracy', true],
     [I.clock, 'Timing', 'Each endpoint timed 7 times on the full data; median and maximum', 'NFR-03, 04', false],
     [I.desktop, 'Screen sizes', 'Every page checked at 1440, 1100, 768 and 375 px', 'NFR-11', false],
@@ -452,7 +453,7 @@ async function shotData(name, crop = true) {
     [I.bolt, 'Load and speed test', 'autocannon or k6 against the API with many users; fail the build if NFR-04 targets are missed', 'NFR-04'],
     [I.cogs, 'Continuous integration', 'GitHub Actions runs npm test and the type check on every push; nothing merges red', 'All automated NFRs'],
     [I.desktop, 'Browser tests at 4 widths', 'Playwright (already used for screenshots) runs key journeys at 1440, 1100, 768 and 375 px', 'NFR-11'],
-    [I.exchange, 'Live data sync test', 'Feed ERP / WMS data every 15 minutes; check validation and the stale-data banner', 'NFR-01, 02'],
+    [I.exchange, 'Real ERP sync test', 'Sync is tested on a simulated feed; repeat it on the real ERP / WMS feed (risk R-01)', 'NFR-01, 02'],
     [I.lock, 'Security checks', 'npm audit in CI, dependency updates, and a review of headers and cookies on the real server', 'NFR-05 to 08'],
   ];
   for (let i = 0; i < plan.length; i++) {
@@ -463,7 +464,7 @@ async function shotData(name, crop = true) {
     text(s, plan[i][2], { x: 4.6, y, w: 6.2, h: 0.85, fontSize: 12, valign: 'middle' });
     text(s, plan[i][3], { x: 10.9, y, w: 1.7, h: 0.85, fontSize: 11, bold: true, color: H.accent1, align: 'right', valign: 'middle' });
   }
-  s.addNotes('Before production I would add five things: a load test that fails the build when the speed targets are missed, continuous integration on every push, automated browser tests at the four screen widths, a test of the live data sync, and security checks in the pipeline.');
+  s.addNotes('Before production I would add five things: a load test that fails the build when the speed targets are missed, continuous integration on every push, automated browser tests at the four screen widths, a test of the data sync against the real ERP feed, since so far it is tested only on a simulated feed, and security checks in the pipeline.');
 
   // 18. Close
   pres.addSection({ title: 'Close' });
@@ -474,7 +475,7 @@ async function shotData(name, crop = true) {
     [I.robot, 'AI in every SDLC phase', 'AI drafted and built; tests, reconciliation and review checked it'],
     [I.drafting, 'HLD and LLD as code', 'Mermaid and Markdown in Git, updated every release'],
     [I.server, 'Modular monolith', 'Right for one team, transactional data and current scale'],
-    [I.vial, '13 NFRs, each tested', '12 met and measured; load tests and CI are next'],
+    [I.vial, '13 NFRs, each tested', 'All 13 met; load tests and CI are next'],
   ];
   for (let i = 0; i < sum.length; i++) {
     const y = 1.55 + i * 1.12;

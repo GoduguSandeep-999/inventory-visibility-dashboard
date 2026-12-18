@@ -12,8 +12,10 @@
  * reservations (capped at the stock then). That's an approximation, noted in the docs.
  */
 import { Prisma } from '@prisma/client';
+import { env } from '../config/env';
 import { prisma } from '../db/prisma';
 import type { StockStatus } from '../domain/constants';
+import { inRange, type DateRange } from '../utils/dateRange';
 import { addDays, dayKeysEndingToday, startOfDay } from '../utils/dates';
 import { loadInventoryRows, locationWhere, type InventoryRow, type LocationFilter } from './inventoryService';
 import {
@@ -21,6 +23,7 @@ import {
   inventoryTurnover,
   kpiChange,
   rankAtRisk,
+  stockoutRate,
   summarizeInventory,
   type KpiValue,
 } from './kpiCalculations';
@@ -40,6 +43,12 @@ export interface DailyStockPoint {
 const DAY_MS = 86_400_000;
 
 /**
+ * The one hand-written SQL query below needs a PostgreSQL version (Phase 2): SQLite stores
+ * timestamps as milliseconds, PostgreSQL as real timestamps, and quotes names differently.
+ */
+const IS_POSTGRES = /^postgres(ql)?:/i.test(env.DATABASE_URL);
+
+/**
  * Closing stock value and units for each of the last `days` days (oldest first).
  * One SQL query totals each day's movements (units, and value at cost); the rest is the
  * "rewind" loop described above. Totalling in SQL matters: 90 days across 18 locations is
@@ -56,7 +65,17 @@ async function dailyStockSeries(
   // SQL day number match dayKey() (local calendar days), as the previous in-memory loop did.
   const offsetMs = -now.getTimezoneOffset() * 60_000;
   const from = startOfDay(addDays(now, -(days - 1))).getTime();
-  const totals = await prisma.$queryRaw<{ day: bigint | number; value: number | null; units: bigint | number | null }[]>`
+  const totals = IS_POSTGRES
+    ? await prisma.$queryRaw<{ day: bigint | number; value: number | null; units: bigint | number | null }[]>`
+    SELECT FLOOR((EXTRACT(EPOCH FROM m."timestamp") * 1000 + ${offsetMs}) / ${DAY_MS})::int AS day,
+           SUM(m.quantity * p."unitCost") AS value,
+           SUM(m.quantity) AS units
+    FROM "StockMovement" m
+    JOIN "Product" p ON p.id = m."productId"
+    WHERE m."timestamp" >= ${new Date(from)}
+      ${locationSql(locationId)}
+    GROUP BY 1`
+    : await prisma.$queryRaw<{ day: bigint | number; value: number | null; units: bigint | number | null }[]>`
     SELECT CAST((m.timestamp + ${offsetMs}) / ${DAY_MS} AS INTEGER) AS day,
            SUM(m.quantity * p.unitCost) AS value,
            SUM(m.quantity) AS units
@@ -89,9 +108,11 @@ async function dailyStockSeries(
 /** SQL condition for a LocationFilter on StockMovement `m` (an empty list matches nothing). */
 function locationSql(filter: LocationFilter): Prisma.Sql {
   if (filter === undefined) return Prisma.empty;
-  if (typeof filter === 'number') return Prisma.sql`AND m.locationId = ${filter}`;
-  if (filter.length === 0) return Prisma.sql`AND 0`;
-  return Prisma.sql`AND m.locationId IN (${Prisma.join(filter)})`;
+  // PostgreSQL folds unquoted names to lower case, so it needs the quoted column name.
+  const column = IS_POSTGRES ? Prisma.raw('m."locationId"') : Prisma.raw('m.locationId');
+  if (typeof filter === 'number') return Prisma.sql`AND ${column} = ${filter}`;
+  if (filter.length === 0) return Prisma.sql`AND 1 = 0`;
+  return Prisma.sql`AND ${column} IN (${Prisma.join(filter)})`;
 }
 
 /** Cost of goods sold: Σ units sold × unit cost, within [from, to). */
@@ -126,6 +147,8 @@ export interface DashboardKpis {
     outOfStockItems: KpiValue;
     overstockItems: KpiValue;
     inventoryTurnover: KpiValue;
+    /** Phase 2: out-of-stock positions as a % of all positions. */
+    stockoutRate: KpiValue;
   };
   topAtRisk: InventoryRow[];
 }
@@ -186,6 +209,10 @@ export async function getKpis(locationId: LocationFilter, now = new Date()): Pro
         inventoryTurnover(cogsNow, avgValueNow, KPI_PERIOD_DAYS),
         inventoryTurnover(cogsBefore, avgValueBefore, KPI_PERIOD_DAYS),
       ),
+      stockoutRate: kpiChange(
+        stockoutRate(current.outOfStock, rows.length),
+        stockoutRate(previous.outOfStock, previousLevels.length),
+      ),
     },
     topAtRisk: rankAtRisk(rows, 5),
   };
@@ -202,6 +229,8 @@ export interface LocationStock {
 }
 
 export interface DashboardTrends {
+  /** The period the value trend covers (Phase 2: may be a custom range). */
+  range: { from: string; to: string; days: number; custom: boolean };
   stockValueTrend: DailyStockPoint[];
   healthByCategory: CategoryHealth[];
   stockByLocation: LocationStock[];
@@ -210,10 +239,14 @@ export interface DashboardTrends {
 export async function getTrends(
   locationId: LocationFilter,
   now = new Date(),
-  days = TREND_DAYS,
+  period: number | DateRange = TREND_DAYS,
 ): Promise<DashboardTrends> {
+  const range: Pick<DateRange, 'from' | 'to' | 'days' | 'lookback' | 'custom'> | null =
+    typeof period === 'number' ? null : period;
+  const lookback = range ? range.lookback : (period as number);
   const rows = await loadInventoryRows({ locationId }, now);
-  const stockValueTrend = await dailyStockSeries(rows, locationId, days, now);
+  const series = await dailyStockSeries(rows, locationId, lookback, now);
+  const stockValueTrend = range ? series.filter((p) => inRange(p.date, range)) : series;
 
   const byCategory = new Map<string, CategoryHealth>();
   const byLocation = new Map<number, LocationStock>();
@@ -233,6 +266,12 @@ export async function getTrends(
   }
 
   return {
+    range: {
+      from: stockValueTrend[0]?.date ?? '',
+      to: stockValueTrend[stockValueTrend.length - 1]?.date ?? '',
+      days: stockValueTrend.length,
+      custom: range?.custom ?? false,
+    },
     stockValueTrend,
     healthByCategory: [...byCategory.values()].sort((a, b) => a.category.localeCompare(b.category)),
     stockByLocation: [...byLocation.values()]

@@ -5,13 +5,15 @@
  *   1. Suggested transfers: move surplus stock to locations that are short (count, units, ₹).
  *   2. Reorders to place: the draft purchase order (₹ total, suppliers, lines).
  *   3. High-severity open alerts.
+ *   4. Customers waiting: open backorders (Phase 2).
  * Every tile loads on its own, so a slow or failing endpoint never blanks the others, and each
  * has a friendly empty state ("Nothing to move today").
  */
-import { ArrowLeftRight, ArrowRight, BellRing, CheckCircle2, ShoppingCart, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, BellRing, CheckCircle2, ClipboardList, ShoppingCart, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAlerts } from '../../api/alerts';
+import { useBackorders } from '../../api/backorders';
 import { usePurchaseOrderDraft } from '../../api/purchaseOrders';
 import { useTransferSuggestions } from '../../api/transfers';
 import { cn } from '../../lib/cn';
@@ -244,6 +246,50 @@ function AlertsTile() {
   );
 }
 
+function BackordersTile() {
+  const { locationId, region } = useLocationScope();
+  const query = useBackorders({ locationId, region, status: 'Open', pageSize: 3 });
+  const summary = query.data?.summary;
+  const top = query.data?.backorders ?? [];
+
+  return (
+    <Tile
+      title="Customers waiting"
+      icon={ClipboardList}
+      tone="amber"
+      link={{ to: '/backorders', label: 'See all backorders' }}
+      loading={query.isPending}
+      error={query.error}
+      onRetry={() => void query.refetch()}
+      isEmpty={!summary || summary.open === 0}
+      empty={{ title: 'No customer is waiting', description: 'Every customer order in this view has been filled.' }}
+      stats={
+        summary && [
+          { label: summary.open === 1 ? 'open backorder' : 'open backorders', value: formatNumber(summary.open) },
+          { label: 'units', value: formatNumber(summary.openUnits) },
+          { label: 'sales value', value: formatCurrencyCompact(summary.openValue), title: formatCurrency(summary.openValue) },
+        ]
+      }
+    >
+      <ul className="mt-4 divide-y divide-slate-100">
+        {top.map((b) => (
+          <li key={b.id} className="py-2.5 first:pt-0">
+            <Link
+              to={`/products/${b.product.id}`}
+              className="block truncate rounded text-sm font-medium text-slate-900 hover:text-primary hover:underline"
+            >
+              {b.product.name}
+            </Link>
+            <p className="truncate text-xs text-slate-600">
+              {formatNumber(b.quantity)} units · {b.location.name} · waiting {b.ageDays === 0 ? 'since today' : `${b.ageDays} d`}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Tile>
+  );
+}
+
 export function NeedsActionPanel({ className }: { className?: string }) {
   return (
     <section aria-labelledby="needs-action-heading" className={className}>
@@ -253,10 +299,11 @@ export function NeedsActionPanel({ className }: { className?: string }) {
         </h2>
         <p className="hidden text-sm text-slate-500 sm:block">Suggestions refresh as stock moves</p>
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
         <TransfersTile />
         <ReordersTile />
         <AlertsTile />
+        <BackordersTile />
       </div>
     </section>
   );

@@ -15,6 +15,7 @@ import { alertsRouter } from './alerts';
 import { analyticsRouter } from './analytics';
 import { auditRouter } from './audit';
 import { authRouter } from './auth';
+import { backordersRouter } from './backorders';
 import { dashboardRouter } from './dashboard';
 import { importRouter } from './import';
 import { inventoryRouter } from './inventory';
@@ -23,6 +24,7 @@ import { productsRouter } from './products';
 import { purchaseOrdersRouter } from './purchaseOrders';
 import { referenceRouter } from './reference';
 import { statusRouter } from './status';
+import { syncRouter } from './sync';
 import { transfersRouter } from './transfers';
 
 export function createApiRouter(): Router {
@@ -43,6 +45,8 @@ export function createApiRouter(): Router {
   api.use('/import', importRouter);
   api.use('/analytics', analyticsRouter);
   api.use('/status', statusRouter);
+  api.use('/sync', syncRouter);
+  api.use('/backorders', backordersRouter);
   api.use('/', referenceRouter);
 
   return api;

@@ -3,6 +3,8 @@
  *   GET /api/inventory              ?search=&locationId=&region=&category=&status=&page=&pageSize=&sort=&order=
  *   GET /api/inventory/export       same filters, no paging -> CSV download of the filtered view
  *   GET /api/inventory/export.xlsx  same filters, no paging -> Excel download (recorded in the audit trail)
+ *   POST /api/inventory/:id/apply-forecast   Planner/OpsHead: set the item's reorder point and max
+ *                                   stock to the forecast's suggestion (Phase 2, audit-logged)
  */
 import { Router, type Request } from 'express';
 import { z } from 'zod';
@@ -10,6 +12,8 @@ import { STOCK_STATUSES } from '../domain/constants';
 import { getAuthUser } from '../middleware/auth';
 import { resolveLocationScope } from '../services/accessScope';
 import { recordAudit } from '../services/auditService';
+import { applyForecastLevels } from '../services/forecastService';
+import { assertMayAct } from '../services/transferService';
 import {
   INVENTORY_SORT_FIELDS,
   paginate,
@@ -21,7 +25,7 @@ import { asyncHandler } from '../utils/asyncHandler';
 import { toCsv, type CsvColumn } from '../utils/csv';
 import { dayKey } from '../utils/dates';
 import { toXlsx, type XlsxColumn } from '../utils/xlsx';
-import { REGIONS } from './schemas';
+import { idParam, REGIONS } from './schemas';
 
 const filterSchema = z.object({
   search: z.string().trim().max(100).optional(),
@@ -114,5 +118,15 @@ inventoryRouter.get(
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
     res.send(file);
+  }),
+);
+
+inventoryRouter.post(
+  '/:id/apply-forecast',
+  asyncHandler(async (req, res) => {
+    const user = getAuthUser(req);
+    assertMayAct(user, 'change stock levels');
+    const { id } = idParam.parse(req.params);
+    res.json(await applyForecastLevels(user, id, resolveLocationScope(user, undefined)));
   }),
 );

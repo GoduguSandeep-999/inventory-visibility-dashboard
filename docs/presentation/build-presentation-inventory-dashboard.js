@@ -1,6 +1,6 @@
 // Builds "Presentation Inventory Dashboard.pptx": a professional project presentation that follows the
 // structure of the project-review reference deck (at a glance, requirements, how we worked,
-// architecture, product, value and risks, quality, run and close), with this project's v1.4.0 figures.
+// architecture, product, value and risks, quality, run and close), with this project's v1.5.0 figures.
 // Rebuild: in a folder with pptxgenjs, sharp, react@18, react-dom@18 and react-icons installed, run
 //   NODE_PATH=<that folder>/node_modules PPTX_SKILL=<pptx skill folder> node docs/presentation/build-presentation-inventory-dashboard.js
 const path = require('path');
@@ -192,9 +192,9 @@ async function shotData(name, crop = true) {
   ], { x: 4.0, y: 5.4, w: 3.0, h: 0.8 });
   card(s, 7.55, 1.65, 5.2, 3.25 + 0.08, { fill: '13294B', noLine: true, r: 0.04, name: 'Screenshot backing' });
   s.addImage({ data: await shotData('dashboard'), x: 7.63, y: 1.73, w: 5.04, h: 3.15, altText: 'Home page of the Inventory Visibility Dashboard', objectName: 'Cover screenshot' });
-  text(s, 'Release v1.4.0  ·  React, Node.js, SQLite  ·  GenAI internship project', { x: 7.55, y: 5.1, w: 5.2, h: 0.3, fontSize: 11, color: NAVY_SOFT, align: 'right' });
+  text(s, 'Release v1.5.0  ·  React, Node.js, SQLite / PostgreSQL  ·  GenAI internship project', { x: 7.55, y: 5.1, w: 5.2, h: 0.3, fontSize: 11, color: NAVY_SOFT, align: 'right' });
   text(s, 'All stock data is simulated demo data for 18 fictional locations.', { x: 0.75, y: 6.85, w: 8, h: 0.3, fontSize: 9, italic: true, color: NAVY_SOFT });
-  s.addNotes(`Good morning. I am ${AUTHOR}. This presentation covers the Inventory Visibility Dashboard: why it was built, the requirements, how I worked, the architecture, the finished product, its value and risks, and the quality evidence. All figures come from the running app (release 1.4.0) on its simulated demo data.`);
+  s.addNotes(`Good morning. I am ${AUTHOR}. This presentation covers the Inventory Visibility Dashboard: why it was built, the requirements, how I worked, the architecture, the finished product, its value and risks, and the quality evidence. All figures come from the running app (release 1.5.0) on its simulated demo data.`);
 
   // 2. At a glance
   s = content('Overview', 'The project at a glance', 'Every figure below is read from the running application and checked against the database.');
@@ -203,7 +203,7 @@ async function shotData(name, crop = true) {
     [I.boxes, '180', 'products tracked', '6 categories; each store carries its own range'],
     [I.layers, '2,253', 'stock positions', 'on hand, reserved and available per location'],
     [I.rupee, '₹5.30 Cr', 'stock value at cost', '+9.8% vs 30 days ago'],
-    [I.check, '316 / 316', 'automated tests passing', '222 server and 94 client tests'],
+    [I.check, '368 / 368', 'automated tests passing', '262 server and 106 client tests'],
     [I.scale, '0%', 'variance vs the database', '29 of 29 reconciliation checks'],
   ];
   for (let i = 0; i < glance.length; i++) {
@@ -215,7 +215,7 @@ async function shotData(name, crop = true) {
     text(s, lab, { x: x + 0.3, y: y + 1.6, w: 3.4, h: 0.28, fontSize: 13, bold: true, color: H.dk1 });
     text(s, sub, { x: x + 0.3, y: y + 1.88, w: 3.4, h: 0.28, fontSize: 11, color: MUTED });
   }
-  s.addNotes('Eighteen locations, 180 products and 2,253 stock positions are visible in one place. The stock is worth 5.30 crore at cost. 316 automated tests pass, and the dashboard figures match an independent SQL check exactly.');
+  s.addNotes('Eighteen locations, 180 products and 2,253 stock positions are visible in one place. The stock is worth 5.30 crore at cost. 368 automated tests pass, and the dashboard figures match an independent SQL check exactly.');
 
   // 3. Why
   s = content('Overview', 'Why we built it: one trusted view of stock', 'Each team worked from its own spreadsheets, so problems surfaced only after they had cost money.');
@@ -274,8 +274,8 @@ async function shotData(name, crop = true) {
   }
 
   // 6. Functional requirements
-  s = content('Requirements', '28 functional requirements: 26 built', 'FR-20 to FR-28 were added in release 1.4.0; 13 non-functional requirements are each measured.');
-  s.addChart(pres.charts.DOUGHNUT, [{ name: 'Requirements', labels: ['Built', 'Partly built', 'Phase 2'], values: [26, 1, 1] }], {
+  s = content('Requirements', '28 functional requirements: all 28 built', 'FR-20 to FR-28 were added in release 1.4.0; FR-14 and FR-19 were finished in 1.5.0. All 13 NFRs are met.');
+  s.addChart(pres.charts.DOUGHNUT, [{ name: 'Requirements', labels: ['Built'], values: [28] }], {
     x: 0.6, y: 1.65, w: 4.0, h: 4.6, holeSize: 62, chartColors: [H.accent3, H.accent4, '9AA3B2'],
     showValue: true, dataLabelColor: 'FFFFFF', dataLabelFontSize: 12, dataLabelFontBold: true,
     showLegend: true, legendPos: 'b', legendFontSize: 11, legendFontFace: '+mn-lt', dataLabelFontFace: '+mn-lt',
@@ -284,14 +284,14 @@ async function shotData(name, crop = true) {
   });
   table(s, ['Area', 'Requirements', 'What they cover', 'Status'], [
     ['Sign-in and access', 'FR-01, FR-02', 'Secure sign-in; stock per location; role and location scope', status('Built', H.accent3)],
-    ['Home and KPIs', 'FR-03 to FR-06, FR-20', 'Status rules, 6 KPI cards, charts, top 5 at risk, "Needs action today"', status('Built', H.accent3)],
+    ['Home and KPIs', 'FR-03 to FR-06, FR-20', 'Status rules, 7 KPI cards, charts, top 5 at risk, "Needs action today"', status('Built', H.accent3)],
     ['Inventory and products', 'FR-07 to FR-09, FR-12', 'Search, filter, sort, days of cover, reorder, CSV and Excel export', status('Built', H.accent3)],
     ['Alerts', 'FR-10, FR-11, FR-25', 'Automatic alerts, acknowledge / resolve, email or webhook notifications', status('Built', H.accent3)],
     ['AI Insights', 'FR-15 to FR-17', 'Daily summary, grounded Q&A, "review before acting" label', status('Built', H.accent3)],
     ['Acting on problems', 'FR-21 to FR-24, FR-26', 'Transfers, purchase-order drafts, reports, stock import, activity log', status('Built', H.accent3)],
     ['Analysis', 'FR-13, FR-18, FR-27, FR-28', 'PDF report, region filter, stock ageing, regions summary', status('Built', H.accent3)],
-    ['Date range', 'FR-19', '30 / 60 / 90-day switch today; custom range later', status('Partly built', H.accent4)],
-    ['Backorders', 'FR-14', 'Backorder tracking', status('Phase 2', MUTED)],
+    ['Date range', 'FR-19', '30 / 60 / 90-day presets or any custom from–to range (v1.5)', status('Built', H.accent3)],
+    ['Backorders', 'FR-14', 'Open backorders, fulfilled oldest first when stock arrives (v1.5)', status('Built', H.accent3)],
   ], { x: 4.85, y: 1.75, w: 7.88, colW: [1.75, 1.75, 3.33, 1.05], rowH: 0.47 });
 
   // 7. User stories
@@ -303,17 +303,16 @@ async function shotData(name, crop = true) {
     ['D  Alerts', '3', '"As a Planner, I want to resolve an alert without it bouncing straight back."'],
     ['E  AI Insights', '3', '"As a manager, I want to ask questions about stock in plain English."'],
     ['F  Quality for every user', '1', '"As a keyboard or screen-reader user, I want to use every page."'],
-    ['G  Later phase', '2', 'Backorders (Phase 2); region filter built, custom date range partly built'],
+    ['G  Later phase (v1.5)', '2', 'Backorders and the custom date range, both built in release 1.5.0 (Phase 2)'],
     ['H  Acting on problems (v1.4)', '9', '"As a Planner, I want to move stock from surplus to shortage before buying more."'],
   ], { y: 1.7, colW: [3.0, 0.95, 8.18], rowH: 0.52 });
   text(s, [
-    { text: '26 built', options: { bold: true, color: H.accent3 } }, { text: '   ·   ', options: { color: MUTED } },
-    { text: '1 partly built', options: { bold: true, color: H.accent4 } }, { text: '   ·   ', options: { color: MUTED } },
-    { text: '1 in Phase 2', options: { bold: true, color: MUTED } },
+    { text: '28 of 28 built', options: { bold: true, color: H.accent3 } }, { text: '   ·   ', options: { color: MUTED } },
+    { text: 'the last two (backorders, custom date range) arrived in release 1.5.0', options: { color: MUTED } },
   ], { x: 0.6, y: 6.5, w: 12.13, h: 0.3, fontSize: 13 });
 
   // =====================================================================================
-  section('How we worked', '02', 'How we worked', 'Seven steps from problem to handover, delivered in four weeks, plus release 1.4.0');
+  section('How we worked', '02', 'How we worked', 'Seven steps from problem to handover, delivered in four weeks, plus releases 1.4.0 and 1.5.0');
 
   // 9. Work procedure
   s = content('How we worked', 'Work procedure: seven steps from problem to handover', 'Each step ended with a check before the next one started.');
@@ -343,7 +342,7 @@ async function shotData(name, crop = true) {
   ], { x: 0.85, y: 5.65, w: 11.7, h: 0.8, fontSize: 13, valign: 'middle' });
 
   // 10. Timeline
-  s = content('How we worked', 'Delivered in four weeks, then release 1.4.0', 'Two milestones a week, each ending with an exit check from the project charter.');
+  s = content('How we worked', 'Delivered in four weeks, then releases 1.4.0 and 1.5.0', 'Two milestones a week, each ending with an exit check from the project charter.');
   const tl = [
     ['Kick-off, charter and requirements', 0, 0.5, H.accent1],
     ['Database schema and 90-day simulated data', 0.5, 0.5, H.accent1],
@@ -354,22 +353,23 @@ async function shotData(name, crop = true) {
     ['Claude provider; accessibility and performance', 3, 0.5, H.accent1],
     ['QA, reconciliation, documents, handover', 3.5, 0.5, H.accent1],
     ['Release 1.4.0: transfers, POs, import, notifications', 4, 1, H.accent2],
+    ['Release 1.5.0: Phase 2 (sync, backorders, forecast)', 5, 1, H.accent3],
   ];
-  const gx = 5.0, gw = 7.73, cols = 5, cw = gw / cols, gy = 1.7, rh = 0.44;
-  const heads = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'v1.4'];
+  const gx = 5.0, gw = 7.73, cols = 6, cw = gw / cols, gy = 1.7, rh = 0.4;
+  const heads = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'v1.4', 'v1.5'];
   for (let c = 0; c < cols; c++) {
-    text(s, heads[c], { x: gx + c * cw, y: gy, w: cw, h: 0.3, fontSize: 11, bold: true, color: c === cols - 1 ? H.accent2 : MUTED, align: 'center' });
+    text(s, heads[c], { x: gx + c * cw, y: gy, w: cw, h: 0.3, fontSize: 11, bold: true, color: c >= cols - 2 ? H.accent2 : MUTED, align: 'center' });
     s.addShape(S.LINE, { x: gx + c * cw, y: gy + 0.35, w: 0, h: tl.length * rh + 0.1, line: { color: LINE, width: 0.5, dashType: 'dash' }, objectName: 'Grid line' });
   }
   for (let r = 0; r < tl.length; r++) {
     const [lab, start, len, col] = tl[r];
     const y = gy + 0.45 + r * rh;
     if (r % 2 === 0) s.addShape(S.RECTANGLE, { x: 0.6, y: y - 0.04, w: 12.13, h: rh, fill: { color: SOFT }, line: { type: 'none' }, objectName: 'Row band' });
-    text(s, lab, { x: 0.7, y, w: 4.25, h: rh - 0.08, fontSize: 12, valign: 'middle', bold: r === 8, color: r === 8 ? H.dk2 : H.dk1 });
+    text(s, lab, { x: 0.7, y, w: 4.25, h: rh - 0.08, fontSize: 12, valign: 'middle', bold: r >= 8, color: r >= 8 ? H.dk2 : H.dk1 });
     s.addShape(S.ROUNDED_RECTANGLE, { x: gx + start * cw + 0.08, y: y + 0.07, w: len * cw - 0.16, h: rh - 0.22, rectRadius: 0.06, fill: { color: col }, line: { type: 'none' }, objectName: `${lab} bar` });
   }
   const tY = gy + 0.55 + tl.length * rh;
-  const facts = [[I.flag, 'Start', 'Week 1: charter approved'], [I.check, 'Handover', 'Week 4: nine deliverables'], [I.clock, 'Release 1.4.0', '15 Dec 2026']];
+  const facts = [[I.flag, 'Start', 'Week 1: charter approved'], [I.check, 'Handover', 'Week 4: nine deliverables'], [I.clock, 'Releases', '1.4.0 on 15 Dec, 1.5.0 on 18 Dec 2026']];
   for (let i = 0; i < facts.length; i++) {
     const x = 0.6 + i * 4.1;
     await iconCircle(s, facts[i][0], x, tY, 0.46, i === 2 ? H.accent2 : H.dk2, 'FFFFFF', facts[i][1]);
@@ -383,9 +383,9 @@ async function shotData(name, crop = true) {
   s = content('Architecture', 'Architecture: four layers, one source of rules', 'The screen hides what a role cannot do; the API enforces it on every request.');
   const layers = [
     [I.desktop, 'Web app', 'React 18 + TypeScript, Vite, TanStack Query, Recharts', 'Home · Inventory · Alerts · AI · Transfers · POs · Reports · Admin'],
-    [I.server, 'API', 'Node.js + Express; Zod validation on every input', 'Sign-in via httpOnly cookie · role and location scope · 32 endpoints'],
-    [I.cogs, 'Services', 'One stock-rules module used everywhere', 'KPIs · alerts · transfers · purchase orders · import · notifications · AI'],
-    [I.database, 'Data', 'SQLite through Prisma ORM (PostgreSQL-ready)', '8 tables · 2,253 stock positions · 2,14,034 movements'],
+    [I.server, 'API', 'Node.js + Express; Zod validation on every input', 'Sign-in via httpOnly cookie · role and location scope · 40 endpoints'],
+    [I.cogs, 'Services', 'One stock-rules module used everywhere', 'KPIs · alerts · transfers · POs · backorders · import · sync · forecast · AI'],
+    [I.database, 'Data', 'Prisma ORM: SQLite (development), PostgreSQL 16 (production)', '11 tables · 2,253 stock positions · 2,14,034 movements'],
   ];
   for (let i = 0; i < layers.length; i++) {
     const y = 1.7 + i * 1.2;
@@ -397,7 +397,7 @@ async function shotData(name, crop = true) {
     if (i < layers.length - 1) arrow(s, 4.65, y + 0.96, 4.65, y + 1.19, { color: H.accent1, width: 1.25 });
   }
   const side = [
-    [I.clock, 'Alert sync job', 'At start-up, then every 5 minutes: creates, updates and closes alerts; sends new High alerts by email, webhook or in-app outbox.'],
+    [I.clock, 'Scheduled jobs', 'Alerts every 5 minutes, new High alerts sent by email, webhook or outbox; optional ERP / WMS sync every 15 minutes.'],
     [I.robot, 'AI service', 'Finds the intent, fetches the facts, then writes. Offline assistant by default; Claude optional, with automatic fallback.'],
     [I.lock, 'Security', 'bcrypt passwords, 8-hour httpOnly cookie, Helmet headers, AI rate limit, and an activity log.'],
   ];
@@ -414,11 +414,11 @@ async function shotData(name, crop = true) {
   table(s, ['Layer', 'Technologies', 'Why this choice'], [
     ['Frontend', 'React 18, TypeScript, Vite, Tailwind CSS, TanStack Query, Recharts, React Router', 'Fast pages, cached data, accessible charts; code-split so sign-in loads 86 kB'],
     ['API', 'Node.js, Express, Zod, JWT in an httpOnly cookie, bcrypt, Helmet', 'Every input validated; the token never sits in browser storage'],
-    ['Data', 'SQLite, Prisma ORM and migrations; deterministic 90-day seed', 'No database server needed; moving to PostgreSQL is a configuration change'],
+    ['Data', 'SQLite (development), PostgreSQL 16 (production); Prisma ORM and migrations; 90-day seed', 'No database server needed to develop; PostgreSQL through a generated schema'],
     ['Files and messages', 'exceljs (Excel import and export), nodemailer (email), chat webhook', 'Excel in and out without Office; alerts reach people outside the app'],
     ['GenAI', 'Offline assistant; Claude through the Anthropic SDK (optional)', 'Works with no key and no cost; Claude only phrases facts the server fetched'],
     ['Quality', 'Vitest, Supertest, Testing Library, axe-core, Playwright screenshots', 'Unit, API, UI and accessibility tests run with one command'],
-    ['Delivery', 'npm workspaces monorepo, Git and GitHub (private)', 'One command each to install, seed, test, build and run'],
+    ['Delivery', 'npm workspaces monorepo, Git and GitHub (private); Docker Compose with Caddy', 'One command each to install, seed, test, build and run; HTTPS and backups in production'],
   ], { y: 1.7, colW: [1.9, 5.3, 4.93], rowH: 0.62 });
 
   // 14. Request flow
@@ -514,7 +514,7 @@ async function shotData(name, crop = true) {
   s = content('The product', 'Home: what needs action today, at a glance', 'Clicking the logo returns here from anywhere in the app.');
   await shot(s, 'dashboard', 0.6, 1.65, 7.6, 'Home page');
   const homeCalls = [
-    [I.chart, '6 KPI cards', 'Each with its change vs 30 days ago; data freshness shown at the top'],
+    [I.chart, '7 KPI cards', 'Now with stockout rate (5.3%); each with its change vs 30 days ago'],
     [I.exchange, 'Needs action today', '308 suggested transfers, ₹99.2 L of reorders across 12 suppliers, 158 High alerts'],
     [I.hourglass, 'Trends and ageing', '30 / 60 / 90-day value trend; ₹73.3 L tied up in slow stock'],
     [I.map, 'Click to drill in', 'Category, location and region charts open the matching items'],
@@ -647,7 +647,7 @@ async function shotData(name, crop = true) {
   text(s, bullets([
     'Open-source stack; runs on one computer',
     'The offline AI assistant is free; Claude is optional, paid per request and capped at 20 requests per user per minute',
-    'Server, HTTPS and backups are Phase 2 costs, to be quoted by IT',
+    'Docker setup with HTTPS and backups is ready (v1.5); the server itself is to be quoted by IT',
   ]), { x: 0.9, y: 3.7, w: 3.75, h: 2.7, fontSize: 12, color: 'FFFFFF' });
   table(s, ['Business metric', 'How it is measured', 'Proposed target'], [
     ['Stockout rate', 'Out-of-stock items ÷ all items (demo today: 120 ÷ 2,253 = 5.3%)', '30% lower within 3 months'],
@@ -661,10 +661,10 @@ async function shotData(name, crop = true) {
   // 27. Risks
   s = content('Value and risks', 'Risks and how they are managed', 'From the project risk log; owners named for each open item.');
   table(s, ['Risk', 'Impact', 'Mitigation', 'Status'], [
-    ['No live ERP / WMS data yet; the app runs on simulated data', 'High', 'Realistic 90-day simulation; integration designed: 15-minute sync with validation', status('Open: Phase 2', H.accent4)],
+    ['No live ERP / WMS data yet; the demo runs on simulated data', 'High', 'Sync built in v1.5 (every 15 min, bad rows kept, stale banner); tested on a simulated feed only', status('Open: real ERP', H.accent4)],
     ['KPI definitions disputed (e.g. turnover at cost or price)', 'High', 'KPI dictionary with formulas and worked examples; Finance sign-off', status('Open: Finance', H.accent4)],
     ['AI invents numbers or misleads', 'High', 'Server fetches all facts; data used is shown; tests check every named item', status('Mitigated', H.accent3)],
-    ['SQLite limits under real multi-user load', 'Medium', 'Prisma makes PostgreSQL a configuration and migration change', status('Open: before go-live', H.accent4)],
+    ['SQLite limits under real multi-user load', 'Medium', 'PostgreSQL 16 added in v1.5; all 262 server tests pass on it', status('Mitigated', H.accent3)],
     ['A wrong stock file overwrites good figures', 'High', 'Preview every row; apply only with 0 errors; every change recorded', status('Mitigated', H.accent3)],
     ['Alert notifications not delivered', 'Medium', 'Failures recorded and never stop the alert job; in-app outbox; test button', status('Mitigated', H.accent3)],
     ['Only one person knows the system', 'Medium', 'README, architecture, API, runbook and user manual; handover session', status('Mitigating', H.accent4)],
@@ -676,7 +676,7 @@ async function shotData(name, crop = true) {
   // 29. Quality
   s = content('Quality and handover', 'Quality: tested end to end before handover', 'Evidence, not promises: every figure below can be re-run with one command.');
   const q = [
-    [I.check, '316 / 316', 'automated tests pass', '222 server and 94 client tests, on a separate test database'],
+    [I.check, '368 / 368', 'automated tests pass', '262 server and 106 client tests; server tests also pass on PostgreSQL'],
     [I.scale, '29 / 29', 'reconciliation checks', 'Dashboard vs independent SQL: 11 headline figures and all 18 locations, 0 variance'],
     [I.universal, '0', 'accessibility violations', 'axe-core on every page and dialog (WCAG 2.2 AA); keyboard and screen reader'],
     [I.bug, '10 / 11', 'bugs fixed', '0 open critical or high; the open one is a Wi-Fi setting, not code'],
@@ -715,9 +715,9 @@ async function shotData(name, crop = true) {
   await iconCircle(s, I.book, 6.65, 1.92, 0.5, H.dk2, 'FFFFFF', 'Deliverables');
   text(s, 'Handed over', { x: 7.3, y: 1.92, w: 4, h: 0.5, fontSize: 16, bold: true, color: H.dk2, valign: 'middle' });
   text(s, bullets([
-    'Source code in a private GitHub repository (release v1.4.0)',
+    'Source code in a private GitHub repository (release v1.5.0)',
     'README: setup, demo accounts, troubleshooting',
-    'Architecture, API reference (32 endpoints, OpenAPI), AI design, decisions log',
+    'Architecture, API reference (40 endpoints, OpenAPI), deployment guide, AI design, decisions log',
     'Nine deliverables: charter, SRS and KPI dictionary, user stories, data dictionary, UI spec, status and risk log, QA and reconciliation, runbook, user manual, final report',
     'SDLC pack of nine slide decks, a run guide and this presentation',
   ]), { x: 6.7, y: 2.6, w: 5.8, h: 3.9, fontSize: 12.5, space: 9 });
@@ -726,12 +726,12 @@ async function shotData(name, crop = true) {
   pres.addSection({ title: 'Close' });
   s = pres.addSlide({ masterName: 'COVER', sectionTitle: 'Close' });
   s.addText('Ready for a pilot', { placeholder: 'title' });
-  s.addText('Built, tested and documented. The next steps turn the demo into a system the business runs on.', { placeholder: 'body' });
+  s.addText('Built, tested and documented, Phase 2 included. The next steps turn the demo into a system the business runs on.', { placeholder: 'body' });
   const next = [
-    [I.database, 'Connect live data', 'ERP / WMS feed every 15 minutes, with validation and a stale-data banner'],
-    [I.server, 'Go live safely', 'Company server with HTTPS and backups, on PostgreSQL'],
+    [I.database, 'Connect the real ERP', 'The sync is built (v1.5); connect and test it on the live ERP / WMS feed'],
+    [I.server, 'Go live safely', 'Run the Docker stack (PostgreSQL, HTTPS, backups) on a company server'],
     [I.scale, 'Agree the numbers', 'Finance sign-off of the KPI formulas and alert thresholds'],
-    [I.robot, 'Richer insight', 'Live Claude answers and demand forecasting'],
+    [I.robot, 'Richer insight', 'Live Claude answers; real supplier lead times for the forecast'],
   ];
   for (let i = 0; i < next.length; i++) {
     const y = 1.55 + i * 1.12;
@@ -741,7 +741,7 @@ async function shotData(name, crop = true) {
   }
   text(s, 'Thank you  ·  Questions?', { x: 0.75, y: 5.35, w: 6.2, h: 0.55, fontSize: 24, bold: true, color: H.accent2, fontFace: THEME.headFontFace });
   text(s, `${AUTHOR}  ·  ${DATE}`, { x: 0.75, y: 6.0, w: 6.2, h: 0.35, fontSize: 13, color: NAVY_SOFT });
-  s.addNotes('To close: the system is built, tested at 316 of 316, reconciled at zero variance and fully documented. Four steps take it to a pilot: live data, a proper server, Finance agreement on the formulas, and richer AI. Thank you; I am happy to take questions or show it live.');
+  s.addNotes('To close: the system is built, tested at 368 of 368, reconciled at zero variance and fully documented, and release 1.5 delivered Phase 2: data sync, backorders, forecasting and a production setup on PostgreSQL. Four steps take it to a pilot: connect the sync to the real ERP feed, which so far is tested only on a simulated feed; run the Docker stack, which has not been run yet, on a company server; Finance agreement on the formulas; and richer AI with real supplier lead times. Thank you; I am happy to take questions or show it live.');
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

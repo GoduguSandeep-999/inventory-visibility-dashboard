@@ -23,7 +23,7 @@ const KPIS: DashboardKpis = {
   periodDays: 30,
   kpis: {
     totalSkus: kpi(180), totalStockValue: kpi(15_600_000), lowStockItems: kpi(21), outOfStockItems: kpi(7),
-    overstockItems: kpi(12), inventoryTurnover: kpi(1.4),
+    overstockItems: kpi(12), inventoryTurnover: kpi(1.4), stockoutRate: kpi(5.3),
   },
   topAtRisk: [ROW],
 };

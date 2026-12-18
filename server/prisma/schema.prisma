@@ -26,9 +26,10 @@ model Location {
   city   String
   region String // "North" | "South" | "East" | "West"
 
-  inventory InventoryItem[]
-  movements StockMovement[]
-  users     User[]
+  inventory  InventoryItem[]
+  movements  StockMovement[]
+  users      User[]
+  backorders Backorder[]
 }
 
 /// Something we sell. Money is stored in rupees (INR) as Float. Fine for a demo;
@@ -42,8 +43,9 @@ model Product {
   unitPrice Float // what the customer pays
   supplier  String
 
-  inventory InventoryItem[]
-  movements StockMovement[]
+  inventory  InventoryItem[]
+  movements  StockMovement[]
+  backorders Backorder[]
 
   @@index([category])
 }
@@ -92,6 +94,7 @@ model StockMovement {
   // since date X" from the index alone, without reading ~200,000 table rows.
   @@index([timestamp, type, productId, locationId, quantity])
   @@index([type, timestamp, productId, locationId, quantity])
+  @@index([reference])
 }
 
 /// A stock problem that someone should look at. Created automatically by the
@@ -155,4 +158,60 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// One run of the ERP/WMS data sync (Phase 2). Every run is logged, successful or not, so
+/// users can see how fresh the data is and support staff can see what went wrong.
+model SyncRun {
+  id           Int       @id @default(autoincrement())
+  source       String // "simulated" | "http"
+  status       String // "Running" | "Succeeded" | "Failed"
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  rowsRead     Int       @default(0)
+  rowsApplied  Int       @default(0)
+  rowsSkipped  Int       @default(0) // already loaded by an earlier run (same reference)
+  rowsRejected Int       @default(0)
+  cursor       String? // where the next run continues (the newest source timestamp read)
+  error        String?
+
+  rejections SyncRejection[]
+
+  @@index([status, finishedAt])
+  @@index([startedAt])
+}
+
+/// A source row the sync refused (unknown SKU or location, stock would go negative...).
+/// Kept for review so bad source data never silently changes dashboard numbers.
+model SyncRejection {
+  id        Int      @id @default(autoincrement())
+  runId     Int
+  reference String
+  rowJson   String // the row exactly as the source sent it
+  reason    String
+  createdAt DateTime @default(now())
+
+  run SyncRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([createdAt])
+}
+
+/// A customer order that could not be filled because the item was out of stock (Phase 2).
+/// It is fulfilled automatically once available stock covers it, or by hand.
+model Backorder {
+  id          Int       @id @default(autoincrement())
+  productId   Int
+  locationId  Int
+  quantity    Int
+  customerRef String // e.g. CO-20261210-0042
+  status      String    @default("Open") // "Open" | "Fulfilled"
+  createdAt   DateTime  @default(now())
+  fulfilledAt DateTime?
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([status, locationId])
+  @@index([productId, locationId])
 }

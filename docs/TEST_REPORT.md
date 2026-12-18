@@ -1,7 +1,7 @@
 # Test Report: Requirements Traceability (RTM) and NFR Results
 
-**Product:** Inventory Visibility Dashboard · **Version tested:** 1.4.0 (see [CHANGELOG](../CHANGELOG.md))
-**Run date:** 17 Dec 2026 · **Environment:** Windows 11, Node.js, SQLite seeded demo data (180 products, 18 locations: 5 warehouses stock every product, each of 13 stores its own range = 2,253 stock lines)
+**Product:** Inventory Visibility Dashboard · **Version tested:** 1.5.0 (see [CHANGELOG](../CHANGELOG.md))
+**Run date:** 18 Dec 2026 · **Environment:** Windows 11, Node.js, SQLite seeded demo data, and the server suite again on PostgreSQL 16.6 (180 products, 18 locations: 5 warehouses stock every product, each of 13 stores its own range = 2,253 stock lines)
 
 This report answers two questions: *is every requirement tested?* (the RTM) and *does the system
 meet its non-functional targets?* (NFR results). Test cases, the SQL reconciliation and the bug
@@ -12,13 +12,13 @@ are in the [SRS](deliverables/02-srs-and-kpi-dictionary.md).
 
 | Measure | Result |
 |---|---|
-| Automated tests | **316 / 316 passed** (222 server, 94 client), `npm test` |
-| Functional requirements | 17 of 19 built and tested · 1 partly built (FR-19) · 1 Phase 2 (FR-14); plus 10 features added in v1.4, all tested (section 2.1) |
+| Automated tests | **368 / 368 passed** (262 server, 106 client), `npm test`; the 262 server tests also pass on PostgreSQL 16.6 |
+| Functional requirements | **19 of 19 built and tested** (FR-14 backorders and FR-19 custom date range finished in v1.5); plus 10 features added in v1.4 and 5 in v1.5, all tested (sections 2.1, 2.2) |
 | Requirements with no test | **0** of the built ones |
-| NFRs | 12 met (NFR-09 now met by the activity log) · 1 not applicable yet (NFR-02) |
-| API contract | All 32 endpoints are in [openapi.json](openapi.json) and real responses match it (`openapi.contract.test.ts`) |
+| NFRs | **13 of 13 met** (NFR-02 source refresh now met by the ERP/WMS sync, v1.5) |
+| API contract | All 40 endpoints are in [openapi.json](openapi.json) and real responses match it (`openapi.contract.test.ts`) |
 | Data reconciliation | 29 / 29 checks (11 headline + 18 locations), 0 variance, re-run on the v1.4 data on 17 Dec 2026 (deliverable 06 §3.3) |
-| Accessibility | axe-core: 0 violations on every page (login, Home, layout, alerts, AI, tables, and the six v1.4 pages: transfers incl. the approve dialog, purchase orders, reports, import, notifications, activity log; WCAG 2.2 AA) |
+| Accessibility | axe-core: 0 violations on every page (login, Home, layout, alerts, AI, tables, and the six v1.4 pages: transfers incl. the approve dialog, purchase orders, reports, import, notifications, activity log; WCAG 2.2 AA), and the v1.5 pages (backorders, data sync, the stale-data banner) |
 | Open defects | 1 (BUG-11, environment: public Wi-Fi blocks phone access; not a code defect) |
 
 ### Tests per file
@@ -26,25 +26,29 @@ are in the [SRS](deliverables/02-srs-and-kpi-dictionary.md).
 | Server file | Tests | Client file | Tests |
 |---|---:|---|---:|
 | `ai.test.ts` (interpreter, rules, writers, Claude provider) | 29 | `DashboardPage.test.tsx` (home page) | 9 |
-| `openapi.contract.test.ts` | 23 | `layout.test.tsx` (menu groups, logo → Home, region filter, freshness) | 9 |
+| `openapi.contract.test.ts` (incl. Phase 2 routes) | 28 | `layout.test.tsx` (menu groups, logo → Home, region filter, freshness) | 9 |
 | `calculations.test.ts` (KPIs, reorder, scoping, CSV) | 20 | `components.test.tsx` | 8 |
 | `stockRules.test.ts` | 20 | `transfers.test.tsx` | 8 |
 | `ai.api.test.ts` | 17 | `a11y.test.tsx` (axe, error boundary) | 7 |
 | `inventory.api.test.ts` (incl. region, Excel export) | 16 | `alerts.test.tsx` | 7 |
 | `auth.api.test.ts` (incl. cookie, logout, sign-in audit, all 18 managers) | 15 | `ai.test.tsx` (AI page) | 7 |
-| `alerts.api.test.ts` | 10 | `LoginPage.test.tsx` | 6 |
-| `import.api.test.ts` | 10 | `inventoryParams.test.ts` | 6 |
-| `transfers.api.test.ts` | 10 | `auth.test.tsx` (cookie session, logout) | 5 |
-| `dashboard.api.test.ts` (incl. `days`, `region`) | 9 | `format.test.ts` | 5 |
-| `products.api.test.ts` | 7 | `import.test.tsx` | 5 |
-| `analytics.api.test.ts` (ageing, regions) | 6 | `activity.test.tsx` | 3 |
-| `seedData.test.ts` (seed catalogue, demo users) | 8 | `purchaseOrders.test.tsx` | 3 |
-| `app.test.ts` | 5 | `inventory.test.tsx` (region in URL and exports) | 2 |
-| `notifications.api.test.ts` | 5 | `notifications.test.tsx` | 2 |
-| `purchaseOrders.api.test.ts` | 5 | `reports.test.tsx` | 2 |
+| `phase2.api.test.ts` (custom date range, stockout rate, health) | 11 | `LoginPage.test.tsx` | 6 |
+| `alerts.api.test.ts` | 10 | `inventoryParams.test.ts` | 6 |
+| `import.api.test.ts` | 10 | `sync.test.tsx` (data sync page, stale-data banner) | 6 |
+| `sync.api.test.ts` (ERP/WMS sync, retries, rejections) | 10 | `auth.test.tsx` (cookie session, logout) | 5 |
+| `transfers.api.test.ts` | 10 | `format.test.ts` | 5 |
+| `dashboard.api.test.ts` (incl. `days`, `region`) | 9 | `import.test.tsx` | 5 |
+| `backorders.api.test.ts` (scope, fulfil, first in first out) | 8 | `activity.test.tsx` | 3 |
+| `seedData.test.ts` (seed catalogue, demo users) | 8 | `backorders.test.tsx` | 3 |
+| `products.api.test.ts` | 7 | `PeriodPicker.test.tsx` (custom date range) | 3 |
+| `analytics.api.test.ts` (ageing, regions) | 6 | `purchaseOrders.test.tsx` | 3 |
+| `forecast.test.ts` (forecast maths, apply by role) | 6 | `inventory.test.tsx` (region in URL and exports) | 2 |
+| `app.test.ts` | 5 | `notifications.test.tsx` | 2 |
+| `notifications.api.test.ts` | 5 | `reports.test.tsx` | 2 |
+| `purchaseOrders.api.test.ts` | 5 | | |
 | `audit.api.test.ts` | 4 | | |
 | `status.api.test.ts` (data freshness) | 3 | | |
-| **Server total (19 files)** | **222** | **Client total (17 files)** | **94** |
+| **Server total (23 files)** | **262** | **Client total (20 files)** | **106** |
 
 ## 2. Requirements Traceability Matrix (RTM)
 
@@ -68,13 +72,13 @@ reconciliation, not an automated test.
 | FR-11 | Acknowledge / resolve with role rules | US-11, US-12 | `alertService.updateAlertStatus` | `alerts.api`: Manager acknowledges own, can't resolve, Planner/OpsHead resolve, second resolve = 409, cooldown stops re-creation; `alerts.test` (UI confirm step, Resolve hidden for Managers) | ✅ Pass |
 | FR-12 | CSV and Excel export of filtered view | US-13 | `routes/inventory.ts`, `utils/csv.ts`, `utils/xlsx.ts` | `calculations`: quoting, formula neutralising; `inventory.api`: filtered CSV, Manager's location only, Excel file of the filtered view + `export.inventory` audit row (v1.4) | ✅ Pass |
 | FR-13 | PDF export | US-18 | Reports page (`pages/reports`), browser Print / Save as PDF (v1.4) | `reports.test`: KPIs, at-risk items, actions and ageing shown, Print calls the browser; a failing block doesn't break the rest | ✅ Pass |
-| FR-14 | Backorder tracking | US-19 | – | – | ⏭ Phase 2 (no order data) |
+| FR-14 | Backorder tracking | US-19 | `backorderService.ts`, `routes/backorders.ts`, `pages/backorders` (v1.5) | `backorders.api` (8): Planner list and summary match the database, Manager own location only + 403 for another, status and product filters (summary follows the product), Manager 403 on fulfil, 409 when stock is short, fulfil writes `BO-` movement + stock down + audit row, first-in-first-out auto-fulfil never lets a newer order jump an older one; `backorders.test` (3) | ✅ Pass |
 | FR-15 | AI daily summary | US-14 | `aiService.ts`, `insightContext.ts` | `ai.api`: summary with grounding data + disclaimer, Manager scoped; `ai`: mock writer summary; `ai.test.tsx`: summary shows its data | ✅ Pass |
 | FR-16 | AI Q&A from system data only | US-15, US-16 | `questionInterpreter.ts`, `insightContext.ts`, `suggestions.ts`, providers | `ai`: 9 interpreter tests (intents, time windows, products, synonyms, follow-ups), row selection per intent, suggestions; `ai.api`: run-out-soon, category filter, off-topic declined, product lookup, follow-up context, LLM fallback; `ai.test.tsx` | ✅ Pass |
 | FR-17 | "Review before acting" label | US-14, US-15 | `AI_DISCLAIMER`, `AiInsightsPage.tsx` | `ai.api`: disclaimer present; `ai.test.tsx`: notice always shown | ✅ Pass |
 | FR-18 | Region filter | US-20 | `region` param on inventory, export, KPIs, trends, transfers, POs, analytics; region picker in the top bar (v1.4) | `inventory.api`: rows limited to the region, intersected with `locationId`, bad region 400, Manager sees nothing outside their region; `dashboard.api`: KPIs and trends match the inventory API; `transfers.api`, `purchaseOrders.api`, `analytics.api`: region filter; `layout.test`: picker filters locations, hidden from Managers | ✅ Pass |
-| FR-19 | Custom date range | US-20 | 30/60/90-day windows; `days` (7–180) on trends (v1.4) | `products.api`: shorter window works; `dashboard.api`: `?days=` range checked | 🟡 Partial (no free date picker) |
-| API | Documented contract (OpenAPI) | – | `docs/openapi.json` | `openapi.contract.test.ts` (23 tests): all 32 endpoints documented, real responses incl. errors match their schemas | ✅ Pass |
+| FR-19 | Custom date range | US-20 | `from` + `to` on trends and product movements (`utils/dateRange.ts`), `PeriodPicker` with a Custom option (v1.5) | `phase2.api`: custom range returns exactly those days, both dates required, from after to / future / too far back = 400; `PeriodPicker.test` (3): presets, custom applied, invalid range explained and not applied | ✅ Pass |
+| API | Documented contract (OpenAPI) | – | `docs/openapi.json` | `openapi.contract.test.ts` (28 tests): all 40 endpoints documented, real responses incl. errors match their schemas | ✅ Pass |
 
 ### 2.1 Features added in v1.4
 
@@ -91,29 +95,40 @@ reconciliation, not an automated test.
 | Region filter | v1.4 | see FR-18 | see FR-18 | ✅ Pass |
 | Excel export | v1.4 | see FR-12 | see FR-12 | ✅ Pass |
 
-**Coverage result:** every built requirement (FR-01 to FR-13, FR-15 to FR-18, RBAC) and every v1.4
+### 2.2 Features added in v1.5 (Phase 2)
+
+| Feature | Story | Implemented in | Verified by | Result |
+|---|---|---|---|---|
+| FR-29, FR-30 ERP/WMS data sync and Data sync page (NFR-02) | US-29 | `services/sync/`, `routes/sync.ts`, `pages/sync`, scheduled in `index.ts` | `sync.api` (10): good rows loaded with stock and alerts, bad rows rejected with the reason and raw row, re-run skips loaded references, failure logged with the error and the next run continues from the last good cursor, simulated feed, 409 while switched off, Manager 403, HTTP source retries 503/429 with back-off and honours `Retry-After`, gives up on a 401; `sync.test` (3 page tests) | ✅ Pass |
+| FR-31 Stale-data banner | US-30 | `components/layout/StaleDataBanner.tsx`, `/status/freshness` sync fields | `sync.api`: freshness reports the last successful sync, no banner while the sync is off; `sync.test` (3): banner with the time and link for Planners, no link for Managers, hidden when fresh or off; stale banner checked in the browser with a 2-minute threshold | ✅ Pass |
+| Stockout rate KPI (KPI dictionary) | US-03 | `kpiCalculations.stockoutRate`, `dashboardService.getKpis` | `phase2.api`: rate = out-of-stock ÷ stocked positions, matches the inventory API; `DashboardPage.test`: 7th card | ✅ Pass |
+| FR-32 Demand forecast and suggested levels | US-31 | `services/forecast.ts`, `forecastService.ts`, `ForecastChart.tsx`, product page | `forecast` (6): level and weekday pattern (zero error on a perfect pattern), reorder point and max stock maths in packs of 5, no sales = no suggestion, every location gets 28 days of actuals + 28 ahead, Manager scope and 404, apply = Manager 403 / Planner writes the levels + audit row; Apply checked in the browser | ✅ Pass |
+| FR-33, FR-34 Health check and production setup (PostgreSQL, Docker) | – | `prisma/postgres/`, `Dockerfile`, `docker-compose.yml`, `deploy/`, `GET /api/health` | All 262 server tests on PostgreSQL 16.6; seed gives identical figures; production build served from PostgreSQL; `phase2.api`: health 200 with version and database `ok`. Docker images not run (Docker not installed on the test machine) | ✅ Pass (Docker: not run) |
+
+**Coverage result:** every requirement (FR-01 to FR-19, RBAC), every v1.4 feature and every v1.5
 feature has at least one automated test. No built requirement relies on manual testing alone.
 
 ## 3. Non-functional requirement (NFR) results
 
 Performance was measured on 17 Dec 2026 on the v1.4 seeded database (2,253 stock lines, 2,14,034 movements),
-calling each endpoint 7 times and taking the median (maximum in brackets).
+calling each endpoint 7 times and taking the median (maximum in brackets). The v1.5 reads were timed the
+same way on 18 Dec 2026 as service calls on the same data.
 
 | NFR | Target | Measured / evidence | Result |
 |---|---|---|---|
 | NFR-01 Data freshness | Current data on load; manual refresh; "updated X ago" | Client cache 30 s; alerts re-evaluated every 5 min and at start-up; "Data updated N min ago" on Home and in the top bar, amber when older than 24 h (`GET /status/freshness`, v1.4) | ✅ Met |
-| NFR-02 Source refresh SLA | Synced every [15] min | No external source in this phase | ⏭ N/A |
+| NFR-02 Source refresh SLA | Synced every [15] min | ERP/WMS sync every `SYNC_INTERVAL_MINUTES` (default 15) with run history; amber banner on every page after `SYNC_STALE_AFTER_MINUTES` (30) without a success (v1.5). A simulated run of 12 rows took 0.8–1.3 s. Not yet run against the real ERP (risk R-01) | ✅ Met |
 | NFR-03 First load | Login loads quickly | Small initial bundle; every page, including the v1.4 pages, loads on demand (code-split) | ✅ Met |
-| NFR-04 API performance | Inventory < 200 ms; KPIs < 1.5 s | Inventory list **85 ms** (94); KPIs **0.22 s** (0.25); trends **0.22 s** (0.24); alerts 39 ms; product 9 ms; CSV export 88 ms; transfer suggestions 97 ms; PO draft 102 ms; ageing 134 ms; AI answer (offline) 78 ms. Two covering indexes on stock movements keep these within target ([D-15](DECISIONS.md#d-15-covering-indexes-for-movement-totals)) | ✅ Met |
+| NFR-04 API performance | Inventory < 200 ms; KPIs < 1.5 s | Inventory list **85 ms** (94); KPIs **0.22 s** (0.25); trends **0.22 s** (0.24); alerts 39 ms; product 9 ms; CSV export 88 ms; transfer suggestions 97 ms; PO draft 102 ms; ageing 134 ms; AI answer (offline) 78 ms; v1.5: product forecast **34 ms** (37), backorders 4 ms, custom-range trend 0.21 s. Two covering indexes on stock movements keep these within target ([D-15](DECISIONS.md#d-15-covering-indexes-for-movement-totals)) | ✅ Met |
 | NFR-05 Authentication | Hashed passwords; signed, expiring tokens; generic errors | bcrypt; JWT HS256 in an httpOnly, SameSite=Strict cookie (8 h), token not stored in the browser (v1.4); `auth.api` tests (expired/foreign token, same message, cookie flags, logout) | ✅ Met |
-| NFR-06 Authorisation | Role + location checks on every request | Server-side scoping; RBAC tests in 4 files | ✅ Met |
+| NFR-06 Authorisation | Role + location checks on every request | Server-side scoping; RBAC tests in 7 files (incl. sync, backorders, forecast) | ✅ Met |
 | NFR-07 Input validation | All input validated; one error shape | Zod on every route; `Error` schema checked by contract test | ✅ Met |
 | NFR-08 AI abuse/cost | Per-user AI rate limit | 20 requests/min, `429` + `Retry-After` | ✅ Met |
-| NFR-09 Audit logging | Who changed which alert, when | `AuditLog` table (v1.4): user, role, action, time and a readable summary for sign-ins, alert acknowledge/resolve, transfers, imports, exports and notifications; `audit.api` tests | ✅ Met |
+| NFR-09 Audit logging | Who changed which alert, when | `AuditLog` table (v1.4): user, role, action, time and a readable summary for sign-ins, alert acknowledge/resolve, transfers, imports, exports and notifications; v1.5 adds sync runs, fulfilled backorders and applied forecasts; `audit.api` tests | ✅ Met |
 | NFR-10 Accessibility | WCAG 2.2 AA | axe: 0 violations on every page, including the six v1.4 pages (checked inside each page test); runs in `npm test` | ✅ Met |
 | NFR-11 Responsiveness | Desktop, tablet, phone | Checked at 1440, 1100, 768 and 375 px | ✅ Met |
 | NFR-12 AI reliability | Works with no key; falls back if LLM fails | `ai.api` fallback test; `createProvider` tests | ✅ Met |
-| NFR-13 Maintainability | Typed, tested, documented | Strict TypeScript; 316 tests; OpenAPI (32 endpoints) + this report | ✅ Met |
+| NFR-13 Maintainability | Typed, tested, documented | Strict TypeScript; 368 tests; OpenAPI (40 endpoints) + this report; [DEPLOYMENT.md](DEPLOYMENT.md) | ✅ Met |
 
 ## 4. Defects
 
@@ -124,8 +139,9 @@ for capitalised emails). The open item, BUG-11, is an environment limit, not a c
 ## 5. How to reproduce
 
 ```powershell
-npm test                                  # all 316 tests (server + client)
+npm test                                  # all 368 tests (server + client)
 npm run test -w server -- openapi         # only the API contract test
+# server tests on PostgreSQL: see DEPLOYMENT.md §9 (TEST_DATABASE_URL)
 ```
 
 Reconciliation SQL: deliverable 06 §3.1. Re-run it after reseeding. Since 17 Dec 2026 the seed gives the same figures whatever day it runs (only the dates move forward).

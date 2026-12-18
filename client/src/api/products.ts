@@ -16,11 +16,18 @@ export function useProduct(productId: number, locationId?: number) {
   });
 }
 
-export function useProductMovements(productId: number, locationId: number | undefined, days: number) {
+/** A chart period: the last N days, or a custom from/to range (Phase 2). */
+export type Period = number | { from: string; to: string };
+
+export function periodQuery(period: Period): { days?: number; from?: string; to?: string } {
+  return typeof period === 'number' ? { days: period } : { from: period.from, to: period.to };
+}
+
+export function useProductMovements(productId: number, locationId: number | undefined, period: Period) {
   return useQuery({
-    queryKey: ['product', productId, locationId ?? 'all', 'movements', days],
+    queryKey: ['product', productId, locationId ?? 'all', 'movements', period],
     queryFn: ({ signal }) =>
-      apiFetch<ProductMovements>(`/products/${productId}/movements`, { query: { locationId, days }, signal }),
+      apiFetch<ProductMovements>(`/products/${productId}/movements`, { query: { locationId, ...periodQuery(period) }, signal }),
     enabled: Number.isInteger(productId) && productId > 0,
     placeholderData: keepPreviousData,
   });

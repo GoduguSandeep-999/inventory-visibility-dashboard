@@ -221,14 +221,14 @@ const I = {
   [[0.55, 1.0, C.background1], [0.55, 1.55, C.background1], [0.55, 0.75, C.accent2], [0.55, 1.95, C.background1]].forEach(([bw, bh, col], i) => {
     s.addShape(S.ROUNDED_RECTANGLE, { x: 10.2 + i * 0.52, y: 3.45 - bh, w: 0.32, h: bh, rectRadius: 0.08, fill: { color: col }, line: { type: 'none' }, objectName: `Logo bar ${i + 1}` });
   });
-  const titleStats = [['18', 'locations in one view'], ['2,253', 'stock positions tracked'], ['316', 'automated tests passing'], ['0%', 'variance vs database']];
+  const titleStats = [['18', 'locations in one view'], ['2,253', 'stock positions tracked'], ['368', 'automated tests passing'], ['0%', 'variance vs database']];
   titleStats.forEach(([big, label], i) => {
     const x = 0.8 + i * 3.0;
     s.addShape(S.ROUNDED_RECTANGLE, { x, y: 5.45, w: 2.75, h: 1.25, rectRadius: 0.12, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: `Stat chip ${i + 1}` });
     text(s, big, { x: x + 0.25, y: 5.58, w: 2.3, h: 0.6, fontSize: 30, bold: true, color: C.background1 });
     text(s, label, { x: x + 0.25, y: 6.18, w: 2.4, h: 0.35, fontSize: 13, color: C.background2 });
   });
-  s.addNotes('Good [morning]. This is a complete walkthrough of my internship project, from the business problem to the code, the data, the AI and how it was tested. I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, act on them with one-click transfers and draft purchase orders, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: eighteen locations in one view, 2,253 stock positions, 316 automated tests, and dashboard numbers that match the database exactly.');
+  s.addNotes('Good [morning]. This is a complete walkthrough of my internship project, from the business problem to the code, the data, the AI and how it was tested. I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, act on them with one-click transfers and draft purchase orders, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: eighteen locations in one view, 2,253 stock positions, 368 automated tests, and dashboard numbers that match the database exactly.');
 
   // ================= Agenda =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -278,16 +278,24 @@ const I = {
   s.addText('Goals, scope and how success is measured', { placeholder: 'title' });
   const scopeCols = [
     ['In scope (delivered)', I.check, HEX.accent3, ['One view across 18 locations and 5 regions', 'Automatic alerts, sent by email or chat', 'Three roles with server-enforced access', 'AI summary and Q&A grounded in data', 'Transfers, PO drafts, Excel/PDF, import']],
-    ['Out of scope (Phase 2)', I.ban, MUTED, ['Live ERP / WMS data feed', 'Sending orders to suppliers (drafts only)', 'Production deployment (HTTPS, PostgreSQL)', 'Demand forecasting']],
+    ['Phase 2 (v1.5) and what is still open', I.ban, MUTED, [
+      ['ERP / WMS data sync, off by default', I.check, HEX.accent3],
+      ['Backorders and a 28-day demand forecast', I.check, HEX.accent3],
+      ['PostgreSQL 16 and a Docker Compose setup', I.check, HEX.accent3],
+      ['Open: real ERP feed, Docker run, a server', I.ban, MUTED],
+      ['Out of scope: sending orders to suppliers', I.ban, MUTED],
+    ]],
   ];
   for (const [i, [head, ic, hex, items]] of scopeCols.entries()) {
     const x = 0.6 + i * 6.2;
     card(s, x, 1.5, 5.95, 3.55, { name: `${head} card` });
     text(s, head, { x: x + 0.3, y: 1.7, w: 5.3, h: 0.45, fontSize: 20, bold: true, color: C.text2 });
-    for (const [j, item] of items.entries()) {
+    for (const [j, entry] of items.entries()) {
       const y = 2.3 + j * 0.52;
-      s.addImage({ data: await icon(ic, hex), x: x + 0.32, y: y + 0.05, w: 0.32, h: 0.32, altText: head, objectName: 'Scope icon' });
-      text(s, item, { x: x + 0.8, y, w: 4.9, h: 0.42, fontSize: 15, valign: 'middle', color: i === 1 ? MUTED : C.text1 });
+      // An entry is a label, or [label, icon, colour] when one list mixes done and open items.
+      const [item, eic, ehex] = Array.isArray(entry) ? entry : [entry, ic, hex];
+      s.addImage({ data: await icon(eic, ehex), x: x + 0.32, y: y + 0.05, w: 0.32, h: 0.32, altText: head, objectName: 'Scope icon' });
+      text(s, item, { x: x + 0.8, y, w: 4.9, h: 0.42, fontSize: 15, valign: 'middle', color: ehex === MUTED ? MUTED : C.text1 });
     }
   }
   text(s, 'SUCCESS CRITERIA', { x: 0.6, y: 5.28, w: 6, h: 0.32, fontSize: 13, bold: true, color: C.accent2, charSpacing: 2 });
@@ -303,7 +311,7 @@ const I = {
     s.addImage({ data: await icon(ic, HEX.accent1), x: x + 0.2, y: 5.97, w: 0.42, h: 0.42, altText: label, objectName: 'Criterion icon' });
     text(s, label, { x: x + 0.78, y: 5.7, w: 1.95, h: 0.95, fontSize: 13, bold: true, valign: 'middle' });
   }
-  s.addNotes('The goals were agreed at the start in the project charter. In scope: one view across eighteen locations, automatic alerts, three roles enforced by the server, an AI assistant grounded in our data, and CSV export. Version 1.4 went further: one-click transfers, draft purchase orders, Excel and PDF output, stock import, email or chat notifications and a region filter. Still out of scope for this phase: a live ERP feed, actually sending orders to suppliers, production deployment with HTTPS and PostgreSQL, and forecasting. Success was defined in measurable terms: dashboard numbers must match the database exactly, the app must be accessible, the AI must never invent numbers, and a new developer must be able to run it in three commands.');
+  s.addNotes('The goals were agreed at the start in the project charter. In scope: one view across eighteen locations, automatic alerts, three roles enforced by the server, an AI assistant grounded in our data, and CSV export. Version 1.4 went further: one-click transfers, draft purchase orders, Excel and PDF output, stock import, email or chat notifications and a region filter. Release 1.5 then delivered Phase 2: an ERP and WMS data sync that is off by default, backorders, a 28-day demand forecast, PostgreSQL and a Docker Compose setup. Still open: the sync has only been tested against a simulated feed, not the real ERP; the Docker stack has not been run yet and there is no production server; and sending orders to suppliers stays out of scope, the app only drafts them. Success was defined in measurable terms: dashboard numbers must match the database exactly, the app must be accessible, the AI must never invent numbers, and a new developer must be able to run it in three commands.');
 
   // ================= 3. Users =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -337,12 +345,12 @@ const I = {
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
   s.addText('Six capability areas, from seeing to acting', { placeholder: 'title' });
   const feats = [
-    [I.dashboard, C.accent1, 'Home', 'KPIs, "Needs action today", 30/60/90-day trend, stock ageing and regions'],
-    [I.boxes, C.accent6, 'Inventory and product', 'Filter by region, export to CSV or Excel; days of cover and reorder per item'],
-    [I.cart, C.accent1, 'Transfers and POs', 'One-click transfers from surplus to shortage; PO drafts by supplier for the rest'],
+    [I.dashboard, C.accent1, 'Home', '7 KPIs, "Needs action today", any date range, stock ageing and regions'],
+    [I.boxes, C.accent6, 'Inventory and product', 'Filter and export; days of cover, reorder and a 28-day demand forecast'],
+    [I.cart, C.accent1, 'Transfers and POs', 'One-click transfers, PO drafts by supplier, and backorders filled oldest first'],
     [I.bell, C.accent4, 'Alerts and notifications', 'Automatic alerts by severity; high ones by email, chat or in-app outbox'],
     [I.sparkles, C.accent2, 'AI Insights', 'Plain-English summary and Q&A that always shows the data used'],
-    [I.shield, C.accent3, 'Admin and access', 'Roles, cookie sign-in, Import stock, Activity log, Reports and PDF'],
+    [I.shield, C.accent3, 'Admin and access', 'Roles, Import stock, ERP / WMS data sync, Activity log, Reports and PDF'],
   ];
   for (const [i, [ic, col, name, desc]] of feats.entries()) {
     const x = 0.6 + (i % 3) * 4.125;
@@ -352,7 +360,7 @@ const I = {
     text(s, name, { x: x + 1.3, y: y + 0.3, w: 2.45, h: 0.8, fontSize: 19, bold: true, color: C.text2, valign: 'middle' });
     text(s, desc, { x: x + 0.3, y: y + 1.3, w: 3.35, h: 0.9, fontSize: 14, color: MUTED });
   }
-  s.addNotes('Here is what I built, in six areas. Home, where the logo always takes you, shows the KPIs and a "Needs action today" panel with suggested transfers, reorders to place and high-severity alerts, plus a 30, 60 or 90-day value trend, stock ageing and a regions summary. The inventory explorer filters by region and exports any view to CSV or Excel; the product drill-down tells you how many days stock will last and how much to reorder. Version 1.4 turns alerts into action: the Transfers page suggests moving surplus stock to where it is short and approves it in one click, and Purchase orders drafts orders by supplier for whatever transfers cannot cover. Alerts are created automatically, and new high-severity ones can go out by email or chat webhook, or wait in an in-app outbox. The AI Insights assistant answers in plain English. Finally, the Admin pages: import stock counts from CSV or Excel, an activity log of who did what, a printable one-page report, and secure cookie sign-in with role-based access across all of it.');
+  s.addNotes('Here is what I built, in six areas. Home, where the logo always takes you, shows the KPIs and a "Needs action today" panel with suggested transfers, reorders to place and high-severity alerts, plus a 30, 60 or 90-day value trend, stock ageing and a regions summary. The inventory explorer filters by region and exports any view to CSV or Excel; the product drill-down tells you how many days stock will last and how much to reorder. Version 1.4 turns alerts into action: the Transfers page suggests moving surplus stock to where it is short and approves it in one click, and Purchase orders drafts orders by supplier for whatever transfers cannot cover. Alerts are created automatically, and new high-severity ones can go out by email or chat webhook, or wait in an in-app outbox. The AI Insights assistant answers in plain English. Finally, the Admin pages: import stock counts from CSV or Excel, an activity log of who did what, a printable one-page report, and secure cookie sign-in with role-based access across all of it. Version 1.5 completed Phase 2: a stockout-rate KPI and custom date ranges on Home, backorders, a demand forecast with suggested reorder points on the product page, and an ERP and WMS data sync under Admin.');
 
   // ================= 5. Product tour =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -371,7 +379,7 @@ const I = {
     s.addShape(S.ROUNDED_RECTANGLE, { x: x + 0.15, y: y + h - 0.55, w: pw, h: 0.4, rectRadius: 0.1, fill: { color: C.text2 }, line: { type: 'none' }, objectName: `${label} label` });
     text(s, label, { x: x + 0.15, y: y + h - 0.55, w: pw, h: 0.4, fontSize: 12, bold: true, color: C.background1, align: 'center', valign: 'middle' });
   }
-  s.addNotes('These are the real screens. Home on the left shows the six KPIs, the "Needs action today" panel, the value trend with its 30, 60 and 90-day switch, and the at-risk list. Top right is the new Transfers page: each suggestion says why, and one click approves it. Bottom right is AI Insights. I will show all of these live in a moment; these screenshots are also my backup if the demo network fails.');
+  s.addNotes('These are the real screens. Home on the left shows the KPI cards, the "Needs action today" panel, the value trend with its 30, 60 and 90-day switch, and the at-risk list. Top right is the new Transfers page: each suggestion says why, and one click approves it. Bottom right is AI Insights. I will show all of these live in a moment; these screenshots are also my backup if the demo network fails.');
 
   // ================= More screens =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -385,7 +393,7 @@ const I = {
   await sharp(`${SHOTS}/mobile-dashboard.png`).extract({ left: 0, top: 0, width: 780, height: 1560 }).toFile(mobCrop);
   const screens = [
     [invCrop, 0.6, 1.55, 4.6, 2.875, 'Inventory explorer', 'Filter by region, location, category, status; export CSV or Excel; filters live in the web address, so a view can be bookmarked'],
-    [prodCrop, 5.5, 1.55, 4.6, 2.875, 'Product drill-down', 'Stock at every location, days of cover, suggested reorder and 90 days of movements'],
+    [prodCrop, 5.5, 1.55, 4.6, 2.875, 'Product drill-down', 'Stock at every location, days of cover, reorder, a 28-day forecast and movements'],
     [mobCrop, 10.95, 1.55, 1.6, 3.2, 'Phone', 'Responsive layout; the sidebar becomes a menu'],
   ];
   for (const [file, x, y, w, h, label, desc] of screens) {
@@ -397,7 +405,7 @@ const I = {
     text(s, label, { x: tx, y: 4.95, w: tw, h: 0.4, fontSize: 17, bold: true, color: C.text2 });
     text(s, desc, { x: tx, y: 5.37, w: tw, h: 1.1, fontSize: 13, color: MUTED });
   }
-  s.addNotes('Two more key screens. The inventory explorer lets you filter by region, location, category and status, sort any column and export to CSV or Excel; because the filters live in the web address, a planner can bookmark "low stock in Mumbai" or send it to a colleague. The product page shows one product everywhere: stock per location, how many days it will last, how much to reorder and its 90-day movement history. Everything also works on a phone.');
+  s.addNotes('Two more key screens. The inventory explorer lets you filter by region, location, category and status, sort any column and export to CSV or Excel; because the filters live in the web address, a planner can bookmark "low stock in Mumbai" or send it to a colleague. The product page shows one product everywhere: stock per location, how many days it will last, how much to reorder and its 90-day movement history, and since version 1.5 a 28-day demand forecast with suggested reorder points that a planner can apply. Everything also works on a phone.');
 
   // ================= 6. Live demo =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -435,7 +443,7 @@ const I = {
   const stack = [
     [I.monitor, C.accent1, 'Frontend', ['React 18', 'TypeScript', 'Vite', 'Tailwind CSS', 'TanStack Query', 'React Router', 'Recharts']],
     [I.server, C.accent6, 'Backend', ['Node.js 20+', 'Express', 'Zod validation', 'JWT in a cookie', 'bcrypt passwords', 'exceljs (Excel)', 'nodemailer (email)']],
-    [I.database, C.accent3, 'Data', ['SQLite', 'Prisma ORM', 'Migrations', 'Seeded 90-day simulation']],
+    [I.database, C.accent3, 'Data', ['SQLite (development)', 'PostgreSQL 16 (production)', 'Prisma ORM', 'Migrations', 'Seeded 90-day simulation']],
     [I.sparkles, C.accent2, 'AI', ['Offline assistant', 'Claude (Anthropic SDK)', 'Automatic fallback']],
     [I.test, C.accent5, 'Quality', ['Vitest', 'Supertest', 'Testing Library', 'axe-core', 'Prettier', 'Playwright screenshots']],
   ];
@@ -448,7 +456,7 @@ const I = {
   }
   card(s, 0.6, 6.05, 12.15, 0.65, { fill: C.accent1, transparency: 90, noLine: true, noShadow: true, name: 'Why box' });
   text(s, [{ text: 'Why these: ', options: { bold: true, color: C.text2 } }, { text: 'TypeScript on both sides, no paid service needed to run it, and widely used tools the next developer already knows.' }], { x: 0.85, y: 6.05, w: 11.7, h: 0.65, fontSize: 14, valign: 'middle' });
-  s.addNotes('The stack is deliberately mainstream. The front end is React with TypeScript, built with Vite and styled with Tailwind; TanStack Query handles loading and caching data and Recharts draws the charts. The back end is Node and Express, with Zod validating every input and a JWT for sign-in, held in a secure httpOnly cookie since version 1.4; exceljs reads and writes Excel files and nodemailer sends alert emails. Data lives in SQLite through Prisma, which also manages the schema. The AI has a built-in offline writer and an optional Claude provider. Quality tools are Vitest, Supertest, Testing Library and axe for accessibility. Everything is free and TypeScript end to end.');
+  s.addNotes('The stack is deliberately mainstream. The front end is React with TypeScript, built with Vite and styled with Tailwind; TanStack Query handles loading and caching data and Recharts draws the charts. The back end is Node and Express, with Zod validating every input and a JWT for sign-in, held in a secure httpOnly cookie since version 1.4; exceljs reads and writes Excel files and nodemailer sends alert emails. Data lives in SQLite during development and, since version 1.5, in PostgreSQL 16 in production, both through Prisma, which also manages the schema; production runs in Docker Compose behind Caddy for HTTPS. The AI has a built-in offline writer and an optional Claude provider. Quality tools are Vitest, Supertest, Testing Library and axe for accessibility. Everything is free and TypeScript end to end.');
 
   // ================= Code layout =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -465,6 +473,7 @@ const I = {
     ['│  └─ src/routes/', 'HTTP + validation'],
     ['│  └─ src/services/', 'business logic + AI'],
     ['│  └─ tests/', 'unit + API tests'],
+    ['├─ deploy/', 'Caddy, nightly backups'],
     ['├─ docs/', 'architecture, API, deliverables'],
     ['└─ scripts/', 'setup, screenshots'],
   ];
@@ -474,7 +483,7 @@ const I = {
   ]).flat(), { x: 0.9, y: 1.7, w: 5.85, h: 4.8, fontSize: 14, fontFace: 'Consolas', lineSpacingMultiple: 1.4, valign: 'middle' });
   const principles = [
     [I.route, C.accent1, 'Routes stay thin', 'Each route validates input with Zod, checks the role, then calls one service.'],
-    [I.cog, C.accent6, 'Services hold the logic', 'Stock rules, KPIs, alerts, transfers, POs, import and AI live here, unit-tested.'],
+    [I.cog, C.accent6, 'Services hold the logic', 'Stock rules, KPIs, alerts, transfers, sync, forecast and AI live here, unit-tested.'],
     [I.target, C.accent2, 'One source of truth', 'One stock-rules module feeds Home, alerts, transfers and AI, so they never disagree.'],
   ];
   for (const [i, [ic, col, head, desc]] of principles.entries()) {
@@ -484,7 +493,7 @@ const I = {
     text(s, head, { x: 8.4, y: y + 0.22, w: 4.2, h: 0.42, fontSize: 18, bold: true, color: C.text2 });
     text(s, desc, { x: 8.4, y: y + 0.66, w: 4.2, h: 0.8, fontSize: 14, color: MUTED });
   }
-  s.addNotes('The code is one repository with two apps, the client and the server, run together with npm workspaces. On the server there are clear layers: routes only handle HTTP, validate the input and check the role; services hold all the business logic; Prisma talks to the database. The most important design decision is a single stock-rules module: the dashboard, the alerts and the AI all use it, so they can never disagree about whether an item is low. Version 1.4 added services in the same style for transfers, purchase-order drafts, stock import, notifications, the activity log and the ageing and regions analytics.');
+  s.addNotes('The code is one repository with two apps, the client and the server, run together with npm workspaces. On the server there are clear layers: routes only handle HTTP, validate the input and check the role; services hold all the business logic; Prisma talks to the database. The most important design decision is a single stock-rules module: the dashboard, the alerts and the AI all use it, so they can never disagree about whether an item is low. Version 1.4 added services in the same style for transfers, purchase-order drafts, stock import, notifications, the activity log and the ageing and regions analytics, and version 1.5 added the data sync, backorders and the forecast. The deploy folder holds the Caddy and backup set-up for the Docker Compose stack.');
 
   // ================= 7. How it works =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -492,8 +501,8 @@ const I = {
   const layers = [
     [I.monitor, C.accent1, 'Browser', 'React app; pages load on demand', 0.6, 2.75],
     [I.server, C.accent1, 'API', 'Express: login, validation, role checks', 3.75, 2.9],
-    [I.cog, C.accent6, 'Services', 'KPIs, alerts, transfers, POs', 7.1, 2.75],
-    [I.database, C.accent3, 'Database', 'SQLite via Prisma, 8 tables', 10.2, 2.55],
+    [I.cog, C.accent6, 'Services', 'KPIs, alerts, transfers, sync, forecast', 7.1, 2.75],
+    [I.database, C.accent3, 'Database', 'PostgreSQL or SQLite, 11 tables', 10.2, 2.55],
   ];
   for (const [ic, col, name, sub, x, w] of layers) {
     card(s, x, 1.65, w, 1.35, { name: `${name} box` });
@@ -523,14 +532,14 @@ const I = {
   }
   arrow(s, 6.68, 5.3, 0.39, -0.08, MUTED, 'AI to offline');
   arrow(s, 6.68, 5.55, 0.39, 0.45, MUTED, 'AI to Claude');
-  const chips = [[I.link, '32 API endpoints'], [I.key, 'httpOnly cookie + roles'], [I.zap, '86 kB first load']];
+  const chips = [[I.link, '40 API endpoints'], [I.key, 'httpOnly cookie + roles'], [I.zap, '86 kB first load']];
   for (const [i, [ic, label]] of chips.entries()) {
     const y = 3.6 + i * 0.95;
     card(s, 10.2, y, 2.55, 0.75, { name: `Fact chip ${i + 1}` });
     s.addImage({ data: await icon(ic, HEX.accent1), x: 10.38, y: y + 0.17, w: 0.4, h: 0.4, altText: label, objectName: 'Chip icon' });
     text(s, label, { x: 10.9, y, w: 1.8, h: 0.75, fontSize: 14, bold: true, valign: 'middle' });
   }
-  s.addNotes('The architecture is four simple layers. The browser runs a React app; it talks to an Express API that checks who you are, validates every input and applies the role rules; the API calls services where all the business logic lives (stock rules, KPIs, alerts, and since version 1.4 transfers, purchase-order drafts, import, notifications and the activity log); and the services read a SQLite database of eight tables through Prisma, including the new AuditLog and Notification tables. Sign-in now uses a secure httpOnly cookie, so the browser never stores the token. A scheduled job re-checks every item every five minutes to create or close alerts, and new high-severity alerts are sent as notifications. The AI service sits beside the API: it first picks the facts from the same services, then asks a writer, either the free offline assistant or Claude, to put them into words.');
+  s.addNotes('The architecture is four simple layers. The browser runs a React app; it talks to an Express API that checks who you are, validates every input and applies the role rules; the API calls services where all the business logic lives (stock rules, KPIs, alerts, and since version 1.4 transfers, purchase-order drafts, import, notifications and the activity log); and the services read a database of eleven tables through Prisma: SQLite for development and PostgreSQL 16 in production. Version 1.4 added the AuditLog and Notification tables, and version 1.5 three more for the data sync and backorders. Sign-in now uses a secure httpOnly cookie, so the browser never stores the token. A scheduled job re-checks every item every five minutes to create or close alerts, and new high-severity alerts are sent as notifications. When it is switched on, a second job loads stock movements from the ERP or WMS every fifteen minutes. The AI service sits beside the API: it first picks the facts from the same services, then asks a writer, either the free offline assistant or Claude, to put them into words.');
 
   // ================= Security =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -570,7 +579,7 @@ const I = {
 
   // ================= Data model =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
-  s.addText('Data model: eight tables, one clear chain', { placeholder: 'title' });
+  s.addText('Data model: eleven tables, one clear chain', { placeholder: 'title' });
   const BW = 3.65, BH = 1.95;
   const colX = [0.6, 4.85, 9.1];
   const rowY = [1.45, 3.75];
@@ -597,18 +606,22 @@ const I = {
   link(6.675, 3.4, 0, 0.35, 'Location to InventoryItem');
   link(4.25, 4.725, 0.6, 0, 'Location to StockMovement');
   link(8.5, 4.725, 0.6, 0, 'Location to User');
-  // New in v1.4: two supporting tables
+  // Supporting tables: two added in v1.4, three in v1.5
   const newTables = [
-    [I.listChecks, C.accent1, 'AuditLog', 'who did what, when: sign-ins, alerts, transfers, imports, exports'],
-    [I.bell, C.accent2, 'Notification', 'new high alerts sent by email or webhook, or kept in the outbox'],
+    [I.listChecks, C.accent1, 'v1.4', 'AuditLog · Notification', 'activity log; alert messages sent or kept in the outbox'],
+    [I.refresh, C.accent6, 'v1.5', 'Backorder · SyncRun · SyncRejection', 'orders waiting for stock; sync history; refused rows'],
   ];
-  for (const [i, [ic, col, name, desc]] of newTables.entries()) {
+  for (const [i, [ic, col, rel, name, desc]] of newTables.entries()) {
     const x = 0.6 + i * 6.2;
-    card(s, x, 5.95, 5.95, 0.75, { name: `${name} table` });
+    card(s, x, 5.95, 5.95, 0.75, { name: `${rel} tables` });
     await iconCircle(s, ic, x + 0.2, 6.08, 0.5, col, 'FFFFFF', name);
-    text(s, [{ text: name + '  ', options: { bold: true, color: C.text2, fontSize: 15 } }, { text: desc, options: { color: MUTED } }], { x: x + 0.85, y: 5.95, w: 4.95, h: 0.75, fontSize: 12, valign: 'middle' });
+    text(s, [
+      { text: rel + '  ', options: { bold: true, color: col, fontSize: 13 } },
+      { text: name, options: { bold: true, color: C.text2, fontSize: 14, breakLine: true } },
+      { text: desc, options: { color: MUTED } },
+    ], { x: x + 0.85, y: 5.95, w: 4.95, h: 0.75, fontSize: 12, valign: 'middle' });
   }
-  s.addNotes('The data model has eight tables. Products and locations are the reference data. InventoryItem joins them: one row for each product a location stocks. The 5 warehouses stock all 180 products and each of the 13 stores carries its own range of 79 to 150, so there are 2,253 rows, holding on-hand, reserved, the reorder point and the maximum. Every change in stock is a StockMovement with a signed quantity, positive for stock in and negative for stock out, which lets me rebuild the stock level on any past day for the trend charts; approved transfers and stock imports are written as movements too, with TRF- and IMP- references. Alerts hang off an inventory item, and users carry a role, with store managers tied to one location. Version 1.4 added two supporting tables: AuditLog, the activity log of who did what and when, and Notification, which records every alert message sent by email or webhook or kept in the in-app outbox.');
+  s.addNotes('The data model has eleven tables. Products and locations are the reference data. InventoryItem joins them: one row for each product a location stocks. The 5 warehouses stock all 180 products and each of the 13 stores carries its own range of 79 to 150, so there are 2,253 rows, holding on-hand, reserved, the reorder point and the maximum. Every change in stock is a StockMovement with a signed quantity, positive for stock in and negative for stock out, which lets me rebuild the stock level on any past day for the trend charts; approved transfers and stock imports are written as movements too, with TRF- and IMP- references. Alerts hang off an inventory item, and users carry a role, with store managers tied to one location. Version 1.4 added two supporting tables: AuditLog, the activity log of who did what and when, and Notification, which records every alert message sent by email or webhook or kept in the in-app outbox. Version 1.5 added three more: Backorder, for customer orders waiting for stock, and SyncRun and SyncRejection, which record every ERP or WMS sync run and every row it refused, with the reason.');
 
   // ================= Simulated data =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -685,7 +698,7 @@ const I = {
 
   // ================= KPIs and alerts =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
-  s.addText('Six KPIs and an alert lifecycle that runs itself', { placeholder: 'title' });
+  s.addText('Seven KPIs and an alert lifecycle that runs itself', { placeholder: 'title' });
   card(s, 0.6, 1.5, 5.95, 5.2, { name: 'KPI card' });
   text(s, 'Home KPIs (each vs 30 days ago)', { x: 0.9, y: 1.7, w: 5.4, h: 0.42, fontSize: 18, bold: true, color: C.text2 });
   const kpis = [
@@ -695,12 +708,13 @@ const I = {
     ['Out-of-stock items', 'nothing available to sell'],
     ['Overstock items', 'on hand above max stock'],
     ['Inventory turnover', 'cost of goods sold ÷ average stock value, per year'],
+    ['Stockout rate (v1.5)', 'out-of-stock positions ÷ stocked positions: 5.3% today'],
   ];
   for (const [i, [head, def]] of kpis.entries()) {
-    const y = 2.3 + i * 0.7;
+    const y = 2.3 + i * 0.6;
     s.addShape(S.OVAL, { x: 0.9, y: y + 0.08, w: 0.42, h: 0.42, fill: { color: C.accent1 }, line: { type: 'none' }, objectName: `KPI ${i + 1} dot` });
     text(s, String(i + 1), { x: 0.9, y: y + 0.08, w: 0.42, h: 0.42, fontSize: 13, bold: true, color: C.background1, align: 'center', valign: 'middle' });
-    text(s, [{ text: head, options: { bold: true, breakLine: true } }, { text: def, options: { color: MUTED, fontSize: 12 } }], { x: 1.5, y, w: 4.9, h: 0.65, fontSize: 14 });
+    text(s, [{ text: head, options: { bold: true, breakLine: true } }, { text: def, options: { color: MUTED, fontSize: 12 } }], { x: 1.5, y, w: 4.9, h: 0.58, fontSize: 14 });
   }
   card(s, 6.85, 1.5, 5.9, 5.2, { name: 'Alert lifecycle card' });
   text(s, 'Alert lifecycle', { x: 7.15, y: 1.7, w: 5.3, h: 0.42, fontSize: 18, bold: true, color: C.text2 });
@@ -722,7 +736,7 @@ const I = {
     s.addImage({ data: await icon(ic, HEX.accent1), x: 7.15, y: y + 0.05, w: 0.38, h: 0.38, altText: head, objectName: 'Alert fact icon' });
     text(s, [{ text: head + ': ', options: { bold: true } }, { text: desc, options: { color: MUTED } }], { x: 7.7, y, w: 4.85, h: 0.9, fontSize: 13 });
   }
-  s.addNotes('The Home page shows six KPIs, each compared with 30 days ago so you can see the direction. Most are counts from the same stock rules; stock value is on-hand times unit cost; and turnover is how many times a year we sell through our stock. Alerts manage themselves: every five minutes a job checks every item, opens alerts for new problems, updates severity, and closes alerts that are no longer true. New alerts at or above the configured severity, High by default, are sent by email or chat webhook, or kept in an in-app outbox if no channel is set up. People acknowledge an alert to say they are on it, and a planner or the ops head resolves it. After a manual resolve there is a 24-hour cooldown, so the alert does not reappear while the reorder is on its way.');
+  s.addNotes('The Home page shows seven KPIs, each compared with 30 days ago so you can see the direction. Most are counts from the same stock rules; stock value is on-hand times unit cost; turnover is how many times a year we sell through our stock; and the stockout rate, added in version 1.5, is out-of-stock positions divided by stocked positions, 5.3 percent today against 0.4 percent 30 days ago. Alerts manage themselves: every five minutes a job checks every item, opens alerts for new problems, updates severity, and closes alerts that are no longer true. New alerts at or above the configured severity, High by default, are sent by email or chat webhook, or kept in an in-app outbox if no channel is set up. People acknowledge an alert to say they are on it, and a planner or the ops head resolves it. After a manual resolve there is a 24-hour cooldown, so the alert does not reappear while the reorder is on its way.');
 
   await divider(5, 'Part five: the GenAI assistant, and how I made sure it only tells the truth about our data.');
 
@@ -799,7 +813,7 @@ const I = {
 
   // ================= API =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
-  s.addText('32 API endpoints, each with clear access rules', { placeholder: 'title' });
+  s.addText('40 API endpoints, each with clear access rules', { placeholder: 'title' });
   const api = [
     ['POST', '/auth/login', 'Sign in, set the cookie'],
     ['GET', '/auth/me', 'Restore a session'],
@@ -816,7 +830,12 @@ const I = {
     ['GET', '/ai/status', 'Active AI writer'],
     ['POST', '/ai/summary', 'Daily inventory summary'],
     ['POST', '/ai/ask', 'Answer a question'],
-    ['GET', '/health', 'Liveness check'],
+    ['GET', '/health', 'Database, version, uptime'],
+    // added in v1.5 (shaded)
+    ['GET', '/products/:id/forecast', '28-day forecast + levels', true],
+    ['POST', '/inventory/:id/apply-forecast', 'Apply suggested levels', true],
+    ['GET', '/backorders', 'Open backorders + summary', true],
+    ['POST', '/backorders/:id/fulfil', 'Fulfil a backorder now', true],
     // added in v1.4
     ['POST', '/auth/logout', 'Sign out, clear the cookie'],
     ['GET', '/inventory/export.xlsx', 'Excel of the filtered view'],
@@ -834,21 +853,29 @@ const I = {
     ['GET', '/analytics/aging', 'Stock ageing, slow movers'],
     ['GET', '/analytics/regions', 'Value and health by region'],
     ['GET', '/status/freshness', 'When data last changed'],
+    // added in v1.5 (shaded)
+    ['GET', '/sync/status', 'Sync on or off, last success', true],
+    ['GET', '/sync/runs', 'Sync run history', true],
+    ['GET', '/sync/rejections', 'Refused rows + reason', true],
+    ['POST', '/sync/run', 'Run one sync now', true],
   ];
   const methodColor = { GET: HEX.accent3, POST: HEX.accent1, PATCH: 'B45309' };
   const apiTable = (rows, heading) => [
     [hdrCell('Method'), hdrCell(heading), hdrCell('Purpose')],
-    ...rows.map(([m, p, d]) => [
-      { text: m, options: { bold: true, color: methodColor[m] } },
-      { text: p, options: { fontFace: 'Consolas', color: HEX.dk1, fontSize: 9.5 } },
-      { text: d, options: { color: HEX.dk1 } },
-    ]),
+    ...rows.map(([m, p, d, v15]) => {
+      const fill = v15 ? { fill: { color: 'FEF3C7' } } : {};
+      return [
+        { text: m, options: { bold: true, color: methodColor[m], ...fill } },
+        { text: p, options: { fontFace: 'Consolas', color: HEX.dk1, fontSize: 9, ...fill } },
+        { text: d, options: { color: HEX.dk1, ...fill } },
+      ];
+    }),
   ];
-  const tableOpts = (x) => ({ x, y: 1.4, w: 5.95, colW: [0.75, 2.6, 2.6], fontSize: 11, rowH: 0.285, border: { type: 'solid', color: BORDER, pt: 0.75 }, fill: { color: HEX.lt1 }, margin: [0, 0.08, 0, 0.08], valign: 'middle', objectName: 'API table' });
-  s.addTable(apiTable(api.slice(0, 16), 'Endpoint (core)'), tableOpts(0.6));
-  s.addTable(apiTable(api.slice(16), 'Endpoint (new in v1.4)'), tableOpts(6.8));
-  text(s, 'All under /api  ·  JSON in and out  ·  errors always { error: { code, message } }  ·  full reference in docs/API.md and docs/openapi.json', { x: 0.6, y: 6.4, w: 12.15, h: 0.35, fontSize: 12, color: MUTED, align: 'center' });
-  s.addNotes('The server exposes 32 documented endpoints, all under /api: the 16 core ones on the left and the 16 added in version 1.4 on the right, for sign-out, Excel export, transfers, purchase-order drafts, notifications, the activity log, stock import, the ageing and regions analytics and data freshness. Inventory, export, KPIs and trends also take a region filter, and trends a 30, 60 or 90-day window. Each endpoint checks the sign-in cookie and applies the location scope, so the same endpoint returns different data to a manager and to a planner. Errors always come back in one format with a code and a message, so the front end can show a helpful message. The full reference is in docs/API.md and docs/openapi.json.');
+  const tableOpts = (x) => ({ x, y: 1.35, w: 5.95, colW: [0.7, 2.7, 2.55], fontSize: 10.5, rowH: 0.24, border: { type: 'solid', color: BORDER, pt: 0.75 }, fill: { color: HEX.lt1 }, margin: [0, 0.08, 0, 0.08], valign: 'middle', objectName: 'API table' });
+  s.addTable(apiTable(api.slice(0, 20), 'Endpoint (core)'), tableOpts(0.6));
+  s.addTable(apiTable(api.slice(20), 'Endpoint (new in v1.4)'), tableOpts(6.8));
+  text(s, 'Shaded: new in v1.5  ·  all under /api  ·  JSON in and out  ·  errors always { error: { code, message } }  ·  full reference in docs/API.md and docs/openapi.json', { x: 0.6, y: 6.5, w: 12.15, h: 0.35, fontSize: 12, color: MUTED, align: 'center' });
+  s.addNotes('The server exposes 40 documented endpoints, all under /api: the 16 core ones on the left; the 16 added in version 1.4 on the right, for sign-out, Excel export, transfers, purchase-order drafts, notifications, the activity log, stock import, the ageing and regions analytics and data freshness; and, shaded, the 8 added in version 1.5 for the forecast, backorders and the data sync. Health now also checks the database. Inventory, export, KPIs and trends also take a region filter, and trends and product movements a 30, 60 or 90-day window or any custom date range. Each endpoint checks the sign-in cookie and applies the location scope, so the same endpoint returns different data to a manager and to a planner. Errors always come back in one format with a code and a message, so the front end can show a helpful message. The full reference is in docs/API.md and docs/openapi.json.');
 
   // ================= 10. By the numbers =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -882,10 +909,10 @@ const I = {
 
   // ================= Testing =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
-  s.addText('Testing at every layer: 316 automated tests', { placeholder: 'title' });
+  s.addText('Testing at every layer: 368 automated tests', { placeholder: 'title' });
   const suites = [
-    [I.server, C.accent1, '222', 'server tests', 'Vitest + Supertest: stock rules, KPI maths, alerts, AI, transfers, import, and every endpoint for every role'],
-    [I.monitor, C.accent6, '94', 'client tests', 'Testing Library + axe: Home, transfers, import and other pages, components, filters and accessibility'],
+    [I.server, C.accent1, '262', 'server tests', 'Vitest + Supertest: stock rules, KPIs, alerts, AI, sync, backorders, and every endpoint for every role'],
+    [I.monitor, C.accent6, '106', 'client tests', 'Testing Library + axe: Home, transfers, backorders, data sync and other pages, and accessibility'],
   ];
   for (const [i, [ic, col, big, label, desc]] of suites.entries()) {
     const y = 1.5 + i * 2.6;
@@ -904,7 +931,7 @@ const I = {
     'Alerts open, update, auto-close and respect the cooldown',
     'AI answers use only fetched facts; off-topic declined; fallback works',
     'Every page passes automated accessibility checks',
-    'Transfers stay balanced; imports apply only with 0 errors',
+    'Transfers balance; bad imports and sync rows are never applied',
   ];
   for (const [i, item] of protects.entries()) {
     const y = 2.3 + i * 0.6;
@@ -912,13 +939,13 @@ const I = {
     text(s, item, { x: 6.7, y, w: 5.9, h: 0.46, fontSize: 14, valign: 'middle' });
   }
   text(s, [{ text: 'npm run test', options: { fontFace: 'Consolas', bold: true, color: C.text2 } }, { text: '  runs all of them  ·  ', options: { color: MUTED } }, { text: 'npm run typecheck', options: { fontFace: 'Consolas', bold: true, color: C.text2 } }, { text: '  strict TypeScript, 0 errors', options: { color: MUTED } }], { x: 0.6, y: 6.6, w: 12.15, h: 0.3, fontSize: 12, align: 'center' });
-  s.addNotes('Testing happens at every layer. On the server, 222 tests cover the business rules, the KPI maths, alerts and the AI, plus API tests that call every endpoint as every role, including the new transfers, purchase orders, import, notifications, activity log and an OpenAPI contract check. On the client, 94 tests cover the pages, including Home, transfers and import, the components and accessibility. Most importantly, the tests protect the things that would hurt trust: data leaking between stores, wrong status at the boundaries, wrong KPI maths, transfers that do not balance, a bad import being applied, and an AI that makes things up. One command runs them all.');
+  s.addNotes('Testing happens at every layer. On the server, 262 tests cover the business rules, the KPI maths, alerts and the AI, plus API tests that call every endpoint as every role, including transfers, purchase orders, import, notifications, the activity log, and since version 1.5 the data sync, backorders and the forecast, and an OpenAPI contract check. All 262 server tests also pass on PostgreSQL 16.6. On the client, 106 tests cover the pages, including Home, transfers, import, backorders and data sync, the components and accessibility. Most importantly, the tests protect the things that would hurt trust: data leaking between stores, wrong status at the boundaries, wrong KPI maths, transfers that do not balance, a bad import or bad sync rows being applied, and an AI that makes things up. One command runs them all.');
 
   // ================= 11. Quality =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
   s.addText('Proven numbers, tested code', { placeholder: 'title' });
   const qstats = [
-    [I.test, C.accent1, '316/316', 'automated tests passing'],
+    [I.test, C.accent1, '368/368', 'automated tests passing'],
     [I.scale, C.accent3, '29/29', 'reconciliation checks, 0 variance'],
     [I.access, C.accent6, '0', 'accessibility violations (WCAG 2.2 AA)'],
     [I.zap, C.accent2, '−58%', 'smaller first download'],
@@ -945,7 +972,7 @@ const I = {
   card(s, 8.5, 5.25, 4.25, 1.25, { name: 'Fresh install card' });
   s.addImage({ data: await icon(I.rocket, HEX.accent1), x: 8.7, y: 5.47, w: 0.5, h: 0.5, altText: 'Fresh install', objectName: 'Rocket icon' });
   text(s, [{ text: 'Fresh-machine test passed', options: { bold: true, breakLine: true } }, { text: 'install → seed → test → build → run', options: { color: MUTED } }], { x: 9.35, y: 5.35, w: 3.3, h: 1.05, fontSize: 15, valign: 'middle' });
-  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 316 automated tests pass: 222 on the server and 94 in the browser app. I compared what the dashboard reports with independent SQL queries on the database: all 29 checks match with zero variance, including all 18 locations and the manager-only view. Accessibility checks report zero violations, and the first page loads 58 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
+  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 368 automated tests pass: 262 on the server and 106 in the browser app, and the server tests also pass on PostgreSQL. I compared what the dashboard reports with independent SQL queries on the database: all 29 checks match with zero variance, including all 18 locations and the manager-only view. Accessibility checks report zero violations, and the first page loads 58 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
 
   // ================= How to run =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -968,7 +995,7 @@ const I = {
   }
   const runTips = [
     [I.users, 'Demo sign-in', 'Type a demo login (listed in the README) for the Planner, the Bengaluru Store Manager or the Ops Head'],
-    [I.refresh, 'Upgrading from 1.3', 'npm install, npm run seed, sign in again; set SMTP_URL or ALERT_WEBHOOK_URL in server/.env to send alerts'],
+    [I.refresh, 'Upgrading from 1.4', 'npm install, then npm run seed; to watch the data sync, set SYNC_SOURCE=simulated in server/.env'],
     [I.sparkles, 'Turn on Claude', 'Set AI_PROVIDER=llm and ANTHROPIC_API_KEY in server/.env, then restart'],
     [I.terminal, 'On Windows', 'If PowerShell blocks npm, type npm.cmd instead; stop the app before re-seeding'],
   ];
@@ -977,7 +1004,7 @@ const I = {
     s.addImage({ data: await icon(ic, HEX.accent1), x: 0.65, y: y + 0.07, w: 0.36, h: 0.36, altText: head, objectName: 'Tip icon' });
     text(s, [{ text: head + ':  ', options: { bold: true } }, { text: desc, options: { color: MUTED } }], { x: 1.2, y, w: 11.5, h: 0.5, fontSize: 14, valign: 'middle' });
   }
-  s.addNotes('Running the project needs Node 20 or later and three commands: npm install, npm run seed, npm run dev. Then open localhost:5173 and sign in with a demo login from the README; they are not shown on the login page. If you already had version 1.3, run npm install again, because 1.4 adds exceljs and nodemailer, then npm run seed, and sign in once more, because sign-in now uses a cookie. To send alert notifications, set SMTP_URL, ALERT_EMAIL_FROM and ALERT_EMAIL_TO, or ALERT_WEBHOOK_URL, in server/.env; without them alerts wait in the in-app outbox. To switch on the real Claude writer, add an API key to server/.env. On Windows, if PowerShell refuses to run npm, use npm.cmd; and stop the app before re-seeding, because Windows locks the database file while it is open. I tested this on a fresh machine from scratch.');
+  s.addNotes('Running the project needs Node 20 or later and three commands: npm install, npm run seed, npm run dev. Then open localhost:5173 and sign in with a demo login from the README; they are not shown on the login page. If you already had version 1.4, run npm install and then npm run seed, which applies the version 1.5 migration and adds the demo backorders; all other demo figures stay the same. The data sync is off by default; set SYNC_SOURCE=simulated in server/.env to watch it load a simulated feed, and see docs/DEPLOYMENT.md for PostgreSQL and Docker. To send alert notifications, set SMTP_URL, ALERT_EMAIL_FROM and ALERT_EMAIL_TO, or ALERT_WEBHOOK_URL, in server/.env; without them alerts wait in the in-app outbox. To switch on the real Claude writer, add an API key to server/.env. On Windows, if PowerShell refuses to run npm, use npm.cmd; and stop the app before re-seeding, because Windows locks the database file while it is open. I tested this on a fresh machine from scratch.');
 
   // ================= Documentation =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -985,9 +1012,9 @@ const I = {
   card(s, 0.6, 1.5, 4.3, 5.2, { name: 'Technical docs card' });
   await iconCircle(s, I.code, 0.9, 1.75, 0.65, C.accent1, 'FFFFFF', 'Technical docs');
   text(s, 'For developers', { x: 1.75, y: 1.75, w: 3.0, h: 0.65, fontSize: 18, bold: true, color: C.text2, valign: 'middle' });
-  const techDocs = [['README.md', 'setup, scripts, demo accounts'], ['ARCHITECTURE.md', 'layers, decisions, diagrams'], ['API.md', 'every endpoint with examples'], ['AI_FEATURE.md', 'how the assistant works'], ['REVIEW_CHECKLIST.md', 'what to check in a code review']];
+  const techDocs = [['README.md', 'setup, scripts, demo accounts'], ['ARCHITECTURE.md', 'layers, decisions, diagrams'], ['API.md', 'every endpoint with examples'], ['AI_FEATURE.md', 'how the assistant works'], ['REVIEW_CHECKLIST.md', 'what to check in a code review'], ['DEPLOYMENT.md', 'PostgreSQL, Docker, HTTPS, backups']];
   for (const [i, [f, d]] of techDocs.entries()) {
-    const y = 2.65 + i * 0.78;
+    const y = 2.6 + i * 0.67;
     text(s, [{ text: f, options: { bold: true, fontFace: 'Consolas', fontSize: 13, breakLine: true, color: C.text2 } }, { text: d, options: { color: MUTED } }], { x: 0.9, y, w: 3.85, h: 0.7, fontSize: 13 });
   }
   const deliverables = ['Project charter', 'Requirements + KPI dictionary', 'Data dictionary + sync', 'UI dashboard spec', 'Status + risk log', 'QA plan + reconciliation', 'Handover runbook', 'User manual', 'Final report + deck'];
@@ -999,7 +1026,7 @@ const I = {
     s.addImage({ data: await icon(I.file, HEX.accent1), x: x + 1.83, y: y + 0.22, w: 0.35, h: 0.35, altText: 'Document', objectName: 'Doc icon' });
     text(s, name, { x: x + 0.22, y: y + 0.75, w: 2.0, h: 0.7, fontSize: 14, bold: true, color: C.text1 });
   }
-  s.addNotes('Everything is documented for handover. Developers get the README, an architecture document, a full API reference, an explanation of the AI feature and a review checklist. On top of that are the nine internship deliverables, from the project charter and requirements to the QA plan with the reconciliation, a handover runbook, a user manual, and the final report. They are all in the docs folder of the repository.');
+  s.addNotes('Everything is documented for handover. Developers get the README, an architecture document, a full API reference, an explanation of the AI feature, a review checklist, and since version 1.5 a deployment guide for PostgreSQL and Docker. On top of that are the nine internship deliverables, from the project charter and requirements to the QA plan with the reconciliation, a handover runbook, a user manual, and the final report. They are all in the docs folder of the repository.');
 
   // ================= 12. Journey =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -1068,7 +1095,7 @@ const I = {
     ['2,253 stock positions in one view', 'filtered by role and region, across 18 locations'],
     ['Reports in one click', 'CSV, Excel, and a one-page report to print or PDF'],
     ['Problems surface automatically', '680 active alerts; high ones by email or chat'],
-    ['From alert to action', 'one-click transfers, PO drafts, an activity log'],
+    ['From alert to action', 'transfers, PO drafts, backorders, an activity log'],
   ];
   for (const [i, [head, sub]] of delivered.entries()) {
     const y = 2.3 + i * 0.85;
@@ -1076,11 +1103,11 @@ const I = {
     text(s, [{ text: head, options: { bold: true, breakLine: true } }, { text: sub, options: { color: MUTED, fontSize: 13 } }], { x: 1.5, y, w: 4.8, h: 0.75, fontSize: 15 });
   }
   card(s, 6.85, 1.5, 5.9, 4.35, { name: 'Roadmap card' });
-  text(s, 'Phase 2 roadmap', { x: 7.15, y: 1.7, w: 5.3, h: 0.45, fontSize: 20, bold: true, color: C.text2 });
+  text(s, 'Phase 2: delivered and still open', { x: 7.15, y: 1.7, w: 5.3, h: 0.45, fontSize: 20, bold: true, color: C.text2 });
   const road = [
-    ['NEXT', C.accent1, 'Live ERP/WMS data', '15-minute sync, validation, stale-data banner'],
-    ['THEN', C.accent6, 'Go live safely', 'Deploy with HTTPS on PostgreSQL'],
-    ['LATER', C.accent2, 'Deeper insight', 'Demand forecasting and live Claude answers'],
+    ['DONE', C.accent3, 'Phase 2 built in v1.5', 'Data sync, backorders, forecast, PostgreSQL'],
+    ['NEXT', C.accent1, 'Connect the real ERP', 'Sync tested on a simulated feed only (R-01)'],
+    ['THEN', C.accent6, 'Go live safely', 'Run the Docker stack on a company server'],
   ];
   for (const [i, [tag, col, head, sub]] of road.entries()) {
     const y = 2.35 + i * 1.12;
@@ -1090,15 +1117,15 @@ const I = {
   }
   card(s, 0.6, 6.05, 12.15, 0.65, { fill: C.text1, transparency: 94, noLine: true, noShadow: true, name: 'Limits box' });
   s.addImage({ data: await icon(I.info, MUTED), x: 0.8, y: 6.19, w: 0.37, h: 0.37, altText: 'Limitations', objectName: 'Info icon' });
-  text(s, [{ text: 'Known limits today: ', options: { bold: true } }, { text: 'simulated data · not yet deployed · KPI formulas awaiting Finance sign-off' }], { x: 1.35, y: 6.05, w: 11.2, h: 0.65, fontSize: 14, valign: 'middle' });
-  s.addNotes('Today the system gives one view of 2,253 stock positions, reports in one click as CSV, Excel or a printable PDF, alerts without manual checking, with high-severity ones sent by email or chat, and a path from alert to action: one-click transfers, draft purchase orders and an activity log of who did what. Email alerts, the audit trail, ageing reports and the region filter were on the roadmap and are now done. To be transparent about the limits: it runs on simulated data, it is not yet deployed to a shared server, and the KPI formulas still need Finance sign-off. Phase 2 starts with a live ERP and WMS feed, then a safe production deployment with HTTPS on PostgreSQL, and later demand forecasting and live Claude answers.');
+  text(s, [{ text: 'Known limits today: ', options: { bold: true } }, { text: 'real ERP feed not connected · Docker stack not yet run, no server · KPI formulas awaiting Finance' }], { x: 1.35, y: 6.05, w: 11.2, h: 0.65, fontSize: 14, valign: 'middle' });
+  s.addNotes('Today the system gives one view of 2,253 stock positions, reports in one click as CSV, Excel or a printable PDF, alerts without manual checking, with high-severity ones sent by email or chat, and a path from alert to action: one-click transfers, draft purchase orders and an activity log of who did what. Email alerts, the audit trail, ageing reports and the region filter were on the roadmap and are now done. Release 1.5 delivered Phase 2: the ERP and WMS data sync, backorders, a demand forecast, PostgreSQL and a Docker setup with HTTPS and backups. To be transparent about what is still open: the sync has only been tested against a simulated feed and a fake endpoint, not the real ERP; the Docker stack is written but has not been run, and there is no production server yet; and the KPI formulas still need Finance sign-off. So the next step is to connect the real ERP feed, then run the stack on a company server.');
 
   // ================= 14. Thank you =================
   s = pres.addSlide({ masterName: 'TITLE_DARK', sectionTitle: SEC });
   s.addText('Thank you', { placeholder: 'title' });
   s.addText('Questions and feedback are very welcome', { placeholder: 'body' });
   text(s, 'THREE THINGS THAT WOULD HELP NEXT', { x: 0.8, y: 4.35, w: 8, h: 0.4, fontSize: 14, bold: true, color: C.accent2, charSpacing: 2 });
-  const asks = [[I.calc, 'Finance review of the KPI formulas'], [I.key, 'An API key for the live Claude demo'], [I.database, 'An ERP / WMS data contact for Phase 2']];
+  const asks = [[I.calc, 'Finance review of the KPI formulas'], [I.key, 'An API key for the live Claude demo'], [I.database, 'An ERP / WMS contact to connect the sync']];
   for (const [i, [ic, label]] of asks.entries()) {
     const x = 0.8 + i * 4.0;
     s.addShape(S.ROUNDED_RECTANGLE, { x, y: 4.9, w: 3.75, h: 1.2, rectRadius: 0.12, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: `Ask ${i + 1}` });
@@ -1108,7 +1135,7 @@ const I = {
   text(s, 'Sandeep Godugu  ·  Mentor: Harish  ·  Product owner: Meera', { x: 0.8, y: 6.55, w: 10, h: 0.4, fontSize: 13, color: C.background2 });
   s.addShape(S.ROUNDED_RECTANGLE, { x: 9.9, y: 1.2, w: 2.6, h: 2.6, rectRadius: 0.3, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: 'Closing tile' });
   s.addImage({ data: await icon(I.message, 'FFFFFF'), x: 10.55, y: 1.85, w: 1.3, h: 1.3, altText: 'Questions', objectName: 'Questions icon' });
-  s.addNotes('Thank you. Three things would help the next phase: a short Finance review of the KPI formulas, an API key so I can demo the live Claude version, and a contact for the ERP and WMS data. I am happy to take questions.');
+  s.addNotes('Thank you. Three things would help the next phase: a short Finance review of the KPI formulas, an API key so I can demo the live Claude version, and a contact for the ERP and WMS data, so the sync built in release 1.5 can be connected to the real feed. I am happy to take questions.');
 
   await pres.writeFile({ fileName: OUT });
   if (!process.env.SKIP_THEME) await applyTheme(OUT, THEME);

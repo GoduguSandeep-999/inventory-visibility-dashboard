@@ -31,3 +31,13 @@ export type AlertStatus = (typeof ALERT_STATUSES)[number];
 
 /** Alerts that still need attention (not yet resolved). */
 export const ACTIVE_ALERT_STATUSES: readonly AlertStatus[] = ['Open', 'Acknowledged'];
+
+/** ERP/WMS data sync (Phase 2). */
+export const SYNC_SOURCES = ['simulated', 'http'] as const;
+export type SyncSourceName = (typeof SYNC_SOURCES)[number];
+export const SYNC_STATUSES = ['Running', 'Succeeded', 'Failed'] as const;
+export type SyncStatus = (typeof SYNC_STATUSES)[number];
+
+/** Customer orders waiting for stock (Phase 2). */
+export const BACKORDER_STATUSES = ['Open', 'Fulfilled'] as const;
+export type BackorderStatus = (typeof BACKORDER_STATUSES)[number];

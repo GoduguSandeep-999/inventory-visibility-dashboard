@@ -143,6 +143,10 @@ describe('real responses match the documented schemas', () => {
     ['/analytics/aging', '/api/analytics/aging'],
     ['/analytics/regions', '/api/analytics/regions'],
     ['/status/freshness', '/api/status/freshness'],
+    ['/sync/status', '/api/sync/status'],
+    ['/sync/runs', '/api/sync/runs'],
+    ['/sync/rejections', '/api/sync/rejections'],
+    ['/backorders', '/api/backorders?pageSize=100'],
   ];
   it.each(reads)('GET %s', async (specPath, url) => {
     expectMatches(await getAs('Planner', url), specPath, 'get');
@@ -182,6 +186,23 @@ describe('real responses match the documented schemas', () => {
     expectMatches(await getAs('Manager', '/api/audit'), '/audit', 'get'); // 403
     expectMatches(await getAs('Planner', '/api/dashboard/kpis?region=South'), '/dashboard/kpis', 'get');
     expectMatches(await getAs('Planner', '/api/dashboard/trends?days=30'), '/dashboard/trends', 'get');
+  });
+
+  it('Phase 2: custom ranges, forecast, and the 403 / 404 / 409 shapes', async () => {
+    const { dayKey, addDays } = await import('../src/utils/dates');
+    const from = dayKey(addDays(new Date(), -20));
+    const to = dayKey(addDays(new Date(), -5));
+    expectMatches(await getAs('Planner', `/api/dashboard/trends?from=${from}&to=${to}`), '/dashboard/trends', 'get');
+    expectMatches(await getAs('Planner', `/api/products/${productId}/movements?from=${from}&to=${to}`), '/products/{id}/movements', 'get');
+    expectMatches(await getAs('Planner', `/api/products/${productId}/forecast`), '/products/{id}/forecast', 'get');
+    expectMatches(await getAs('Planner', '/api/products/999999/forecast'), '/products/{id}/forecast', 'get'); // 404
+    expectMatches(await getAs('Manager', '/api/sync/runs'), '/sync/runs', 'get'); // 403
+    const { token } = await loginAs('Planner');
+    const post = (url: string) => request(app).post(url).set('Authorization', `Bearer ${token}`).send({});
+    expectMatches(await post('/api/sync/run'), '/sync/run', 'post'); // 409: switched off
+    const open = (await getAs('Planner', '/api/backorders?status=Open&pageSize=1')).body.backorders[0];
+    expectMatches(await post(`/api/backorders/${open.id}/fulfil`), '/backorders/{id}/fulfil', 'post'); // 409: no stock
+    expectMatches(await post('/api/inventory/99999999/apply-forecast'), '/inventory/{id}/apply-forecast', 'post'); // 404
   });
 
   it('documented error responses use the Error shape', async () => {

@@ -85,6 +85,8 @@ export interface DashboardKpis {
     outOfStockItems: KpiValue;
     overstockItems: KpiValue;
     inventoryTurnover: KpiValue;
+    /** Phase 2: out-of-stock positions as a % of all positions. */
+    stockoutRate: KpiValue;
   };
   topAtRisk: InventoryRow[];
 }
@@ -105,7 +107,16 @@ export interface LocationStock {
   value: number;
 }
 
+/** The period a chart covers: the last N days, or a custom from/to range (Phase 2). */
+export interface ChartRange {
+  from: string;
+  to: string;
+  days?: number;
+  custom: boolean;
+}
+
 export interface DashboardTrends {
+  range: ChartRange;
   stockValueTrend: DailyStockPoint[];
   healthByCategory: CategoryHealth[];
   stockByLocation: LocationStock[];
@@ -155,6 +166,7 @@ export interface RecentMovement {
 
 export interface ProductMovements {
   days: number;
+  range: ChartRange;
   daily: DailyMovementPoint[];
   recent: RecentMovement[];
 }

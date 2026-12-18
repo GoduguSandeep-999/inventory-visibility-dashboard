@@ -1,4 +1,4 @@
-// Builds the evidence-led final presentation (12 slides), styled after the
+// Builds the evidence-led final presentation (13 slides), styled after the
 // "ShopWave Final Presentation" reference: navy + blue, Century Schoolbook headings.
 // Rebuild: in a folder with pptxgenjs, sharp, react@18, react-dom@18 and react-icons installed, run
 //   NODE_PATH=<that folder>/node_modules PPTX_SKILL=<pptx skill folder> node docs/presentation/build-final-v2.js
@@ -59,6 +59,10 @@ const I = {
   userCheck: pickIcon('FaUserCheck'),
   arrow: pickIcon('FaArrowRight'),
   search: pickIcon('FaSearch'),
+  database: pickIcon('FaDatabase'),
+  chart: pickIcon('FaChartLine'),
+  cart: pickIcon('FaShoppingCart'),
+  calendar: pickIcon('FaCalendarAlt', 'FaCalendar'),
 };
 async function iconData(Icon, hex, px = 256) {
   const svg = renderToStaticMarkup(React.createElement(Icon, { color: `#${hex}`, size: px }));
@@ -175,13 +179,13 @@ async function iconData(Icon, hex, px = 256) {
   card(s, 0.6, 1.45, 7.7, 5.35, { name: 'Built card' });
   text(s, 'Built and verified (runs locally)', { x: 0.9, y: 1.62, w: 7.2, h: 0.42, fontSize: 19, bold: true, color: C.accent3 });
   const built = [
-    ['Home: ', '6 KPIs, "Needs action today", 30/60/90-day trend, ageing'],
-    ['Inventory and product: ', 'region filter, CSV / Excel, days of cover, reorder'],
-    ['Transfers and POs: ', 'one-click transfers, PO drafts, a PDF stock report'],
+    ['Home: ', '7 KPIs, "Needs action today", any date range, ageing'],
+    ['Inventory and product: ', 'region filter, CSV / Excel, cover, 28-day forecast'],
+    ['Transfers and POs: ', 'one-click transfers, PO drafts, backorders, PDF report'],
     ['Alerts: ', 're-checked every 5 min; High ones by email, webhook or outbox'],
-    ['Access and audit: ', '3 roles on all 32 endpoints, cookie sign-in, activity log'],
+    ['Access and audit: ', '3 roles on all 40 endpoints, cookie sign-in, activity log'],
     ['AI Insights: ', 'daily summary and Q&A built from fetched facts, with fallback'],
-    ['Data: ', '18 locations, 180 products, 2,14,034 movements; stock import'],
+    ['Data: ', '18 locations, 180 products; stock import; ERP / WMS sync'],
   ];
   for (const [i, [b, rest]] of built.entries()) {
     const y = 2.17 + i * 0.64;
@@ -191,10 +195,10 @@ async function iconData(Icon, hex, px = 256) {
   card(s, 8.6, 1.45, 4.15, 5.35, { fill: H.lt2, name: 'Not built card' });
   text(s, 'Not in this MVP', { x: 8.9, y: 1.62, w: 3.6, h: 0.42, fontSize: 19, bold: true, color: C.accent4 });
   const notBuilt = [
-    'Live ERP / WMS data (simulated data only)',
+    'Real ERP / WMS feed (sync tested on a simulated feed)',
     'Live Claude answers (needs an API key; the offline writer is used)',
-    'Hosting with HTTPS, and PostgreSQL',
-    'Demand forecasting',
+    'A production server (Docker stack written, not run)',
+    'Supplier lead times (the forecast uses fixed ones)',
     'Finance sign-off of the KPI formulas',
   ];
   for (const [i, item] of notBuilt.entries()) {
@@ -202,17 +206,17 @@ async function iconData(Icon, hex, px = 256) {
     await glyph(s, I.minus, H.accent4, 8.92, y + 0.06, 0.34, 'Not built');
     text(s, item, { x: 9.45, y, w: 3.15, h: 0.8, fontSize: 15 });
   }
-  s.addNotes('Here is exactly what is built and verified, and what is not. Built: a Home page with the KPIs and a "Needs action today" panel, the inventory explorer with a region filter and Excel export, the product drill-down, and, new in version 1.4, one-click transfers, draft purchase orders and a printable stock report. Alerts are re-checked every five minutes and high-severity ones go out by email or chat webhook, or wait in an in-app outbox. Role-based access covers all 32 endpoints, sign-in uses a secure cookie, and an activity log records who did what. Plus the AI Insights assistant, stock import from CSV or Excel, and a realistic simulated data set. Not built: a live ERP feed, live Claude answers (it is ready but needs an API key), hosting with HTTPS on PostgreSQL, forecasting, and the Finance sign-off of the KPI formulas.');
+  s.addNotes('Here is exactly what is built and verified, and what is not. Built: a Home page with seven KPIs, including the new stockout rate, any date range, and a "Needs action today" panel, the inventory explorer with a region filter and Excel export, the product drill-down, and, new in version 1.4, one-click transfers, draft purchase orders and a printable stock report. Alerts are re-checked every five minutes and high-severity ones go out by email or chat webhook, or wait in an in-app outbox. Version 1.5 added backorders, a 28-day demand forecast on the product page, and the ERP and WMS data sync. Role-based access covers all 40 endpoints, sign-in uses a secure cookie, and an activity log records who did what. Plus the AI Insights assistant, stock import from CSV or Excel, and a realistic simulated data set. Not built yet: the connection to the real ERP feed, since the sync is tested only on a simulated feed and a fake endpoint; live Claude answers (ready, but it needs an API key); a production server, since the Docker stack is written but has not been run; real supplier lead times for the forecast; and the Finance sign-off of the KPI formulas.');
 
   // ================= 4. Architecture =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Architecture: what runs where', { placeholder: 'title' });
   card(s, 0.6, 1.4, 12.15, 4.65, { line: H.accent2, lineW: 1.25, noShadow: true, name: 'Local machine frame' });
-  text(s, 'Runs on one computer (npm run dev)  ·  not deployed', { x: 0.6, y: 1.48, w: 12.15, h: 0.3, fontSize: 12, bold: true, align: 'center' });
-  node(s, 0.9, 2.0, 2.55, 1.25, 'Web app (React)', 'Home · Inventory · Transfers · POs · Alerts · AI · Admin');
-  node(s, 3.95, 2.0, 2.55, 1.25, 'Express API  /api', 'cookie sign-in · Zod validation · role scope · 32 endpoints');
-  node(s, 7.0, 2.0, 2.7, 1.25, 'Services (the rules)', 'stock rules · KPIs · alerts · transfers · POs · import · AI', { fill: 'EEEFFB' });
-  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite via Prisma', '8 tables · 2,253 stock positions · 2,14,034 movements', { fill: 'FBF1E4', line: 'D9B37A' });
+  text(s, 'Runs on one computer (npm run dev)  ·  production setup written (PostgreSQL, Docker), not deployed', { x: 0.6, y: 1.48, w: 12.15, h: 0.3, fontSize: 12, bold: true, align: 'center' });
+  node(s, 0.9, 2.0, 2.55, 1.25, 'Web app (React)', 'Home · Inventory · Transfers · Backorders · Alerts · AI · Admin');
+  node(s, 3.95, 2.0, 2.55, 1.25, 'Express API  /api', 'cookie sign-in · Zod validation · role scope · 40 endpoints');
+  node(s, 7.0, 2.0, 2.7, 1.25, 'Services (the rules)', 'stock rules · KPIs · alerts · transfers · backorders · forecast · sync · AI', { fill: 'EEEFFB', subSize: 10.5 });
+  node(s, 10.2, 2.0, 2.3, 1.25, 'SQLite or PostgreSQL', 'Prisma · 11 tables · 2,253 stock positions · 2,14,034 movements', { fill: 'FBF1E4', line: 'D9B37A' });
   arrow(s, 3.45, 2.62, 3.95, 2.62, { name: 'Web to API' });
   arrow(s, 6.5, 2.62, 7.0, 2.62, { name: 'API to services' });
   arrow(s, 9.7, 2.62, 10.2, 2.62, { name: 'Services to DB' });
@@ -223,13 +227,13 @@ async function iconData(Icon, hex, px = 256) {
   node(s, 0.9, 4.75, 2.55, 0.8, 'Claude provider', 'built and tested; needs an API key', { fill: 'F7F8FB', line: '9AA3B5', dash: true, size: 12 });
   arrow(s, 3.95, 4.25, 3.45, 4.15, { name: 'AI to offline' });
   arrow(s, 3.95, 4.5, 3.45, 5.1, { name: 'AI to Claude', dash: true });
-  node(s, 7.0, 3.85, 2.7, 1.0, 'Alert sync job', 'every 5 minutes: open, update, close; notify by email, webhook or outbox', { fill: 'E6F4EC', line: '8CC7A8', subSize: 10.5 });
+  node(s, 7.0, 3.85, 2.7, 1.0, 'Scheduled jobs', 'alerts every 5 min, notify by email, webhook or outbox; ERP / WMS sync every 15 min (off by default)', { fill: 'E6F4EC', line: '8CC7A8', subSize: 10.5 });
   arrow(s, 8.35, 3.85, 8.35, 3.25, { name: 'Job to services' });
   node(s, 10.2, 3.85, 2.3, 1.0, 'Security', 'bcrypt · httpOnly cookie (8 h) · scope on every query · activity log', { fill: 'F1F2F4', line: 'B8BDC7', subSize: 10.5 });
   card(s, 3.4, 6.17, 6.55, 0.4, { fill: 'F1F2F4', line: 'C9CED8', noShadow: true, r: 0.2, name: 'Not built pill' });
-  text(s, 'Not built: ERP / WMS feed · hosting with HTTPS · PostgreSQL · forecasting', { x: 3.4, y: 6.17, w: 6.55, h: 0.4, fontSize: 11, color: MUTED, align: 'center', valign: 'middle' });
+  text(s, 'Not yet: real ERP feed · Docker stack run on a production server', { x: 3.4, y: 6.17, w: 6.55, h: 0.4, fontSize: 11, color: MUTED, align: 'center', valign: 'middle' });
   text(s, 'Only implemented components are shown. Dashed = built and tested, but not live in the demo (no API key).', { x: 0.6, y: 6.68, w: 12, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('This is everything that runs, and where. The React web app calls an Express API, which checks the sign-in cookie, validates input and applies the role scope; since version 1.4 the token sits in an httpOnly cookie and is never stored in the browser. Business logic lives in services, now including transfers, purchase-order drafts, stock import and notifications, which read eight SQLite tables through Prisma; the two new ones are the activity log and the notification history. Two helpers sit beside them: a job that re-checks alerts every five minutes and sends new high-severity ones by email, chat webhook or the in-app outbox, and the AI service, which fetches facts and passes them to a writer. The offline writer is what the demo uses; the Claude provider is built and tested but needs an API key, so it is drawn dashed.');
+  s.addNotes('This is everything that runs, and where. The React web app calls an Express API, which checks the sign-in cookie, validates input and applies the role scope; since version 1.4 the token sits in an httpOnly cookie and is never stored in the browser. Business logic lives in services, including transfers, purchase-order drafts, stock import and notifications, and since version 1.5 backorders, the forecast and the data sync. They read eleven tables through Prisma: SQLite on this computer, or PostgreSQL 16 in the production setup, which is written as a Docker Compose stack but not yet deployed. Beside them run scheduled jobs: one re-checks alerts every five minutes and sends new high-severity ones by email, chat webhook or the in-app outbox; the other, when switched on, loads ERP and WMS stock movements every fifteen minutes. Then there is the AI service, which fetches facts and passes them to a writer. The offline writer is what the demo uses; the Claude provider is built and tested but needs an API key, so it is drawn dashed.');
 
   // ================= 5. Alerts =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -347,13 +351,13 @@ async function iconData(Icon, hex, px = 256) {
     text(s, desc, { x: x + 0.3, y: 5.78, w: 3.35, h: 0.75, fontSize: 12.5 });
   }
   text(s, 'Known gap: the KPI formulas are not yet signed off by Finance. The demo data is the same on any day, so these figures hold after a reseed.', { x: 0.6, y: 6.7, w: 12.15, h: 0.3, fontSize: 11, italic: true, color: C.accent4 });
-  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 29 figures I wrote an independent SQL query and compared: 11 headline figures, such as total stock value, counts by status, alert counts, a single product and the Bengaluru manager view, plus the stock value of each of the 18 locations. All 29 match with zero variance; I re-ran the check on the version 1.4 data on 17 Dec 2026. The open point is that Finance has not yet signed off the KPI formulas.');
+  s.addNotes('A dashboard is only useful if people trust it, so I checked it against the database. For 29 figures I wrote an independent SQL query and compared: 11 headline figures, such as total stock value, counts by status, alert counts, a single product and the Bengaluru manager view, plus the stock value of each of the 18 locations. All 29 match with zero variance; I re-ran the check on the version 1.4 data on 17 Dec 2026, and version 1.5 leaves these figures unchanged because the data sync is off by default. The open point is that Finance has not yet signed off the KPI formulas.');
 
   // ================= 9. Testing =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Testing: every rule and every role is checked', { placeholder: 'title' });
   const stats = [
-    ['316 / 316', 'Automated tests passed', '222 server + 94 client'],
+    ['368 / 368', 'Automated tests passed', '262 server + 106 client'],
     ['29 / 29', 'Reconciliation checks', 'dashboard vs SQL, 0 variance'],
     ['0', 'Accessibility violations', 'axe-core, WCAG 2.2 AA'],
     ['10 / 11', 'Bugs fixed', 'the open one is a Wi-Fi setting, not code'],
@@ -373,7 +377,7 @@ async function iconData(Icon, hex, px = 256) {
     ]],
     [I.vial, H.accent3, 'How the tests protect the project', [
       'Every run rebuilds a separate test database, so real data is never touched.',
-      'Every endpoint is called as every role, transfers and imports included.',
+      'Every endpoint is called as every role; the server tests also pass on PostgreSQL.',
       'Claude is tested through the real SDK with a fake API: no real calls, no cost.',
     ]],
   ];
@@ -384,7 +388,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: x + 1.0, y: 3.98, w: 4.8, h: 0.6, fontSize: 16, bold: true, color: C.text2, valign: 'middle' });
     text(s, items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.3, y: 4.72, w: 5.45, h: 1.95, fontSize: 13, paraSpaceAfter: 6 });
   }
-  s.addNotes('316 automated tests pass: 222 on the server and 94 in the browser app, including the new transfers, purchase orders, import, notifications and activity log, and a check that the OpenAPI document matches the real API. The reconciliation adds 29 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
+  s.addNotes('368 automated tests pass: 262 on the server and 106 in the browser app, including transfers, purchase orders, import, notifications, the activity log, and the version 1.5 data sync, backorders and forecast, and a check that the OpenAPI document matches all 40 endpoints. All 262 server tests also pass on PostgreSQL 16.6. The reconciliation adds 29 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
 
   // ================= 10. How I worked =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -425,18 +429,18 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('Honest limitations, and what comes next', { placeholder: 'title' });
   const cols = [
     ['Known limitations', C.accent4, H.lt2, I.warn, H.accent4, [
-      'Simulated data only: no ERP or WMS feed yet',
+      'No real ERP feed yet: sync tested on simulated data',
       'Claude answers need an API key; the demo uses the offline writer',
-      'Runs on one computer: no hosting, HTTPS or backups',
-      'SQLite only: production needs PostgreSQL',
+      'Docker stack written but not run; no server yet',
+      'Forecast lead times are fixed per location type',
       'KPI formulas not yet signed off by Finance',
       'Phones on public Wi-Fi cannot reach the app (BUG-11)',
     ]],
     ['Next steps', C.accent3, 'FFFFFF', I.arrow, H.accent2, [
-      'Connect the ERP / WMS feed, with a stale-data banner',
+      'Connect the sync to the real ERP / WMS feed',
       'Add an API key and demo Claude answers live',
-      'Deploy with HTTPS and backups, on PostgreSQL',
-      'Demand forecasting',
+      'Run the Docker stack on a company server',
+      'Record supplier lead times for the forecast',
       'Finance review of the KPI formulas',
       'Measure baselines, run UAT, then go live',
     ]],
@@ -451,9 +455,35 @@ async function iconData(Icon, hex, px = 256) {
       text(s, item, { x: x + 0.85, y, w: 4.9, h: 0.5, fontSize: 15, valign: 'middle' });
     }
   }
-  s.addNotes('To be honest about where it stands: it runs on simulated data, Claude answers need an API key, it is not deployed and still uses SQLite, Finance has not signed off the KPI formulas, and phones cannot reach it on public Wi-Fi. Several earlier gaps are now closed in version 1.4: alert notifications by email or chat, draft purchase orders, an activity log, Excel and PDF output, stock import, the region filter and stock-ageing reports. The next steps follow directly: connect the real data feed, switch on Claude, deploy safely with HTTPS on PostgreSQL, add demand forecasting, get the Finance sign-off, and measure the baselines before going live.');
+  s.addNotes('To be honest about where it stands: the data sync exists but has only been tested against a simulated feed and a fake HTTP endpoint, not the real ERP; Claude answers need an API key; the Docker stack is written but has not been run, so there is no production server yet; the forecast uses fixed lead times per location type; Finance has not signed off the KPI formulas; and phones cannot reach it on public Wi-Fi. Many earlier gaps are closed: version 1.4 added notifications, purchase-order drafts, the activity log, Excel and PDF output, stock import, the region filter and ageing reports, and version 1.5 added the sync, backorders, forecasting and PostgreSQL. The next steps follow directly: connect the sync to the real feed, switch on Claude, run the stack on a company server, record supplier lead times, get the Finance sign-off, and measure the baselines before going live.');
 
-  // ================= 12. Thank you =================
+  // ================= 12. Phase 2 delivered (v1.5) =================
+  s = pres.addSlide({ masterName: 'CONTENT' });
+  s.addText('Phase 2 delivered in v1.5 (18 Dec 2026)', { placeholder: 'title' });
+  const phase2 = [
+    [I.sync, H.accent2, 'ERP / WMS data sync', 'Every 15 min from a simulated or HTTP source; bad rows kept with the reason. Off by default.'],
+    [I.chart, H.accent3, 'Stockout rate, any dates', 'New KPI: 5.3% (Home has 7 cards). Charts take any from–to dates (FR-19).'],
+    [I.cart, H.dk2, 'Backorders (FR-14)', 'Act → Backorders: 64 open, 25 fulfilled in the demo; filled oldest first.'],
+    [I.calendar, H.accent2, 'Demand forecast', 'Next 28 days per location; suggested reorder point and max stock (95% service level); Apply.'],
+    [I.database, H.accent6, 'Production setup', 'PostgreSQL 16; Docker Compose with Caddy HTTPS and nightly backups; /api/health.'],
+    [I.vial, H.accent3, 'Tested', '368 / 368 tests, 40 endpoints, 11 tables; 262 server tests also pass on PostgreSQL 16.6.'],
+  ];
+  for (const [i, [ic, col, head, desc]] of phase2.entries()) {
+    const x = 0.6 + (i % 3) * 4.15, y = 1.45 + Math.floor(i / 3) * 2.0;
+    card(s, x, y, 3.95, 1.8, { fill: H.lt2, name: `${head} card` });
+    await iconCircle(s, ic, x + 0.22, y + 0.2, 0.55, col, 'FFFFFF', head);
+    text(s, head, { x: x + 0.9, y: y + 0.2, w: 2.95, h: 0.55, fontSize: 15, bold: true, color: C.text2, valign: 'middle' });
+    text(s, desc, { x: x + 0.25, y: y + 0.88, w: 3.5, h: 0.85, fontSize: 12.5 });
+  }
+  card(s, 0.6, 5.55, 12.15, 1.25, { fill: 'FFFFFF', line: H.accent4, lineW: 1.25, noShadow: true, name: 'Still open box' });
+  await glyph(s, I.warn, H.accent4, 0.88, 5.98, 0.38, 'Still open');
+  text(s, [
+    { text: 'Still open: ', options: { bold: true, color: C.accent4 } },
+    { text: 'the real ERP feed is not connected (the sync is tested on a simulated feed and a fake HTTP endpoint only, risk R-01) · the Docker stack is written but not yet run, and there is no production server · Finance review of the KPI formulas · forecast lead times are fixed per location type.' },
+  ], { x: 1.45, y: 5.55, w: 11.1, h: 1.25, fontSize: 13.5, valign: 'middle' });
+  s.addNotes('Release 1.5, on 18 December, completed Phase 2. First, an ERP and WMS data sync: every fifteen minutes it loads stock movements from a simulated feed or an HTTP endpoint, checks every row and keeps bad rows with the reason. It is off by default so the demo figures do not move; it has its own Admin page, Data sync, and an amber banner warns when data goes stale. Second, a stockout-rate KPI, 5.3 percent in the demo data, so Home now has seven KPI cards, and charts accept any custom date range, which completes FR-19. Third, backorders, FR-14: a new Backorders page under Act, with 64 open and 25 fulfilled in the demo data; orders are filled oldest first as soon as stock arrives. Fourth, a demand forecast on the product page: a weekday-seasonal moving average for the next 28 days, with a suggested reorder point and maximum at a 95 percent service level that a planner can apply. Fifth, a production setup: PostgreSQL 16, Docker Compose with Caddy for HTTPS and nightly backups, and a health endpoint. All 368 tests pass, 262 server and 106 client, across 40 endpoints and 11 tables, and the server tests also pass on PostgreSQL. What is still open: the real ERP feed is not connected, the Docker stack has not been run and there is no production server, Finance still has to review the KPI formulas, and forecast lead times are fixed per location type.');
+
+  // ================= 13. Thank you =================
   s = pres.addSlide({ masterName: 'TITLE_DARK' });
   s.addShape(S.OVAL, { x: 9.6, y: -1.8, w: 5.6, h: 5.6, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle' });
   text(s, 'Thank you. Let me show it live.', { x: 0.8, y: 2.0, w: 11.7, h: 1.2, fontSize: 48, bold: true, color: C.background1, align: 'center', valign: 'middle', fontFace: 'Century Schoolbook' });

@@ -58,11 +58,13 @@ const KPIS: DashboardKpis = {
     outOfStockItems: kpi(14, 2, 600),
     overstockItems: kpi(46, 16, 187.5),
     inventoryTurnover: kpi(20.6, 27.3, -24.5),
+    stockoutRate: kpi(5.3, 4.9, 8.2),
   },
   topAtRisk: [riskRow],
 };
 
 const TRENDS: DashboardTrends = {
+  range: { from: '2026-12-04', to: '2026-12-05', days: 2, custom: false },
   stockValueTrend: [
     { date: '2026-12-04', value: 15_000_000, units: 50_000 },
     { date: '2026-12-05', value: 15_556_237, units: 52_000 },

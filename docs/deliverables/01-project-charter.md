@@ -64,6 +64,21 @@ Also added in v1.4: a Home page with a "Needs action today" panel, stock import 
 accounts or people outside the project): hosting with HTTPS, PostgreSQL, Finance sign-off of the KPI
 formulas and live Claude answers.
 
+**Scope update (v1.5.0, 18 Dec 2026): Phase 2.** The remaining Phase 2 candidates that the project can
+build on its own are now delivered:
+
+| Phase 2 item | Delivered in v1.5 | Still needs the outside world |
+|---|---|---|
+| Live ERP / WMS integration | ✅ Scheduled data sync of stock movements (every 15 min), off by default; a simulated demo feed or a real `ERP_URL`; bad rows kept with the reason; run history and **Sync now** on Admin → Data sync; a stale-data banner when the sync falls behind | 🟡 The real ERP feed: the HTTP source is tested only against a fake endpoint (risk R-01) |
+| Backorder tracking | ✅ Act → Backorders: open orders oldest first, fulfilled automatically when stock covers them, or by hand (Planner, Ops Head) | — |
+| Forecasting / demand prediction | ✅ 28-day demand forecast on the product page, with suggested reorder point and max stock per location; nothing changes until a Planner presses **Apply** | 🟡 Real supplier lead times (fixed at 7 days warehouse, 3 days store for now) |
+| Production hosting, monitoring and backups | ✅ PostgreSQL 16, `Dockerfile` and `docker-compose.yml` (database, app, HTTPS proxy, nightly backups kept 14 days), `GET /api/health` ([DEPLOYMENT.md](../DEPLOYMENT.md)) | 🟡 A real server and domain; the Docker setup has not been run yet (Docker was not installed on the build machine) |
+
+Also added in v1.5: a **Stockout rate** KPI (7th card on Home) and a **custom date range** for the value
+trend and product charts. Still out of scope: SSO and user administration screens, physical stock counts
+(Inventory Accuracy KPI), SMS / WhatsApp alerts and live purchase orders. Finance sign-off of the KPI
+formulas is still needed.
+
 ## 4. Deliverables
 
 | # | Deliverable | Where |
@@ -104,9 +119,9 @@ Two milestones a week.
 
 ## 7. Assumptions, constraints and risks (summary)
 
-- **Data:** the demo uses a simulated, deterministic dataset. Connecting real ERP/WMS data is Phase 2.
+- **Data:** the demo uses a simulated, deterministic dataset. The ERP/WMS sync is built (v1.5) but off by default and not yet connected to the real ERP.
 - **AI:** works offline by default; the real LLM (Claude) needs an API key, has a cost per request, and its answers must be reviewed before acting.
-- **Hosting:** runs locally; a production deployment path is documented but not provisioned.
+- **Hosting:** runs locally; the production setup (PostgreSQL, Docker Compose, HTTPS, backups) is built and documented in [DEPLOYMENT.md](../DEPLOYMENT.md) (v1.5), but no server is provisioned yet.
 - Detailed risks are tracked in the Risk Log (`docs/deliverables/05`).
 
 ## 8. Sign-off

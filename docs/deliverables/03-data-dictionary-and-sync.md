@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Architecture, Data Dictionary & API Spec (Deliverable 3 of 9) |
-| **Author / Date** | [Intern Name] / 17 Dec 2026 (v1.4: 8 tables, adds `AuditLog` and `Notification`) |
+| **Author / Date** | [Intern Name] / 18 Dec 2026 (v1.5: 11 tables, adds `Backorder`, `SyncRun` and `SyncRejection`; v1.4 added `AuditLog` and `Notification`) |
 
 This deliverable has three parts. Two already exist as maintained project docs; this file adds the rest.
 
@@ -27,15 +27,24 @@ erDiagram
     Location |o--o{ User : "manages (Managers only)"
     User |o--o{ AuditLog : "did (userId kept as plain value)"
     Alert }o..o{ Notification : "summarised in a digest"
+    Location ||--o{ Backorder : "owes"
+    Product  ||--o{ Backorder : "ordered"
+    SyncRun  ||--o{ SyncRejection : "refused"
 ```
 
 *v1.4:* `AuditLog` and `Notification` (migration `20261216090000_audit_and_notifications`) have **no
 foreign keys** on purpose: an audit row keeps the user's name and role as text, so it stays readable
 even if the user is later changed or removed, and a notification is one message that may cover many
-alerts. The dotted lines are logical links only. 8 tables in total.
+alerts. The dotted lines are logical links only. 8 tables after v1.4.
 
-Database: **SQLite**, accessed only through the **Prisma ORM** (schema: `server/prisma/schema.prisma`,
-migrations: `server/prisma/migrations/`). Fields marked *enum-like* are stored as text because SQLite
+*v1.5:* `Backorder`, `SyncRun` and `SyncRejection` (migration `20261218090000_phase2_sync_backorders`),
+and an index on `StockMovement.reference`. **11 tables in total.**
+
+Database: **SQLite** in development and **PostgreSQL 16** in production (v1.5), accessed only through the
+**Prisma ORM** (schema: `server/prisma/schema.prisma`, migrations: `server/prisma/migrations/`). The
+PostgreSQL schema `server/prisma/postgres/schema.prisma` is generated from it (`npm run db:pg:schema`,
+checked by `npm run db:pg:check`) and has its own migrations
+([D-24](../DECISIONS.md#d-24-postgresql-through-a-generated-schema-sqlite-stays-for-development)). Fields marked *enum-like* are stored as text because SQLite
 has no enum type; their allowed values are enforced in code (`server/src/domain/constants.ts`) and by Zod validation.
 
 ## 2. Data dictionary
@@ -88,7 +97,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 | `type` | Text (enum-like) | `Inbound` \| `Outbound` \| `Transfer` \| `Adjustment` | Delivery, sale, transfer, or correction |
 | `quantity` | Integer | **Signed** | Change at this location: + arrived, − left. A transfer = two rows (− source, + destination) with the same reference |
 | `timestamp` | DateTime | Indexed with productId and with locationId; two covering indexes (timestamp, type, productId, locationId, quantity) and (type, timestamp, productId, locationId, quantity) for KPI and trend totals | When it happened |
-| `reference` | Text | Required | Source document, e.g. `PO-001234`, `SO-20261205-BLR`, `TRF-000045`, `ADJ-000012`; since v1.4 also `IMP-000001` (an applied stock import). An approved transfer gets the next `TRF-` number |
+| `reference` | Text | Required; **indexed** (*v1.5*, so the data sync can check "already loaded?" quickly) | Source document, e.g. `PO-001234`, `SO-20261205-BLR`, `TRF-000045`, `ADJ-000012`; since v1.4 also `IMP-000001` (an applied stock import); since v1.5 `BO-000022` (a fulfilled backorder) and the source system's own reference for synced rows (e.g. `ERP-202612180845-001`). An approved transfer gets the next `TRF-` number |
 
 ### Alert: a stock problem needing attention
 
@@ -122,7 +131,7 @@ has no enum type; their allowed values are enforced in code (`server/src/domain/
 | `userId` | Integer | Nullable, no FK | The user who acted (kept as a plain value) |
 | `userName` | Text | Required | Name at the time of the action |
 | `role` | Text (enum-like) | `Planner` \| `Manager` \| `OpsHead` | Role at the time of the action |
-| `action` | Text (enum-like) | Indexed with `createdAt` | e.g. `auth.login`, `alert.acknowledge`, `alert.resolve`, `transfer.create`, `import.stock`, `export.inventory`, `purchaseOrder.export`, `notification.send` |
+| `action` | Text (enum-like) | Indexed with `createdAt` | e.g. `auth.login`, `alert.acknowledge`, `alert.resolve`, `transfer.create`, `import.stock`, `export.inventory`, `purchaseOrder.export`, `notification.send`; since v1.5 `sync.run`, `backorder.fulfil`, `inventory.applyForecast` |
 | `entityType` | Text | Required | e.g. `Alert`, `Transfer`, `PurchaseOrder`, `Import`, `User` |
 | `entityId` | Text | Nullable | Id or reference of the thing acted on, e.g. `TRF-000045`, `IMP-000001` |
 | `summary` | Text | Required | One plain-English line shown on the Activity log page, e.g. "Acknowledged: Sugar 1kg at … (Out of stock)" |
@@ -146,7 +155,48 @@ update or delete endpoint.
 | `error` | Text | Nullable | Why a send failed |
 | `createdAt` | DateTime | Default now, indexed | When it was attempted |
 
-### Volumes (demo dataset, verified 17 Dec 2026, v1.4)
+### Backorder: a customer order waiting for stock (*v1.5*)
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | Integer | PK, auto-increment | Backorder identifier |
+| `productId` | Integer | FK → Product.id (cascade delete); indexed with locationId | What the customer ordered |
+| `locationId` | Integer | FK → Location.id (cascade delete) | Where the order is waiting |
+| `quantity` | Integer | Required | Units ordered |
+| `customerRef` | Text | Required | Customer order number, e.g. `CO-20261209-0022` |
+| `status` | Text (enum-like) | `Open` (default) \| `Fulfilled`; indexed with locationId | Fulfilled is final |
+| `createdAt` | DateTime | Default now | When the order came in (oldest is served first) |
+| `fulfilledAt` | DateTime | Nullable | When it was fulfilled |
+
+Fulfilling an order (automatically, oldest first, when available stock covers it; or by hand) writes an
+`Outbound` movement with reference `BO-<id>` and lowers stock in the same transaction, so stock and
+history stay consistent.
+
+### SyncRun: one ERP/WMS data sync (*v1.5*)
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | Integer | PK, auto-increment | Run identifier |
+| `source` | Text (enum-like) | `simulated` \| `http` | Where the rows came from |
+| `status` | Text (enum-like) | `Running` \| `Succeeded` \| `Failed`; indexed with finishedAt | Outcome |
+| `startedAt` | DateTime | Default now, indexed | When the run started |
+| `finishedAt` | DateTime | Nullable | When it ended |
+| `rowsRead` / `rowsApplied` / `rowsSkipped` / `rowsRejected` | Integer | Default 0 | Rows received, loaded, skipped as already loaded, and refused |
+| `cursor` | Text | Nullable | Where the next run continues (the newest source timestamp read) |
+| `error` | Text | Nullable | Why a run failed, e.g. "ERP answered 503" |
+
+### SyncRejection: a source row the sync refused (*v1.5*)
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | Integer | PK, auto-increment | Rejection identifier |
+| `runId` | Integer | FK → SyncRun.id (cascade delete), indexed | The run that refused it |
+| `reference` | Text | Required | The row's reference as sent |
+| `rowJson` | Text (JSON) | Required | The row exactly as the source sent it, so it can be fixed at the source |
+| `reason` | Text | Required | e.g. "Unknown SKU UNKNOWN-999", "Stock would go below zero (91 on hand, change -141)" |
+| `createdAt` | DateTime | Default now, indexed | When it was refused |
+
+### Volumes (demo dataset, verified 17 Dec 2026, v1.4; backorders added 18 Dec 2026, v1.5)
 
 | Table | Rows |
 |---|---|
@@ -158,6 +208,10 @@ update or delete endpoint.
 | User | 20: 1 Inventory Planner, 1 Operations Head and 18 Store Managers (one per location, each with its `locationId`) |
 | AuditLog | 0 after `npm run seed` (the seed empties it); grows as people use the app |
 | Notification | 0 after `npm run seed` (the seed never sends); grows with each alert digest or test |
+| Backorder | 89: 64 open (1,009 units, ₹10.1 L at selling price) and 25 fulfilled |
+| SyncRun, SyncRejection | 0 after `npm run seed`; grow only when the sync is switched on |
+
+The PostgreSQL seed (v1.5) gives the same figures: 2,253 stock lines, 2,14,034 movements, 680 active alerts, 64 open + 25 fulfilled backorders, 20 users.
 
 InventoryItem rows per location (= products stocked there). Each product is stocked at 8–16 (average 12.5) of the
 18 locations (all 5 warehouses plus at least 3 stores).
@@ -196,32 +250,56 @@ InventoryItem rows per location (= products stocked there). Each product is stoc
 | **Stock import** (*v1.4*, Import stock page) | On demand, manual batch | When a Planner / Ops Head uploads a CSV or Excel file (max 2 MB) | Preview first; apply only with 0 errors, all rows in one transaction (Adjustment movements with an `IMP-` reference, items created/updated, alerts re-synced, audit row). Any error = nothing saved |
 | **Transfer approval** (*v1.4*) | On request | When a Planner / Ops Head approves a suggested transfer | One transaction: two Transfer movements (same `TRF-` reference), both stock levels, alert re-sync and audit row; a failure changes nothing |
 | **Home data** | On request | On page load / Refresh button | Client shows an error state with a Retry button per tile; "Data updated N min ago" from `GET /status/freshness` (latest movement or import), amber when older than 24 h |
+| **Backorder fulfilment** (*v1.5*) | In-process, with the alert job and after each data sync | Every 5 minutes, and after each sync run | Open orders the available stock now covers are fulfilled oldest first, in one transaction (after a sync, inside the sync's transaction): Outbound movement `BO-<id>`, stock, status. A failure changes nothing and the next cycle tries again |
+| **ERP/WMS data sync** (*v1.5*, off by default) | In-process scheduled batch | At start-up, then every `SYNC_INTERVAL_MINUTES` (15); or **Sync now** | See §3.2 |
 
-There is **no external source system** in this phase: the database is the source of truth, populated by the seed and, since v1.4, by stock files imported through the Import stock page (a manual bridge until the ERP/WMS sync below exists).
+With the sync off (the default), the database is the source of truth, populated by the seed and, since v1.4, by stock files imported through the Import stock page. Since v1.5 the ERP/WMS data sync (§3.2) can load stock movements from a source system; it has not yet been connected to the real ERP.
 
-### 3.2 Proposed design for ERP/WMS integration (Phase 2)
+### 3.2 ERP/WMS data sync (built in v1.5)
+
+*Proposed for Phase 2 in v1.0–v1.4; built in v1.5 (18 Dec 2026) as designed, with two changes noted
+below. Code: `server/src/services/sync/`; decision record
+[D-22](../DECISIONS.md#d-22-erpwms-sync-is-off-by-default-and-loads-movements-not-stock-levels).*
 
 ```mermaid
 flowchart LR
-    ERP["ERP<br/>(products, costs, POs)"] --> J
-    WMS["WMS<br/>(stock, movements)"] --> J
-    J["Sync job<br/>every 15 min"] --> S["Staging tables<br/>(raw copy)"]
-    S --> V{"Validate<br/>(Zod rules)"}
-    V -- valid --> U["Upsert into<br/>InventoryItem / StockMovement"]
-    V -- invalid --> Q["Rejected rows<br/>(review queue)"]
-    U --> A["syncAlerts()"]
-    U --> M["SyncRun log<br/>(start, end, rows, status)"]
-    M --> B["Dashboard 'data as of' time<br/>+ stale-data banner"]
+    T["Timer: start-up, then every<br/>SYNC_INTERVAL_MINUTES (15)"] --> R["runSync<br/>(one run at a time)"]
+    N["Sync now<br/>(Admin → Data sync)"] --> R
+    R --> SRC["Source: simulated feed, or<br/>GET ERP_URL?since=cursor<br/>(3 retries)"]
+    SRC --> V{"Check each row"}
+    V -- "reference already loaded" --> K["Skipped"]
+    V -- invalid --> Q["SyncRejection<br/>(reason + raw row)"]
+    V -- valid --> U["One transaction: StockMovement,<br/>InventoryItem stock, alerts,<br/>backorders first in, first out"]
+    U & Q & K --> M["SyncRun<br/>(counts, cursor, status)"]
+    M --> B["/status/freshness →<br/>stale-data banner"]
 ```
 
-| Decision | Recommendation | Why |
+| Decision | What was built | Why |
 |---|---|---|
-| Batch vs real-time | **Scheduled batch every 15 minutes** (incremental: only rows changed since the last successful run) | Enough for stock decisions; far simpler and cheaper than real-time streaming. Real-time (webhooks) only if a business case appears. |
-| Idempotency | Upsert keyed by `(sku, location)` for stock and by the source document reference for movements | Re-running a batch never creates duplicates |
-| Validation | Reject negative stock, unknown SKUs/locations, reserved > on hand; keep rejected rows for review | Bad source data never silently corrupts dashboard numbers |
-| Retries | 3 retries with exponential back-off (1 → 2 → 4 min) per run; respect API rate limits (`Retry-After`) | Handles temporary network or rate-limit failures |
-| Failure visibility | `SyncRun` table + "Data as of HH:MM" on every page; banner if the last success is > 30 minutes old | Users always know whether numbers are fresh (the UI spec's stale-data state). v1.4 already shows "Data updated N min ago" (amber after 24 h) from the latest movement or import; a `SyncRun` would feed the same indicator |
-| Reconciliation | Daily totals check: dashboard vs source system (template in `06`) | Proves numbers match the system of record |
+| On or off | `SYNC_SOURCE` = `off` (default) · `simulated` (a built-in demo feed: 10 good rows and 2 deliberately bad ones per run) · `http` (`ERP_URL`, optional bearer token `ERP_API_KEY`; the server refuses to start with `http` and no `ERP_URL`) | Off by default so the seeded demo figures never move |
+| What is loaded | **Stock movements** (sales, deliveries, transfers, adjustments), not stock levels. Each good row becomes a `StockMovement` and changes `InventoryItem.quantityOnHand` | *Changed from the proposal* (no staging tables, no stock upsert): every KPI and chart is built from movements, so overwriting stock levels would break the history |
+| Batch vs real-time | **Scheduled batch** every `SYNC_INTERVAL_MINUTES` (default 15), incremental: the source is asked for rows since the last successful run's cursor. At most 5,000 rows per run; the rest wait for the next run | Enough for stock decisions; far simpler than streaming |
+| Idempotency | A row whose `reference` was already loaded for the same product and location is **skipped** (counted as `rowsSkipped`). `StockMovement.reference` is indexed for this check | Re-running a batch never loads a movement twice |
+| Validation | Each row is checked: shape (Zod), known SKU, known location, the location stocks the product, sign matches the type (`Inbound` +, `Outbound` −, never 0), timestamp not in the future (5 minutes' tolerance for clock differences), and stock never below zero. A bad row goes to `SyncRejection` with the reason and the row exactly as sent; the good rows still load | One typo in the source never stops all updates, and bad data never silently corrupts the numbers |
+| Transaction | All good rows of a run in **one transaction** with the stock change, the alert re-check for the touched items and first-in-first-out backorder fulfilment | Nothing is half-loaded |
+| Retries | HTTP: 3 retries, waiting 1 s, 2 s, 4 s, or what `Retry-After` says (up to 5 min); gives up at once on a 4xx other than 429; 30 s timeout per call. A failed run is `Failed` with the error and keeps the cursor, so the next run retries the same window | *Changed from the proposal* (seconds, not minutes, inside one run; the next scheduled run is the longer retry) |
+| Failure visibility | Every run is a `SyncRun` row (Running → Succeeded / Failed), shown on **Admin → Data sync** with the rejected rows. `GET /status/freshness` reports the last success; when the sync is on and that is older than `SYNC_STALE_AFTER_MINUTES` (default 30), every page shows an amber banner. Each run is in the activity log (`sync.run`) and the server log | Users always know whether numbers are fresh |
+| Reconciliation | Daily totals check: dashboard vs source system (template in `06`) | Proves numbers match the system of record. Still to do against the real ERP (risk R-01) |
+
+**Row format for the HTTP feed.** The app calls `GET ERP_URL?since=<cursor>` and expects
+`{ "rows": [ … ], "cursor": "…" }` (full guide: [DEPLOYMENT.md §5](../DEPLOYMENT.md#5-connecting-the-erp--wms)):
+
+| Field | Type | Rule |
+|---|---|---|
+| `reference` | Text, 1–64 characters | The source document number, unique per product and location (e.g. `GRN-88121`); used to skip rows already loaded |
+| `sku` | Text | Must match `Product.sku` |
+| `location` | Text | The location's name, its city when only one location is there, or the start of its name when that is unique |
+| `type` | Text | `Inbound`, `Outbound`, `Transfer` or `Adjustment` |
+| `quantity` | Whole number, not 0 | Signed change at that location: + in, − out. `Inbound` must be positive, `Outbound` negative |
+| `timestamp` | ISO 8601 with time zone | e.g. `2026-12-18T09:15:00+05:30`; not in the future |
+
+**Tested:** the simulated feed, and the HTTP source against a fake endpoint (503 / 429 retries,
+`Retry-After`, give-up on 401). **Not yet tested against the real ERP** (risk R-01).
 
 ## 4. API specification
 
@@ -230,7 +308,8 @@ See [`docs/API.md`](../API.md). Summary of the conventions requested for this de
 | Topic | Implementation |
 |---|---|
 | Core endpoints | Inventory summary `GET /dashboard/kpis`, `/dashboard/trends` (`days`, `region`) · warehouse drill-down `GET /inventory?locationId=&region=` · SKU details `GET /products/:id` (+ `/movements`) · alerts `GET /alerts`, `PATCH /alerts/:id` · export `GET /inventory/export` (CSV), `/inventory/export.xlsx` |
-| Added in v1.4 | `/transfers/suggestions`, `POST /transfers` · `/purchase-orders/draft` (+ `.xlsx`, `.csv`) · `/import/template.csv`, `POST /import/stock` · `/notifications`, `/notifications/settings`, `POST /notifications/test` · `/audit` · `/analytics/aging`, `/analytics/regions` · `/status/freshness` · `POST /auth/logout`. 32 documented endpoints in total |
+| Added in v1.4 | `/transfers/suggestions`, `POST /transfers` · `/purchase-orders/draft` (+ `.xlsx`, `.csv`) · `/import/template.csv`, `POST /import/stock` · `/notifications`, `/notifications/settings`, `POST /notifications/test` · `/audit` · `/analytics/aging`, `/analytics/regions` · `/status/freshness` · `POST /auth/logout` (32 endpoints after v1.4) |
+| Added in v1.5 | `/backorders`, `POST /backorders/:id/fulfil` · `/products/:id/forecast`, `POST /inventory/:id/apply-forecast` · `/sync/status`, `/sync/runs`, `/sync/rejections`, `POST /sync/run` · `GET /health` now checks the database (no sign-in). `from` + `to` on `/dashboard/trends` and `/products/:id/movements`. **40 documented endpoints in total** |
 | Pagination | `page` (≥ 1) and `pageSize` (1–100, default 20); responses include `total` and `totalPages` |
 | Errors | `{ "error": { "code", "message" } }` with 400, 401, 403, 404, 409, 429, 500 |
-| Auth | Every endpoint except login and logout needs sign-in: the httpOnly `ivd_token` cookie (browser, since v1.4) or `Authorization: Bearer <JWT>` (API clients, tests) |
+| Auth | Every endpoint except login, logout and health needs sign-in: the httpOnly `ivd_token` cookie (browser, since v1.4) or `Authorization: Bearer <JWT>` (API clients, tests) |

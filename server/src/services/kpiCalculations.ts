@@ -9,6 +9,9 @@
  *         turnover = (cost of goods sold in the period ÷ average stock value in the period)
  *                    × (365 ÷ period days)
  *     Higher = stock moves faster; low turnover means cash is sitting on shelves.
+ *   - Stockout rate (Phase 2): share of stocked positions (product × location) that are out of
+ *         stock, in percent, 1 decimal. 120 out of 2,253 positions -> 5.3%.
+ *     Lower is better. It complements the out-of-stock COUNT, which grows with the range carried.
  *   - Change vs last period: this period's value minus the value one period (30 days) ago.
  */
 import type { StockStatus } from '../domain/constants';
@@ -32,6 +35,12 @@ const round = (value: number, decimals: number): number => {
   const factor = 10 ** decimals;
   return Math.round(value * factor) / factor;
 };
+
+/** Out-of-stock positions as a percentage of all positions (0 when there are none). */
+export function stockoutRate(outOfStock: number, positions: number): number {
+  if (positions <= 0) return 0;
+  return round((outOfStock / positions) * 100, 1);
+}
 
 export function summarizeInventory(items: ValuedLevels[]): InventorySummary {
   const skus = new Set<number>();

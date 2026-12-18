@@ -6,6 +6,8 @@
 import {
   ArrowLeftRight,
   Bell,
+  ClipboardList,
+  RefreshCcw,
   BellRing,
   Boxes,
   FileSpreadsheet,
@@ -41,9 +43,11 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/ai', label: 'AI Insights', icon: Sparkles, group: 'Overview' },
   { to: '/transfers', label: 'Transfers', icon: ArrowLeftRight, group: 'Act' },
   { to: '/purchase-orders', label: 'Purchase orders', icon: ShoppingCart, group: 'Act' },
+  { to: '/backorders', label: 'Backorders', icon: ClipboardList, group: 'Act' },
   { to: '/reports', label: 'Reports', icon: FileSpreadsheet, group: 'Act' },
   { to: '/import', label: 'Import stock', icon: Upload, group: 'Admin', roles: ACTORS },
   { to: '/notifications', label: 'Notifications', icon: BellRing, group: 'Admin', roles: ACTORS },
+  { to: '/sync', label: 'Data sync', icon: RefreshCcw, group: 'Admin', roles: ACTORS },
   { to: '/activity', label: 'Activity log', icon: History, group: 'Admin', roles: ACTORS },
 ];
 

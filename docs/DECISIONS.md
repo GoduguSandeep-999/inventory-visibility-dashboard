@@ -30,6 +30,9 @@ is the fuller "why" behind them.
 | [D-19](#d-19-notifications-with-an-outbox-fallback) | Notifications with an outbox fallback | Accepted | 15 Dec 2026 |
 | [D-20](#d-20-import-with-preview-then-apply) | Import with preview-then-apply | Accepted | 15 Dec 2026 |
 | [D-21](#d-21-one-manager-for-every-location) | One manager for every location | Accepted | 17 Dec 2026 |
+| [D-22](#d-22-erpwms-sync-is-off-by-default-and-loads-movements-not-stock-levels) | ERP/WMS sync off by default; loads movements | Accepted | 18 Dec 2026 |
+| [D-23](#d-23-forecast-with-a-weekday-seasonal-moving-average) | Forecast with a weekday-seasonal moving average | Accepted | 18 Dec 2026 |
+| [D-24](#d-24-postgresql-through-a-generated-schema-sqlite-stays-for-development) | PostgreSQL through a generated schema | Accepted | 18 Dec 2026 |
 
 ---
 
@@ -159,6 +162,24 @@ is the fuller "why" behind them.
 - **Decision:** the seed creates one Store Manager for each of the 18 locations (5 warehouses and 13 stores), 20 users in all. They keep the existing `Manager` role and are tied to their location by `User.locationId`; managers are listed in `LOCATION_MANAGERS` in `prisma/seed-data.ts`, and the seed stops if a location has no manager, two managers, or a manager points at an unknown location.
 - **Rejected:** a separate Warehouse Manager role (the rights would be identical, so it would add a role without adding a rule); a many-to-many user-to-location table (no one manages more than one location; the Planner and Ops Head already see all); linking users directly to products (access follows the location's range, D-14).
 - **Consequences:** every location can be demonstrated from its own manager's view, with no code change: `resolveLocationScope` (D-09) already handles any `locationId`. A test signs in as all 18 managers and checks each sees exactly their own location's stock. Adding a location now means adding it and its manager to the seed data.
+
+### D-22 ERP/WMS sync is off by default and loads movements, not stock levels
+- **Context:** Phase 2 adds a scheduled data sync. The demo figures in every document and deck come from a deterministic seed (D-06); a sync that ran on its own would change them on every start. The real ERP is not available yet, so its format is not known.
+- **Decision:** `SYNC_SOURCE` is `off` unless set (`simulated` = a seeded demo feed, `http` = `ERP_URL?since=<cursor>`). The source sends **stock movements**, not stock levels; each is checked (Zod row shape, known SKU and location, sign matches the type, no future timestamp, stock never below zero) and the good ones are written in one transaction with the stock, alerts and backorders. A row whose reference was already loaded is skipped, so a re-run is safe. Bad rows go to `SyncRejection` with the reason and the raw row. Every run is a `SyncRun`. HTTP calls retry 3 times with back-off and honour `Retry-After`.
+- **Rejected:** overwriting stock levels from the source (loses the movement history every KPI and chart is built from); rejecting the whole batch on one bad row (one typo would stop all updates); syncing on by default (the demo numbers would drift).
+- **Consequences:** a stale-data banner appears on every page when the sync is on and the last success is older than `SYNC_STALE_AFTER_MINUTES`. The HTTP source is tested against a fake endpoint only; it must be checked against the real ERP before go-live (R-01).
+
+### D-23 Forecast with a weekday-seasonal moving average
+- **Context:** Planners set reorder points and max stock by hand. Phase 2 asks for suggested levels from demand. There are 90 days of daily sales per item; most items sell a few units a day with a clear weekday pattern.
+- **Decision:** level = average daily sales over the last 28 complete days; weekday index = that weekday's average ÷ the overall average (from 90 days); forecast = level × index for the next 28 days. Error σ = RMS of the last 28 days' forecast error. Reorder point = lead-time demand + 1.65 σ √(lead time) (95% service level; lead time 7 days for warehouses, 3 for stores); max stock = reorder point + 14 days of demand, rounded up to packs of 5. Nothing changes until a Planner or the Ops Head presses **Apply** (audit-logged).
+- **Rejected:** ARIMA / Prophet / ML models (more moving parts than 90 days of history can support, harder to explain to a planner); changing levels automatically (planners must stay in control).
+- **Consequences:** the method is explainable on one line and unit-tested. Lead times are constants per location type until supplier lead times are captured; revisit when a year of history exists (yearly seasonality).
+
+### D-24 PostgreSQL through a generated schema; SQLite stays for development
+- **Context:** production needs a server database with backups; SQLite keeps local setup to one command. Prisma ties a schema file to one provider.
+- **Decision:** `prisma/schema.prisma` (SQLite) stays the source of truth. `npm run db:pg:schema` writes `prisma/postgres/schema.prisma` with the provider swapped, and `npm run db:pg:check` fails if it is out of date. PostgreSQL has its own migration folder. The one raw SQL query (daily totals) has a PostgreSQL version chosen from `DATABASE_URL`. Docker Compose runs PostgreSQL 16, the app, Caddy (HTTPS) and a nightly `pg_dump`.
+- **Rejected:** switching development to PostgreSQL (every contributor would need a database server); two hand-kept schema files (they drift).
+- **Consequences:** a schema change needs `npm run db:pg:schema` and a PostgreSQL migration as well; the check script catches a forgotten one. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 

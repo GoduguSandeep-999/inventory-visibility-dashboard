@@ -2,8 +2,8 @@
 
 Base URL: `http://localhost:4000/api` (in development the web app calls `/api/...` and Vite proxies it).
 
-Examples use the v1.4.0 demo data (seeded 17 Dec 2026). They are shortened where marked `…`; ids,
-timestamps and fields not shown are omitted. 32 endpoints are documented.
+Examples use the v1.5.0 demo data (seeded 18 Dec 2026, the same figures as 17 Dec). They are shortened where
+marked `…`; ids, timestamps and fields not shown are omitted. 40 endpoints are documented.
 
 **Machine-readable spec:** [openapi.json](openapi.json) (OpenAPI 3.1). Import it into Postman,
 Insomnia or Swagger UI. `server/tests/openapi.contract.test.ts` checks that every route is documented
@@ -39,7 +39,7 @@ and that real responses match the schemas, so the spec can't silently drift from
 | 401 | `UNAUTHORIZED` | Missing, invalid or expired cookie/token; wrong email/password |
 | 403 | `FORBIDDEN` | Role or location not allowed |
 | 404 | `NOT_FOUND` | Unknown route, product or alert (or one outside your scope) |
-| 409 | `CONFLICT` | Invalid alert status change (e.g. resolving twice) |
+| 409 | `CONFLICT` | Invalid alert status change (e.g. resolving twice); backorder already fulfilled or not enough stock; sync switched off or already running; no sales to forecast from |
 | 429 | `RATE_LIMITED` | Too many AI requests (see `Retry-After` header) |
 | 500 | `INTERNAL_ERROR` | Unexpected server error (details are logged, not returned) |
 
@@ -59,7 +59,11 @@ and that real responses match the schemas, so the spec can't silently drift from
 | GET | [`/inventory/export`](#get-inventoryexport) | all (scoped) | CSV of the filtered view |
 | GET | [`/inventory/export.xlsx`](#get-inventoryexportxlsx) | all (scoped) | Excel file of the filtered view |
 | GET | [`/products/:id`](#get-productsid) | all (scoped) | Product, totals, stock per location |
-| GET | [`/products/:id/movements`](#get-productsidmovements) | all (scoped) | Daily movements + recent movements |
+| GET | [`/products/:id/movements`](#get-productsidmovements) | all (scoped) | Daily movements + recent movements (preset or custom dates) |
+| GET | [`/products/:id/forecast`](#get-productsidforecast) | all (scoped) | 28-day demand forecast + suggested levels per location |
+| POST | [`/inventory/:id/apply-forecast`](#post-inventoryidapply-forecast) | Planner/OpsHead | Write the suggested reorder point and max stock |
+| GET | [`/backorders`](#get-backorders) | all (scoped) | Customer orders waiting for stock + summary |
+| POST | [`/backorders/:id/fulfil`](#post-backordersidfulfil) | Planner/OpsHead | Ship a backorder now |
 | GET | [`/alerts`](#get-alerts) | all (scoped) | Alerts + summary counts |
 | PATCH | [`/alerts/:id`](#patch-alertsid) | all; Resolve = Planner/OpsHead | Acknowledge or resolve |
 | GET | [`/transfers/suggestions`](#get-transferssuggestions) | all (scoped) | Suggested moves from surplus to shortage |
@@ -73,12 +77,16 @@ and that real responses match the schemas, so the spec can't silently drift from
 | GET | [`/notifications/settings`](#get-notificationssettings) | Planner/OpsHead | Which channels are set up |
 | POST | [`/notifications/test`](#post-notificationstest) | Planner/OpsHead | Send a test message |
 | GET | [`/audit`](#get-audit) | Planner/OpsHead | Activity log |
+| GET | [`/sync/status`](#get-syncstatus) | Planner/OpsHead | Is the ERP/WMS sync on, last success |
+| GET | [`/sync/runs`](#get-syncruns) | Planner/OpsHead | Sync run history |
+| GET | [`/sync/rejections`](#get-syncrejections) | Planner/OpsHead | Rows the sync refused, with the reason |
+| POST | [`/sync/run`](#post-syncrun) | Planner/OpsHead | Run one sync now |
 | GET | [`/locations`](#get-locations) | all (scoped) | Locations you may see |
 | GET | [`/categories`](#get-categories) | all | Product categories |
 | GET | [`/ai/status`](#get-aistatus) | all | Active AI provider |
 | POST | [`/ai/summary`](#post-aisummary) | all (scoped) | Daily inventory summary |
 | POST | [`/ai/ask`](#post-aiask) | all (scoped) | Answer a question about the inventory |
-| GET | `/health` | public | Liveness check `{ "status": "ok", ... }` |
+| GET | [`/health`](#get-health) | public | Health check: database, version, uptime (200 or 503) |
 
 ---
 
@@ -143,6 +151,16 @@ When the stock data last changed (newest stock movement or stock-file import). T
 ```
 `lastUpdatedAt` is the later of the two; `stale` is `true` when nothing changed for more than 24 hours.
 
+Since v1.5.0 the response also says how fresh the **ERP/WMS sync** is:
+
+```json
+{ "syncEnabled": true, "lastSyncAt": "2026-12-18T03:15:49Z", "minutesSinceSync": 3,
+  "syncStaleAfterMinutes": 30, "syncStale": false }
+```
+`syncStale` is `true` when the sync is on and its last success is older than `SYNC_STALE_AFTER_MINUTES`
+(or it has never succeeded); every page then shows an amber banner. With the sync off (the default)
+`syncEnabled` is `false` and `syncStale` is always `false`.
+
 ---
 
 ## Dashboard
@@ -166,7 +184,8 @@ GET /api/dashboard/kpis
     "lowStockItems":     { "value": 279,      "previous": 501,      "change": -222,    "…": "…" },
     "outOfStockItems":   { "value": 120,      "previous": 13,       "change": 107,     "…": "…" },
     "overstockItems":    { "value": 281,      "previous": 141,      "change": 140,     "…": "…" },
-    "inventoryTurnover": { "value": 17.1,     "previous": 25.1,     "…": "…",          "changePercent": -31.9 }
+    "inventoryTurnover": { "value": 17.1,     "previous": 25.1,     "…": "…",          "changePercent": -31.9 },
+    "stockoutRate":      { "value": 5.3,      "previous": 0.4,      "change": 4.9,     "…": "…" }
   },
   "topAtRisk": [
     {
@@ -183,13 +202,17 @@ GET /api/dashboard/kpis
 - `previous` = the value 30 days ago; `changePercent` is `null` when `previous` is 0.
 - `totalSkus` counts products with at least one unit on hand. `inventoryTurnover` is annualised:
   (cost of goods sold ÷ average stock value) × 365 / 30.
+- `stockoutRate` (v1.5.0) = out-of-stock positions ÷ stocked positions (product × location), in %, 1 decimal:
+  120 of 2,253 = 5.3%. The Home card shows the change in percentage points.
 - Turnover and average daily sales are shown rounded here.
 - `topAtRisk`: up to 5 items, out of stock first (fastest sellers first), then low stock by fewest days of cover.
 
 ### GET /dashboard/trends
 
 Query: `locationId?`, `region?`, `days?` (7–180, default 90: length of the value trend; the Home page
-offers 30 / 60 / 90).
+offers 30 / 60 / 90), or a custom range `from` + `to` (v1.5.0, `YYYY-MM-DD`, both needed, `from` ≤ `to`,
+not in the future, at most 180 days back; otherwise `400`). The response has a `range`
+`{ "from", "to", "days", "custom" }` saying which dates were used.
 
 `200 OK` (arrays shortened)
 ```json
@@ -343,6 +366,19 @@ Same filters and columns as the CSV export, as an Excel workbook (built with `ex
 `Content-Disposition: attachment; filename="inventory-2026-12-17.xlsx"`. Each download is recorded in
 the activity log (`export.inventory`, e.g. "Exported 386 inventory rows to Excel").
 
+### POST /inventory/:id/apply-forecast
+
+v1.5.0, Planner/OpsHead. `:id` is the stock line (`inventoryItemId` from `/products/:id/forecast`). Writes
+the suggested reorder point and max stock, re-checks that line's alerts, and writes an audit row
+(`inventory.applyForecast`). No body.
+
+`200 OK`
+```json
+{ "inventoryItemId": 819, "before": { "reorderPoint": 440, "maxStock": 1760 }, "after": { "reorderPoint": 275, "maxStock": 725 } }
+```
+`404` if unknown or outside your scope; `409` if the line sold nothing in the last 28 days (nothing to
+forecast from).
+
 ---
 
 ## Products
@@ -382,7 +418,8 @@ GET /api/products/67
 
 ### GET /products/:id/movements
 
-Query: `locationId?`, `days?` (7–90, default 90).
+Query: `locationId?`, `days?` (7–90, default 90), or `from` + `to` (v1.5.0, the same rules as
+`/dashboard/trends` but at most 90 days back, the movement history kept per product).
 
 ```http
 GET /api/products/67/movements?days=7&locationId=5
@@ -404,6 +441,83 @@ GET /api/products/67/movements?days=7&locationId=5
 `daily` has one entry per day (oldest first); `stockLevel` is the closing stock that day.
 `recent` lists up to 25 movements, newest first. `quantity` is signed (+ in, − out). The `recent`
 row above is what you see after approving the suggested Sugar transfer (`POST /transfers`).
+
+### GET /products/:id/forecast
+
+v1.5.0. Query: `locationId?`. Demand forecast for the next 28 days and suggested stock levels per location
+([D-23](DECISIONS.md#d-23-forecast-with-a-weekday-seasonal-moving-average)).
+
+```http
+GET /api/products/67/forecast
+```
+
+`200 OK` (Sugar 1kg, shortened)
+```json
+{
+  "productId": 67,
+  "method": "Weekday-seasonal moving average: last 28 days’ average sales × weekday pattern (90 days). …",
+  "horizonDays": 28,
+  "totalForecastUnits": 8756,
+  "series": [
+    { "date": "2026-11-20", "actual": 296, "forecast": null },
+    "…",
+    { "date": "2026-12-18", "actual": null, "forecast": 301.8 },
+    "…"
+  ],
+  "locations": [
+    {
+      "inventoryItemId": 819, "locationName": "Mumbai Central Warehouse", "locationType": "Warehouse",
+      "avgDailyDemand": 32.11, "forecastUnits": 899, "leadTimeDays": 7,
+      "current":   { "reorderPoint": 440, "maxStock": 1760 },
+      "suggested": { "reorderPoint": 275, "maxStock": 725, "leadTimeDemand": 224.7, "safetyStock": 49.4 }
+    },
+    "…"
+  ]
+}
+```
+`series` = 28 days of actual sales then 28 days of forecast. `suggested` is `null` for a location with no
+sales in the last 28 days. Reorder point = lead-time demand + 1.65 σ √lead time (95% service level); max
+stock = reorder point + 14 days of demand, rounded up to packs of 5. Nothing changes until Apply.
+
+---
+
+## Backorders
+
+Customer orders waiting because the item was out of stock (v1.5.0, FR-14). Orders are fulfilled
+automatically, oldest first per item, as soon as available stock covers them: every 5 minutes with the
+alert check, and after every data sync. A newer order never jumps an older one for the same item.
+
+### GET /backorders
+
+Query: `locationId?`, `region?`, `status?` (`Open` \| `Fulfilled`; none = both), `productId?`,
+`page?` (default 1), `pageSize?` (1–100, default 20). Store Managers see their own location only.
+
+`200 OK` (shortened)
+```json
+{
+  "page": 1, "pageSize": 20, "total": 64, "totalPages": 4,
+  "summary": { "open": 64, "openUnits": 1009, "openValue": 1005113, "fulfilledLast30Days": 21 },
+  "backorders": [
+    {
+      "id": 22, "customerRef": "CO-20261209-0022", "status": "Open", "quantity": 20,
+      "createdAt": "2026-12-09T05:42:00Z", "fulfilledAt": null, "ageDays": 8,
+      "available": 0, "canFulfil": false,
+      "product":  { "id": 59, "sku": "APP-019", "name": "Track Pants", "unitPrice": 849, "…": "…" },
+      "location": { "id": 2, "name": "Delhi North Warehouse", "type": "Warehouse" }
+    }
+  ]
+}
+```
+Open orders come first, oldest first. `summary` follows the location and product filters (not the status
+one); `openValue` is at selling price. `available` is the item's available stock (on hand − reserved) at
+that location now, and `canFulfil` is `true` when it covers the order (only for open orders).
+
+### POST /backorders/:id/fulfil
+
+Planner/OpsHead. Ships the order now: an `Outbound` movement with reference `BO-<id>` (6 digits),
+stock down by the quantity, status `Fulfilled`, an audit row (`backorder.fulfil`).
+`404` if unknown or outside your scope; `409` if already fulfilled or if available stock is short
+("Not enough stock: 14 available, the order needs 25").
 
 ---
 
@@ -668,7 +782,8 @@ Planner/OpsHead. Query: `action?`, `page?`, `pageSize?` (default 25). Newest fir
 append-only (see [DECISIONS.md D-18](DECISIONS.md#d-18-audit-trail-as-an-append-only-table)).
 
 `action` is one of `auth.login`, `alert.acknowledge`, `alert.resolve`, `transfer.create`,
-`purchaseOrder.export`, `import.stock`, `export.inventory`, `notification.send`.
+`purchaseOrder.export`, `import.stock`, `export.inventory`, `notification.send`, and since v1.5.0
+`sync.run`, `backorder.fulfil`, `inventory.applyForecast`.
 
 ```json
 {
@@ -680,6 +795,59 @@ append-only (see [DECISIONS.md D-18](DECISIONS.md#d-18-audit-trail-as-an-append-
   "total": "…", "page": 1, "pageSize": 25, "totalPages": "…"
 }
 ```
+
+---
+
+## Data sync
+
+v1.5.0, all Planner/OpsHead ([D-22](DECISIONS.md#d-22-erpwms-sync-is-off-by-default-and-loads-movements-not-stock-levels)).
+The sync loads **stock movements** from the ERP/WMS every `SYNC_INTERVAL_MINUTES` (default 15). It is
+**off** unless `SYNC_SOURCE` is `simulated` (demo feed) or `http` (`ERP_URL`). See the runbook for the
+row format.
+
+### GET /sync/status
+
+```json
+{ "enabled": true, "source": "simulated", "intervalMinutes": 15, "staleAfterMinutes": 30,
+  "running": false, "lastSuccessAt": "2026-12-18T03:15:49Z" }
+```
+
+### GET /sync/runs
+
+Query: `page?`, `pageSize?` (1–100, default 20). Newest first.
+
+```json
+{
+  "page": 1, "pageSize": 20, "total": 4, "totalPages": 1,
+  "runs": [
+    { "id": 4, "source": "simulated", "status": "Succeeded", "startedAt": "…", "finishedAt": "…",
+      "rowsRead": 12, "rowsApplied": 10, "rowsSkipped": 0, "rowsRejected": 2, "error": null }
+  ]
+}
+```
+`status` is `Running`, `Succeeded` or `Failed` (`error` says why, e.g. "ERP answered 503").
+`rowsSkipped` = rows whose reference was already loaded (a re-run never loads a movement twice).
+
+### GET /sync/rejections
+
+Query: `runId?`, `page?`, `pageSize?` (default 20). Newest first.
+
+```json
+{
+  "page": 1, "pageSize": 20, "total": 2, "totalPages": 1,
+  "rejections": [
+    { "id": 2, "runId": 4, "reference": "ERP-202612180845-902",
+      "reason": "Stock would go below zero (91 on hand, change -141)",
+      "row": "{\"reference\":\"ERP-202612180845-902\",\"sku\":\"…\",\"quantity\":-141,…}", "createdAt": "…" }
+  ]
+}
+```
+`row` is the row exactly as the source sent it (JSON text), so it can be fixed at the source.
+
+### POST /sync/run
+
+Runs one sync now and returns the run (as in `/sync/runs`) plus `backordersFulfilled`. Writes an audit
+row (`sync.run`). `409` when the sync is switched off or a run is already in progress.
 
 ---
 
@@ -818,3 +986,20 @@ Content-Type: application/json
 | `basedOn` | Exactly the data the answer was written from (up to 25 items; `totalMatching` = all matches) |
 
 Off-topic questions (e.g. "What is the capital of France?") get a polite decline and `basedOn.itemCount: 0`.
+
+---
+
+## Health
+
+### GET /health
+
+Public (no session). Used by the Docker health check and uptime monitors. Checks the database with
+`SELECT 1`.
+
+`200 OK`
+```json
+{ "status": "ok", "version": "1.5.0", "database": "ok", "databaseLatencyMs": 2, "uptimeSeconds": 5321,
+  "aiProvider": "mock", "syncSource": "off", "time": "2026-12-18T03:20:00Z" }
+```
+`503 Service Unavailable` with `"status": "degraded"` and `"database": "unreachable"` when the database
+does not answer.

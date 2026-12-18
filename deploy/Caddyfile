@@ -1,0 +1,19 @@
+# HTTPS reverse proxy (Phase 2).
+# SITE_ADDRESS=localhost         -> Caddy issues a local certificate (trust it once on your machine).
+# SITE_ADDRESS=stock.example.com -> a free Let's Encrypt certificate, renewed automatically
+#                                   (the name must point at this server; ports 80 and 443 open).
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy app:4000 {
+		health_uri /api/health
+		health_interval 30s
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}

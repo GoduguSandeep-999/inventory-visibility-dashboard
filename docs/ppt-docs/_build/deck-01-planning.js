@@ -41,7 +41,7 @@ module.exports = async function build() {
   ], { colW: [0.6, 3.6, 4.3, 3.63], rowH: 0.62, fontSize: 12.5 });
 
   d.section('Scope');
-  s = content('Scope: what is in and what is out', null, 'Out-of-scope items are not dropped: they are recorded as Phase 2 candidates.');
+  s = content('Scope: what is in and what is out', null, 'Out-of-scope items are not dropped: they are recorded as Phase 2 candidates. Status as of release 1.5 (18 Dec 2026): most were delivered in v1.4 and v1.5; still open are the connection to the real ERP feed, sending orders to suppliers, single sign-on and user administration, and running the production stack on a server.');
   await d.twoLists(s,
     { head: 'In scope (this release)', icon: 'FaCheckCircle', color: '2E9E6B', size: 12.5, items: [
       'Web dashboard: KPIs, trends, stock by category and location',
@@ -52,14 +52,14 @@ module.exports = async function build() {
       'Role-based access: Planner, Store Manager, Operations Head',
       'Demo data, automated tests, accessibility checks, documentation',
     ] },
-    { head: 'Out of scope (Phase 2 candidates)', icon: 'FaMinusCircle', color: '6B7A99', size: 12.5, items: [
-      'Live ERP / WMS integration (demo uses a seeded database)',
-      'PDF export',
-      'Backorder tracking and purchase-order creation',
-      'Email / SMS / Slack alert notifications',
-      'Demand forecasting',
-      'Single sign-on and user administration screens',
-      'Production hosting, monitoring and backups (documented, not set up)',
+    { head: 'Out of scope (Phase 2): status at v1.5', icon: 'FaMinusCircle', color: '6B7A99', size: 12.5, items: [
+      'Live ERP / WMS integration: sync built in v1.5; real feed not yet connected',
+      'PDF export: built in v1.4',
+      'Backorder tracking (v1.5) and purchase-order drafts (v1.4); orders are not sent',
+      'Alert notifications by email or chat webhook: built in v1.4',
+      'Demand forecasting: built in v1.5',
+      'Single sign-on and user administration screens: still open',
+      'Production hosting and backups: Docker setup in v1.5, not yet run',
     ] });
 
   s = content('Deliverables', null, 'Six deliverable groups map onto the nine project documents and this SDLC pack.');
@@ -113,12 +113,12 @@ module.exports = async function build() {
   d.section('Risks and assumptions');
   s = content('Assumptions, constraints and top risks', null, 'Full register of 14 risks is in the Risk Log (deliverable 05).');
   await d.cards(s, [
-    { icon: 'FaDatabase', head: 'Assumption: data', body: 'A simulated, deterministic dataset is used. Connecting real ERP / WMS data is Phase 2.', color: '1F8FA0' },
+    { icon: 'FaDatabase', head: 'Assumption: data', body: 'A simulated, deterministic dataset is used. The v1.5 sync is tested on a simulated feed; the real ERP is not yet connected.', color: '1F8FA0' },
     { icon: 'FaRobot', head: 'Constraint: AI', body: 'Works offline by default. Claude needs an API key, costs per request, and answers must be reviewed.', color: '7B5CC4' },
-    { icon: 'FaServer', head: 'Constraint: hosting', body: 'Runs locally. A production deployment path is documented but not provisioned.', color: '6B7A99' },
+    { icon: 'FaServer', head: 'Constraint: hosting', body: 'Runs locally. A Docker production setup exists (v1.5), but no server is provisioned yet.', color: '6B7A99' },
   ], { y: 1.6, h: 1.85, cols: 3, bodySize: 12 });
   d.table(s, ['ID', 'Top risk', 'Likelihood / impact', 'Mitigation', 'Status'], [
-    ['R-01', 'No access to real ERP / WMS data', 'H / M', 'Realistic 90-day simulation; integration designed for Phase 2', 'Accepted'],
+    ['R-01', 'No access to real ERP / WMS data', 'H / M', 'Realistic simulation; sync built in v1.5, tested on a simulated feed only', 'Open'],
     ['R-03', 'KPI definitions disputed by Finance / Ops', 'M / H', 'KPI dictionary with formulas; sign-off before presenting', 'Open'],
     ['R-04', 'AI assistant invents numbers', 'M / H', 'Server picks the facts; "data used" panel; grounding tests', 'Mitigated'],
     ['R-12', 'Demo fails on presentation day', 'M / H', 'Rehearse; present from the laptop; screenshots as backup', 'Open'],

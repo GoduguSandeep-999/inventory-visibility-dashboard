@@ -19,6 +19,9 @@ export const AUDIT_ACTIONS = [
   'import.stock',
   'export.inventory',
   'notification.send',
+  'sync.run',
+  'backorder.fulfil',
+  'inventory.applyForecast',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

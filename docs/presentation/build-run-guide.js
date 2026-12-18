@@ -1,4 +1,4 @@
-// Builds the step-by-step "how to run the app" guide (15 slides), in the same style as
+// Builds the step-by-step "how to run the app" guide (16 slides), in the same style as
 // the final presentation v2 (navy + blue, Century Schoolbook headings).
 // Rebuild: in a folder with pptxgenjs, sharp, react@18, react-dom@18 and react-icons installed, run
 //   NODE_PATH=<that folder>/node_modules PPTX_SKILL=<pptx skill folder> node docs/presentation/build-run-guide.js
@@ -38,7 +38,8 @@ const I = {
   play: Fa.FaPlay, signin: Fa.FaSignInAlt, compass: Fa.FaCompass, mobile: Fa.FaMobileAlt,
   robot: Fa.FaRobot, vial: Fa.FaVial, wrench: Fa.FaWrench, check: Fa.FaCheckCircle,
   info: Fa.FaInfoCircle, warn: Fa.FaExclamationTriangle, stop: Fa.FaStopCircle, key: Fa.FaKey,
-  clock: Fa.FaClock, bell: Fa.FaBell,
+  clock: Fa.FaClock, bell: Fa.FaBell, sync: Fa.FaSyncAlt, chart: Fa.FaChartLine,
+  cart: Fa.FaShoppingCart, calendar: Fa.FaCalendarAlt,
 };
 for (const [k, v] of Object.entries(I)) if (!v) throw new Error(`Missing icon ${k}`);
 
@@ -156,7 +157,7 @@ async function iconData(Icon, hex, px = 256) {
   text(s, 'Sandeep Godugu', { x: 0.8, y: 5.25, w: 8, h: 0.35, fontSize: 17, bold: true, color: C.background1 });
   text(s, 'GenAI Internship  ·  Run guide  ·  17 Dec 2026', { x: 0.8, y: 5.62, w: 9, h: 0.35, fontSize: 17, color: C.background1 });
   text(s, 'Commands are for Windows PowerShell. On macOS or Linux, type npm instead of npm.cmd.', { x: 0.8, y: 6.55, w: 10, h: 0.3, fontSize: 11, italic: true, color: C.background1 });
-  s.addNotes('This guide walks through running the Inventory Visibility Dashboard on a Windows computer: six steps from installing Node.js to signing in, then optional extras such as opening it on a phone, switching on Claude, sending alert notifications, and running the tests. If you already ran version 1.3, the guide also says what to repeat after upgrading to 1.4.');
+  s.addNotes('This guide walks through running the Inventory Visibility Dashboard on a Windows computer: six steps from installing Node.js to signing in, then optional extras such as opening it on a phone, switching on Claude, sending alert notifications, and running the tests, and finally what is new in version 1.5, including how to watch the simulated data sync. If you already ran version 1.4, the guide also says what to repeat after upgrading to 1.5.');
 
   // ================= 2. Overview =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -187,8 +188,8 @@ async function iconData(Icon, hex, px = 256) {
   card(s, 8.5, 4.65, 4.25, 2.15, { fill: H.lt2, name: 'Time card' });
   await glyph(s, I.clock, H.accent2, 8.8, 4.88, 0.42, 'Time');
   text(s, 'Steps 1 to 3 happen once per computer.', { x: 9.4, y: 4.85, w: 3.2, h: 0.5, fontSize: 14.5, bold: true, color: C.text2, valign: 'middle' });
-  text(s, 'After that, starting the app is just step 2 + step 5. Upgrading from 1.3? Repeat steps 3 and 4, then sign in again.', { x: 8.8, y: 5.45, w: 3.75, h: 1.25, fontSize: 13.5 });
-  s.addNotes('The whole setup is six steps. Steps one to three happen only once per computer. After that, starting the app is just opening PowerShell in the project folder and running npm.cmd run dev. If you are upgrading a copy that ran version 1.3, stop the app, repeat steps three and four (npm.cmd install adds two new libraries, and npm.cmd run seed rebuilds the database with the new tables), then sign in again, because sign-in now uses a secure cookie.');
+  text(s, 'After that, starting the app is just step 2 + step 5. Upgrading from 1.4? Stop the app and repeat steps 3 and 4.', { x: 8.8, y: 5.45, w: 3.75, h: 1.25, fontSize: 13.5 });
+  s.addNotes('The whole setup is six steps. Steps one to three happen only once per computer. After that, starting the app is just opening PowerShell in the project folder and running npm.cmd run dev. If you are upgrading a copy that ran version 1.4, stop the app and repeat steps three and four: npm.cmd install, then npm.cmd run seed, which applies the version 1.5 database change and adds the demo backorders. All other demo figures stay the same.');
 
   // ================= 3. Step 1: Node =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -208,7 +209,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, String(i + 1), { x: 0.9, y, w: 0.45, h: 0.45, fontSize: 14, bold: true, color: C.background1, align: 'center', valign: 'middle' });
     text(s, t, { x: 1.55, y: y - 0.04, w: 4.85, h: 0.75, fontSize: 15 });
   }
-  await tip(s, 'tip', 'No database server is needed: the app uses a single SQLite file that is created for you.', 0.9, 5.7, 5.45, 0.85);
+  await tip(s, 'tip', 'No database server is needed: on this computer the app uses a single SQLite file (PostgreSQL is only for a production server).', 0.9, 5.7, 5.45, 0.85);
   terminal(s, 6.9, 1.45, 5.85, 2.6, [
     ['node -v', 'cmd'],
     ['v22.11.0', 'ok'],
@@ -264,8 +265,8 @@ async function iconData(Icon, hex, px = 256) {
     'The AI runs offline by default: no API key needed.',
   ], 8.2, 2.2, 4.35, 0.85, 13.5);
   await tip(s, 'warn', 'If you see EPERM ... query_engine-windows.dll.node, the app is still running. Stop it with Ctrl + C, then run the command again.', 0.6, 5.15, 12.15, 0.8);
-  await tip(s, 'tip', 'Run it again after getting a newer version of the project (1.4 adds exceljs and nodemailer), then re-run the seed (step 4).', 0.6, 6.1, 12.15, 0.7);
-  s.addNotes('Step three, once per computer: npm.cmd install. It downloads the libraries for both halves of the app and creates the server settings file, server\\.env, from the example file. It needs internet and takes a minute or three. If you see an EPERM error, a running copy of the app is locking a file: stop it with Ctrl+C and try again. Run it again after pulling a newer version: 1.4 adds exceljs for Excel files and nodemailer for alert emails. npm may mention one moderate advisory in uuid, which comes with exceljs and affects code this app never calls.');
+  await tip(s, 'tip', 'Run it again after getting a newer version of the project (for example 1.5), then re-run the seed (step 4).', 0.6, 6.1, 12.15, 0.7);
+  s.addNotes('Step three, once per computer: npm.cmd install. It downloads the libraries for both halves of the app and creates the server settings file, server\\.env, from the example file. It needs internet and takes a minute or three. If you see an EPERM error, a running copy of the app is locking a file: stop it with Ctrl+C and try again. Run it again after pulling a newer version of the project, such as 1.5; version 1.4, for example, added exceljs for Excel files and nodemailer for alert emails. npm may mention one moderate advisory in uuid, which comes with exceljs and affects code this app never calls.');
 
   // ================= 6. Step 4: seed =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -276,7 +277,7 @@ async function iconData(Icon, hex, px = 256) {
     ['Database reset, migrations applied', 'out'],
     ['Seeding demo data...', 'out'],
     ['Done.', 'ok'],
-    ['locations 18 · products 180 · users 3 ...', 'out'],
+    ['locations 18 · products 180 · users 20 ...', 'out'],
   ]);
   text(s, 'Output shortened.', { x: 0.6, y: 4.13, w: 7, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,14,034', 'movements', 'over 90 days'], ['20', 'demo users', 'a manager per location']];
@@ -289,10 +290,10 @@ async function iconData(Icon, hex, px = 256) {
   }
   await checks(s, [
     'Creates server\\prisma\\dev.db, a single SQLite file, and fills it with the same demo data every time (about 1 minute).',
-    'Run it again to reset the demo (every alert, transfer and change goes back to the start), and after upgrading to 1.4.',
+    'Run it again to reset the demo (every alert, transfer and change goes back to the start), and after upgrading to 1.5.',
   ], 0.6, 4.75, 12.1, 0.62, 15);
   await tip(s, 'warn', 'On Windows, stop the app first (Ctrl + C in its window). Otherwise the database file is locked and the seed fails with EPERM.', 0.6, 6.05, 12.15, 0.75);
-  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,253 stock lines, ninety days of movements and twenty demo users: the planner, the operations head and a manager for each location. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo, for example after approving a transfer in a rehearsal. After upgrading from version 1.3 you must run it once, because 1.4 adds two tables, the activity log and the notifications. On Windows, stop the app before seeding, or the file is locked.');
+  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,253 stock lines, ninety days of movements and twenty demo users: the planner, the operations head and a manager for each location. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo, for example after approving a transfer in a rehearsal. After upgrading from version 1.4 you must run it once: it applies the version 1.5 migration, which adds three tables for backorders and the data sync, and loads the demo backorders; every other figure stays the same. On Windows, stop the app before seeding, or the file is locked.');
 
   // ================= 7. Step 5: start =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -344,13 +345,13 @@ async function iconData(Icon, hex, px = 256) {
     text(s, [{ text: email, options: { breakLine: true } }, { text: pw }], { x: 10.0, y: y + 0.12, w: 2.65, h: 0.8, fontSize: 12.5, fontFace: MONO, valign: 'middle' });
   }
   text(s, 'Each of the 18 locations has its own Store Manager (e.g. kakashi@demo.local for Mumbai); all are in the README. Sign-in lasts 8 hours.', { x: 7.3, y: 6.4, w: 5.45, h: 0.45, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Step six: open http://localhost:5173 in any browser. Type one of the demo logins and click Sign in: the planner, the operations head, or the manager of any of the 18 locations, each listed in the README; they are not shown on the page. You land on Home; clicking the logo always brings you back there. The planner sees every location, approves transfers, imports stock and resolves alerts; the store manager sees only the Bengaluru store, without the region filter or the Admin menu; and the operations head sees every location, the KPIs and the activity log. These are demo-only accounts. Sign-in now uses a secure cookie that lasts eight hours, so after upgrading from version 1.3 everyone signs in once more.');
+  s.addNotes('Step six: open http://localhost:5173 in any browser. Type one of the demo logins and click Sign in: the planner, the operations head, or the manager of any of the 18 locations, each listed in the README; they are not shown on the page. You land on Home; clicking the logo always brings you back there. The planner sees every location, approves transfers, imports stock and resolves alerts; the store manager sees only the Bengaluru store, without the region filter or the Admin menu; and the operations head sees every location, the KPIs and the activity log. These are demo-only accounts. Sign-in uses a secure cookie that lasts eight hours.');
 
   // ================= 9. Explore =================
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('You are in: a 5-minute tour', { placeholder: 'title' });
   const tour = [
-    ['dashboard.png', { left: 0, top: 0, width: 1440, height: 900 }, '1. Home', '6 KPIs, "Needs action today" and the 30/60/90-day trend.'],
+    ['dashboard.png', { left: 0, top: 0, width: 1440, height: 900 }, '1. Home', '7 KPIs, "Needs action today" and the value trend for any dates.'],
     ['inventory.png', { left: 0, top: 0, width: 1440, height: 900 }, '2. Inventory', 'Filter to Low stock or a region, then Export CSV or Excel.'],
     ['product.png', { left: 0, top: 0, width: 1440, height: 900 }, '3. Product', 'Open Sugar 1kg: out of stock at Lucknow Amausi.'],
     ['transfers.png', { left: 0, top: 0, width: 1440, height: 900 }, '4. Transfers', 'Approve 535 units Mumbai → Lucknow; the PO draft orders the other 520.'],
@@ -368,8 +369,8 @@ async function iconData(Icon, hex, px = 256) {
     { text: 'Then try another role: ', options: { bold: true, color: H.dk2 } },
     { text: 'sign out (top-right menu) and sign in as naruto@demo.local. The location filter is locked to Bengaluru, the Admin menu is hidden, and every number changes to that store only.' },
   ], { x: 1.8, y: 4.65, w: 10.75, h: 1.35, fontSize: 15, valign: 'middle' });
-  text(s, 'Also try: Alerts, Purchase orders, Reports (print or save as PDF), and Admin: Import stock, Notifications, Activity log. Full walkthrough: docs/deliverables/08-user-manual.md', { x: 0.6, y: 6.2, w: 12.15, h: 0.5, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Once you are in, this five-minute tour shows the main path from alert to action: Home with its "Needs action today" panel, the inventory list with the region filter and CSV or Excel export, the product page for Sugar 1kg, which is out of stock at the Lucknow Amausi Warehouse, the Transfers page, where you approve the suggested 535 units from Mumbai Central to Lucknow in one click, and a question to AI Insights. Purchase orders then orders only the remaining 520, and the transfer appears in the Activity log. Also look at Alerts, Reports, Import stock and Notifications. Then sign in as the store manager to see the data locked to one store. Approving a transfer changes the data, so run npm.cmd run seed to reset the demo afterwards.');
+  text(s, 'Also try: Alerts, Purchase orders, Backorders, Reports (print or save as PDF), and Admin: Import stock, Notifications, Data sync, Activity log. Full walkthrough: docs/deliverables/08-user-manual.md', { x: 0.6, y: 6.2, w: 12.15, h: 0.5, fontSize: 11, italic: true, color: C.accent6 });
+  s.addNotes('Once you are in, this five-minute tour shows the main path from alert to action: Home with its "Needs action today" panel, the inventory list with the region filter and CSV or Excel export, the product page for Sugar 1kg, which is out of stock at the Lucknow Amausi Warehouse, the Transfers page, where you approve the suggested 535 units from Mumbai Central to Lucknow in one click, and a question to AI Insights. Purchase orders then orders only the remaining 520, and the transfer appears in the Activity log. Also look at Alerts, Backorders, Reports, Import stock, Notifications and Data sync. Then sign in as the store manager to see the data locked to one store. Approving a transfer changes the data, so run npm.cmd run seed to reset the demo afterwards.');
 
   // ================= 10. Phone / other device =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -473,14 +474,14 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('Check it: tests and other useful commands', { placeholder: 'title' });
   terminal(s, 0.6, 1.45, 6.0, 2.3, [
     ['npm.cmd test', 'cmd'],
-    ['server  Tests  222 passed (222)', 'ok'],
-    ['client  Tests  94 passed (94)', 'ok'],
-  ], 'Run all 316 tests');
+    ['server  Tests  262 passed (262)', 'ok'],
+    ['client  Tests  106 passed (106)', 'ok'],
+  ], 'Run all 368 tests');
   text(s, 'Tests use their own database, so your demo data is never touched.', { x: 0.6, y: 3.85, w: 6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const cmds = [
     ['npm.cmd run dev', 'Start the API and web app'],
     ['npm.cmd run seed', 'Reset the demo data (stop the app first)'],
-    ['npm.cmd test', 'Run all 316 automated tests'],
+    ['npm.cmd test', 'Run all 368 automated tests'],
     ['npm.cmd run typecheck', 'TypeScript checks for both projects'],
     ['npm.cmd run build', 'Production build of both projects'],
     ['npm.cmd run db:studio -w server', 'Browse the database tables'],
@@ -497,7 +498,7 @@ async function iconData(Icon, hex, px = 256) {
     'Tests need no running app and no internet.',
     'Typecheck and build are for developers changing the code.',
   ], 0.6, 4.4, 6.0, 0.7, 14.5);
-  s.addNotes('To confirm everything works, run npm.cmd test: all 316 tests should pass, 222 on the server and 94 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
+  s.addNotes('To confirm everything works, run npm.cmd test: all 368 tests should pass, 262 on the server and 106 in the web app. They use a separate test database. The server tests can also be run against PostgreSQL; docs/DEPLOYMENT.md explains how. The cheat sheet on the right lists the other commands you may need.');
 
   // ================= 14. Troubleshooting =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -524,9 +525,45 @@ async function iconData(Icon, hex, px = 256) {
     text(s, see, { x: 1.2, y, w: 4.7, h: rowH, fontSize: 13, bold: true, color: C.text2, valign: 'middle' });
     text(s, fix, { x: 6.05, y, w: 6.55, h: rowH, fontSize: 13, valign: 'middle' });
   }
-  s.addNotes('The most common problems and their fixes. Most come down to three things: type npm.cmd instead of npm, stop the running app before installing or seeding, and run the seed if the data is missing. After upgrading to version 1.4, repeat npm.cmd install and npm.cmd run seed and sign in again, because sign-in now uses a cookie. The full list is in the README troubleshooting section and the handover runbook.');
+  s.addNotes('The most common problems and their fixes. Most come down to three things: type npm.cmd instead of npm, stop the running app before installing or seeding, and run the seed if the data is missing. After upgrading to version 1.5, stop the app, repeat npm.cmd install and npm.cmd run seed, and start it again. The full list is in the README troubleshooting section and the handover runbook.');
 
-  // ================= 15. Quick reference =================
+  // ================= 15. New in v1.5 (Phase 2) =================
+  s = pres.addSlide({ masterName: 'CONTENT' });
+  s.addText('Phase 2 delivered (v1.5): what to look at', { placeholder: 'title' });
+  terminal(s, 0.6, 1.45, 6.6, 2.9, [
+    ['# server\\.env: optional, to watch the data sync', 'note'],
+    ['SYNC_SOURCE=simulated', 'ok'],
+    ['SYNC_INTERVAL_MINUTES=15', 'out'],
+    ['SYNC_STALE_AFTER_MINUTES=30', 'out'],
+  ], 'server\\.env');
+  const syncSteps = [
+    'Set SYNC_SOURCE=simulated in server\\.env (the default is off).',
+    'Stop the app (Ctrl + C) and start it again with npm.cmd run dev.',
+    'Sign in as Planner or Ops Head, open Admin → Data sync and click Sync now.',
+    'Done? Set SYNC_SOURCE=off and re-run the seed to get the demo figures back.',
+  ];
+  for (const [i, t] of syncSteps.entries()) {
+    const y = 1.5 + i * 0.75;
+    s.addShape(S.OVAL, { x: 7.55, y, w: 0.45, h: 0.45, fill: { color: C.accent2 }, line: { type: 'none' }, objectName: 'Number dot' });
+    text(s, String(i + 1), { x: 7.55, y, w: 0.45, h: 0.45, fontSize: 14, bold: true, color: C.background1, align: 'center', valign: 'middle' });
+    text(s, t, { x: 8.2, y: y - 0.03, w: 4.55, h: 0.7, fontSize: 14 });
+  }
+  const newPages = [
+    [I.chart, H.accent3, 'Home', 'Stockout rate (5.3%) makes 7 KPI cards; the trend takes any from–to dates.'],
+    [I.cart, H.dk2, 'Act → Backorders', '64 open, 25 fulfilled; filled oldest first when stock arrives, or Fulfil by hand.'],
+    [I.calendar, H.accent2, 'Product page', '28-day forecast with suggested reorder point and max stock; Apply writes them.'],
+    [I.sync, H.accent4, 'Admin → Data sync', 'Runs, rejected rows with the reason, Sync now; amber banner if data is stale.'],
+  ];
+  for (const [i, [ic, col, head, desc]] of newPages.entries()) {
+    const x = 0.6 + i * 3.08;
+    card(s, x, 4.6, 2.91, 2.2, { fill: H.lt2, name: `${head} card` });
+    await iconCircle(s, ic, x + 0.2, 4.8, 0.55, col, head);
+    text(s, head, { x: x + 0.88, y: 4.8, w: 1.95, h: 0.55, fontSize: 14.5, bold: true, color: C.text2, valign: 'middle' });
+    text(s, desc, { x: x + 0.2, y: 5.5, w: 2.55, h: 1.2, fontSize: 12.5 });
+  }
+  s.addNotes('Version 1.5 completed Phase 2. To watch the new ERP and WMS data sync, which is off by default so the demo figures do not move, set SYNC_SOURCE to simulated in server\\.env and restart the app. Then sign in as the Planner or the Ops Head and open Admin, Data sync: it shows the source and schedule, every run, any rejected rows with the reason, and a Sync now button. If the sync stops succeeding for 30 minutes, an amber banner appears on every page. When you are done, set it back to off and re-run the seed. Other new things to look at: Home has a seventh KPI card, the stockout rate, 5.3 percent, and the trend accepts any date range; Act, Backorders lists 64 open and 25 fulfilled backorders, filled oldest first; and the product page shows a 28-day demand forecast with a suggested reorder point and maximum that a planner can apply. Version 1.5 also adds a production setup with PostgreSQL and Docker, described in docs/DEPLOYMENT.md, though it has not been run on a server yet, and the sync has only been tested against a simulated feed, not a real ERP.');
+
+  // ================= 16. Quick reference =================
   s = pres.addSlide({ masterName: 'TITLE_DARK' });
   s.addShape(S.OVAL, { x: 9.6, y: -1.8, w: 5.6, h: 5.6, fill: { color: C.accent6 }, line: { type: 'none' }, objectName: 'Decor circle' });
   text(s, 'Quick reference', { x: 0.8, y: 0.7, w: 11, h: 0.9, fontSize: 42, bold: true, color: C.background1, fontFace: 'Century Schoolbook' });

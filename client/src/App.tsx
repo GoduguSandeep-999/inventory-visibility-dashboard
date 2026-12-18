@@ -44,6 +44,8 @@ const ImportPage = lazy(() => import('./pages/import/ImportPage').then((m) => ({
 const NotificationsPage = lazy(() =>
   import('./pages/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })),
 );
+const BackordersPage = lazy(() => import('./pages/backorders/BackordersPage').then((m) => ({ default: m.BackordersPage })));
+const SyncPage = lazy(() => import('./pages/sync/SyncPage').then((m) => ({ default: m.SyncPage })));
 const ActivityPage = lazy(() => import('./pages/activity/ActivityPage').then((m) => ({ default: m.ActivityPage })));
 const StyleguidePage = lazy(() => import('./pages/StyleguidePage').then((m) => ({ default: m.StyleguidePage })));
 
@@ -70,6 +72,8 @@ export default function App() {
         <Route path="reports" element={<ReportsPage />} />
         <Route path="import" element={<ImportPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="backorders" element={<BackordersPage />} />
+        <Route path="sync" element={<SyncPage />} />
         <Route path="activity" element={<ActivityPage />} />
         <Route path="styleguide" element={<StyleguidePage />} />
         <Route path="*" element={<NotFoundPage />} />

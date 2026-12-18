@@ -3,9 +3,9 @@
  * Home: the first screen after sign-in (the logo links here). Everything follows the location
  * and region chosen in the top bar. Top to bottom:
  *   1. Greeting, today's date, the current scope and data freshness, plus Refresh.
- *   2. Six KPI cards (each with change vs the last 30 days).
+ *   2. Seven KPI cards (each with change vs the last 30 days), incl. the Stockout rate (Phase 2).
  *   3. "Needs action today": suggested transfers, reorders to place, high-severity alerts.
- *   4. [ Stock value trend, 30/60/90 days (8 cols) ][ Top 5 at-risk items (4) ]
+ *   4. [ Stock value trend, 30/60/90 days or a custom range (8 cols) ][ Top 5 at-risk items (4) ]
  *   5. [ Stock health by category (6)             ][ Stock by location, top 10 (6) ]
  *   6. [ Stock ageing / days of cover (7)          ][ Regions (5) ]
  * One column on phones, two on tablets, the 12-column layout above on wide screens.
@@ -13,10 +13,11 @@
  * opens the Inventory explorer filtered to that category and status.
  */
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Boxes, Clock, IndianRupee, Layers, RefreshCw, Repeat, XCircle } from 'lucide-react';
+import { AlertTriangle, Boxes, Clock, IndianRupee, Layers, PackageX, RefreshCw, Repeat, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAgingReport } from '../api/analytics';
+import type { Period } from '../api/products';
 import { useDataFreshness } from '../api/status';
 import { useCurrentUser } from '../auth/AuthContext';
 import { CategoryHealthChart, categoryChartHeight } from '../components/charts/CategoryHealthChart';
@@ -38,7 +39,7 @@ import { Card } from '../components/ui/Card';
 import { ChartCard } from '../components/ui/ChartCard';
 import { ErrorState } from '../components/ui/EmptyState';
 import { KpiCard, type KpiTone, type TrendIntent } from '../components/ui/KpiCard';
-import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { PeriodPicker, periodLabel, validateRange } from '../components/ui/PeriodPicker';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { cn } from '../lib/cn';
@@ -51,6 +52,9 @@ import {
   formatSignedNumber,
 } from '../lib/format';
 import type { DashboardKpis, DailyStockPoint, KpiValue } from '../lib/types';
+
+/** How far back a custom trend range may start (the server allows 180 days). */
+const MAX_TREND_LOOKBACK_DAYS = 180;
 import { scopeLabel, useLocationScope } from '../state/LocationScope';
 
 interface KpiDefinition {
@@ -74,6 +78,7 @@ const KPIS: KpiDefinition[] = [
   { key: 'outOfStockItems', tone: 'out', label: 'Out-of-stock items', icon: XCircle, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
   { key: 'overstockItems', tone: 'over', label: 'Overstock items', icon: Layers, trend: 'down-is-good', format: formatNumber, showAbsoluteChange: true, formatChange: formatSignedNumber },
   { key: 'inventoryTurnover', tone: 'healthy', label: 'Inventory turnover', icon: Repeat, trend: 'up-is-good', format: (v) => `${formatDecimal(v)}× / yr`, formatChange: (v) => formatSignedNumber(Math.round(v * 10) / 10) },
+  { key: 'stockoutRate', tone: 'out', label: 'Stockout rate', icon: PackageX, trend: 'down-is-good', format: (v) => `${formatDecimal(v)}%`, showAbsoluteChange: true, formatChange: (v) => `${formatSignedNumber(Math.round(v * 10) / 10)} pts` },
 ];
 
 const LOCATION_TOP_N = 10;
@@ -118,8 +123,16 @@ export function DashboardPage() {
   const queryClient = useQueryClient();
   const { locationId, region, currentLocation, setLocationId, isLocked } = useLocationScope();
   const scope = { locationId, region };
-  const [days, setDays] = usePersistentState<TrendRange>('ivd.home.trendDays', 90);
-  const range: TrendRange = TREND_RANGES.includes(days) ? days : 90;
+  const [storedPeriod, setPeriod] = usePersistentState<Period>('ivd.home.trendPeriod', 90);
+  // A remembered custom range can go out of bounds as days pass: fall back to 90 days then.
+  const range: Period =
+    typeof storedPeriod === 'number'
+      ? TREND_RANGES.includes(storedPeriod as TrendRange)
+        ? storedPeriod
+        : 90
+      : storedPeriod && !validateRange(storedPeriod.from, storedPeriod.to, MAX_TREND_LOOKBACK_DAYS)
+        ? storedPeriod
+        : 90;
   const [showAllLocations, setShowAllLocations] = useState(false);
 
   const kpis = useHomeKpis(scope);
@@ -172,9 +185,9 @@ export function DashboardPage() {
       </div>
 
       {/* 2. KPI cards */}
-      <section aria-label="Key metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+      <section aria-label="Key metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
         {kpis.isError ? (
-          <Card className="sm:col-span-2 lg:col-span-3 2xl:col-span-6">
+          <Card className="sm:col-span-2 lg:col-span-4 2xl:col-span-7">
             <ErrorState message={errorMessage(kpis.error) ?? undefined} onRetry={() => void kpis.refetch()} compact />
           </Card>
         ) : (
@@ -207,15 +220,16 @@ export function DashboardPage() {
           title="Stock value trend"
           description={
             change
-              ? `At cost, last ${range} days · ${formatCurrencyCompact(change.last)} now, ${formatPercent(change.percent, true)} over the period`
-              : `At cost, last ${range} days`
+              ? `At cost, ${periodLabel(range)} · ${formatCurrencyCompact(change.last)} ${typeof range === 'number' ? 'now' : 'at the end'}, ${formatPercent(change.percent, true)} over the period`
+              : `At cost, ${periodLabel(range)}`
           }
           actions={
-            <SegmentedControl
+            <PeriodPicker
               label="Trend range"
               value={range}
-              options={TREND_RANGES.map((d) => ({ value: d, label: `${d}d` }))}
-              onChange={setDays}
+              presets={TREND_RANGES}
+              maxLookbackDays={MAX_TREND_LOOKBACK_DAYS}
+              onChange={setPeriod}
             />
           }
           loading={trends.isPending}
@@ -224,7 +238,7 @@ export function DashboardPage() {
           isEmpty={trendPoints?.length === 0}
           height={300}
         >
-          <div className="h-full" role="figure" aria-label={`Stock value trend, last ${range} days`}>
+          <div className="h-full" role="figure" aria-label={`Stock value trend, ${periodLabel(range)}`}>
             <p className="sr-only">{trendSummary(trendPoints)}</p>
             {trendPoints && <StockValueTrendChart data={trendPoints} />}
           </div>

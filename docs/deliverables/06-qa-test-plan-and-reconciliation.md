@@ -4,8 +4,8 @@
 |---|---|
 | **Document** | QA Test Plan, Reconciliation & Bug Report (Deliverable 6 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
-| **Build tested** | Version 1.4.0, git commit `b86de33` (+ docs) · demo dataset from `npm run seed` |
-| **Result** | ✅ **316 / 316 automated tests pass (222 server, 94 client) · 29 / 29 reconciliation checks at 0% variance (re-run on v1.4 data) · 0 open P0/P1 bugs** |
+| **Build tested** | Version 1.5.0 (18 Dec 2026) · demo dataset from `npm run seed`; server suite also on PostgreSQL 16.6 *(v1.4.0 was tested at git commit `b86de33`)* |
+| **Result** | ✅ **368 / 368 automated tests pass (262 server, 106 client); the 262 server tests also pass on PostgreSQL 16.6 · 29 / 29 reconciliation checks at 0% variance (v1.4 data, unchanged in v1.5) · 0 open P0/P1 bugs** · Docker images not yet run (see TC-78) |
 
 ---
 
@@ -15,14 +15,16 @@
 |---|---|---|---|
 | Unit | Vitest | Stock rules, KPI maths, alert planning, AI interpretation, formatting | `npm.cmd test` |
 | API / integration | Vitest + Supertest on a separate test database | Every endpoint, role rules, validation, errors | `npm.cmd test` |
-| UI component | Vitest + Testing Library | Pages and components, login and cookie session, home page, menu groups, alerts actions, AI chat, transfers, purchase orders, reports, import, notifications, activity log | `npm.cmd test` |
+| UI component | Vitest + Testing Library | Pages and components, login and cookie session, home page, menu groups, alerts actions, AI chat, transfers, purchase orders, reports, import, notifications, activity log; v1.5: backorders, data sync, stale-data banner, period picker (custom date range) | `npm.cmd test` |
 | Accessibility | axe-core (in tests and in a real browser) | WCAG 2.2 AA rules on every page and interaction state | `npm.cmd test` + browser audit |
 | Manual / exploratory | Browser at 1440, 1100, 768 and 375 px | Visual layout, responsiveness, end-to-end flows per role | Section 2 "Manual" rows |
 | Data reconciliation | SQL on the database vs API results | Dashboard numbers equal the source data | Section 3 |
+| PostgreSQL (*v1.5*) | The same server tests with `TEST_DATABASE_URL` on PostgreSQL 16.6 | Every server test on the production database; seed figures identical to SQLite | [DEPLOYMENT.md §9](../DEPLOYMENT.md#9-changing-the-database-schema-developers) |
 
 Test data: the deterministic seed (18 locations: 5 warehouses and 13 stores; 180 products; 2,253 items;
 2,14,034 movements). Warehouses stock every product and each store its own range. API tests
-run against `server/prisma/test.db`, rebuilt before every run, never the dev database.
+run against `server/prisma/test.db`, rebuilt before every run, never the dev database. Since v1.5 the seed
+also adds 89 backorders (64 open, 25 fulfilled); the data sync is off, so no other figure changed.
 
 ## 2. Test case table
 
@@ -37,7 +39,7 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-02 | Login with capitals in email | — | Sign in as `Naruto@demo.local` | Signs in (emails are case-insensitive) | `auth.api.test`, Manual | ✅ Pass |
 | TC-03 | Wrong password | — | Wrong password | "Invalid email or password"; same message for unknown email | `auth.api.test`, `LoginPage.test` | ✅ Pass |
 | TC-04 | Expired / forged token | Token expired or signed with another secret | Call any API | 401; app returns to login with "session expired" | `auth.api.test` | ✅ Pass |
-| TC-05 | Home KPIs | Planner | Open Home | 6 KPI cards with change vs 30 days ago; counts equal the inventory filters | `dashboard.api.test`, `DashboardPage.test` | ✅ Pass |
+| TC-05 | Home KPIs | Planner | Open Home | 6 KPI cards (7 since v1.5, see TC-72) with change vs 30 days ago; counts equal the inventory filters | `dashboard.api.test`, `DashboardPage.test` | ✅ Pass |
 | TC-06 | 30/60/90-day trend | Planner | Open Home; switch 30 / 60 / 90 days | 90 points by default (`days` 7–180); last point = current stock value | `dashboard.api.test`, `DashboardPage.test` | ✅ Pass |
 | TC-07 | Top 5 at-risk | Planner | Open Home | ≤ 5 items, out of stock first, then lowest days of cover | `dashboard.api.test`, `calculations.test` | ✅ Pass |
 | TC-08 | SKU search | Planner | Search "rice" / "gro-001" | One row per location that stocks the product, case-insensitive | `inventory.api.test`, Manual | ✅ Pass |
@@ -70,6 +72,19 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-45 | Activity log | Planner | Acknowledge an alert, then open Activity log | One readable row (who, when, what); filter by action; a rejected change writes no row | `audit.api.test`, `activity.test` | ✅ Pass |
 | TC-46 | Logout | Any role | Sign out | `POST /auth/logout` clears the cookie; next request → login page | `auth.api.test`, `auth.test` | ✅ Pass |
 | TC-47 | Data freshness | Any role | Open Home | "Data updated N min ago", amber when older than 24 h | `status.api.test`, `layout.test`, `DashboardPage.test` | ✅ Pass |
+| TC-66 | Data sync loads good rows (*v1.5*) | `SYNC_SOURCE=simulated`, Planner | Admin → Data sync → Sync now | A run of 12 rows: 10 loaded (movements, stock and alerts updated in one transaction), 2 rejected with the reason; run in the history and the activity log (`sync.run`) | `sync.api.test`, `sync.test`, Manual | ✅ Pass |
+| TC-67 | Rejected rows shown (*v1.5*) | After TC-66 | Open Rejected rows | Each row: reason (e.g. "Unknown SKU UNKNOWN-999", "Stock would go below zero …") and the row exactly as sent | `sync.api.test`, `sync.test`, Manual | ✅ Pass |
+| TC-68 | Sync re-run is safe (*v1.5*) | Rows already loaded | Run the same rows again | 0 loaded, all counted as already loaded (skipped); stock unchanged | `sync.api.test` | ✅ Pass |
+| TC-69 | ERP failure and retries (*v1.5*) | `SYNC_SOURCE=http`, fake endpoint | Endpoint answers 503 / 429, then 200; another answers 401 | 3 retries waiting 1 / 2 / 4 s or `Retry-After`, then rows and cursor read; 401 gives up at once; a failed run is logged with the error and the next run continues from the last good cursor | `sync.api.test` (fake endpoint; real ERP not tested, R-01) | ✅ Pass |
+| TC-70 | Stale-data banner (*v1.5*) | Sync on, last success older than `SYNC_STALE_AFTER_MINUTES` | Open any page as Planner, then as Store Manager | Amber banner with the last sync time; "Check the data sync" link for Planner / Ops Head only; hidden when fresh or when the sync is off | `sync.api.test`, `sync.test`, Manual (threshold set to 2 minutes) | ✅ Pass |
+| TC-71 | Backorders list (*v1.5*) | Planner | Open Act → Backorders | 64 open orders, oldest first; 1,009 units; ₹10.1 L waiting; Open / Fulfilled / All switch; summary matches the database; "Customers waiting" tile on Home; count on the product page | `backorders.api.test`, `backorders.test`, Manual | ✅ Pass |
+| TC-72 | Stockout rate KPI (*v1.5*) | Planner | Open Home | 7th card: 5.3% (120 out-of-stock ÷ 2,253 stock lines), change in points vs 30 days ago (0.4%); equals the inventory API | `phase2.api.test`, `DashboardPage.test` | ✅ Pass |
+| TC-73 | Custom date range (*v1.5*) | Planner | Home trend → Custom, pick From / To; then on a product page | Exactly those days; the same day has the same value as in "last 90 days"; up to 180 days back (Home) / 90 (product) | `phase2.api.test`, `PeriodPicker.test`, Manual | ✅ Pass |
+| TC-74 | Demand forecast (*v1.5*) | Planner | Open a product (e.g. Sugar 1kg) | Chart: 28 days of actual sales then 28 days of forecast; per location the suggested reorder point and max stock (packs of 5); no suggestion where nothing sold | `forecast.test`, Manual | ✅ Pass |
+| TC-75 | Apply suggested levels (*v1.5*) | Planner | Press Apply on one location | Reorder point and max stock saved; toast shows before → after; alerts re-checked; activity log row `inventory.applyForecast`; nothing changes before Apply | `forecast.test`, Manual | ✅ Pass |
+| TC-76 | Fulfil a backorder (*v1.5*) | Planner, stock covers the order | Click Fulfil | Outbound movement `BO-<id>`, stock down by the quantity, status Fulfilled, audit row `backorder.fulfil`; short stock → 409 | `backorders.api.test`, `backorders.test` | ✅ Pass |
+| TC-77 | Health check (*v1.5*) | No sign-in | `GET /api/health` | `200`, `"status": "ok"`, version 1.5.0, database `ok`, uptime; `503` when the database is unreachable | `phase2.api.test` (200 case); health `ok` on PostgreSQL checked by hand; the 503 path by code review only | ✅ Pass |
+| TC-78 | Production run on PostgreSQL (*v1.5*) | PostgreSQL 16.6 | `TEST_DATABASE_URL=… npm test -w server`; `npm run seed:pg`; production build with `NODE_ENV=production` | All 262 server tests pass; seed figures identical (2,253 stock lines, 2,14,034 movements, 680 active alerts, 64 open + 25 fulfilled backorders, 20 users; Healthy 1,573 / Low 279 / Out 120 / Over 281); app and API served from one port, health `ok`. **Docker images and `docker-compose.yml` not run** (Docker not installed) | Manual | ✅ Pass (Docker: not run) |
 
 ### 2.2 Role-based access (RBAC)
 
@@ -87,6 +102,8 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-39 | No token or cookie | — | Every endpoint except login and logout → 401 | `app.test`, `auth.api.test`, `import.api.test`, `status.api.test` | ✅ Pass |
 | TC-60 | Admin and act endpoints | Manager | Approve transfer, import, notifications, activity log → 403; Admin menu hidden; transfer suggestions only to or from own store, without Approve | `transfers.api.test`, `import.api.test`, `notifications.api.test`, `audit.api.test`, `transfers.test`, `layout.test` | ✅ Pass |
 | TC-61 | Purchase orders and analytics scope | Manager | PO draft, ageing and regions for own store only; another store → 403 | `purchaseOrders.api.test`, `analytics.api.test` | ✅ Pass |
+| TC-79 | Backorders scope (*v1.5*) | Manager | Sees only own location's backorders (Kakashi, Mumbai Central Warehouse: 3 open), no Fulfil button; another location → 403; Fulfil → 403 | `backorders.api.test`, `backorders.test`, Manual | ✅ Pass |
+| TC-80 | Sync, forecast and Apply scope (*v1.5*) | Manager | Data sync not in menu, its endpoints → 403; forecast for own location only; Apply → 403 | `sync.api.test`, `sync.test`, `forecast.test` | ✅ Pass |
 | TC-65 | One manager per location | All 18 managers | Each of the 18 location managers signs in and sees exactly their own location's stock (row count equals that location's range) | `auth.api.test`, `seedData.test` | ✅ Pass |
 
 ### 2.3 Edge cases
@@ -99,12 +116,16 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-53 | Boundary values | Available = reorder point → Low; on hand = max → Healthy; max + 1 → Overstock | `stockRules.test` | ✅ Pass |
 | TC-54 | **Duplicate records** | Database refuses a second row for the same product + location | Unique constraint; reconciliation: 0 duplicates | ✅ Pass |
 | TC-55 | **Null supplier dates** | N/A: the model has no supplier date fields; `supplier` is required (never null) | Schema review | N/A |
-| TC-56 | **Stale sync job** | Alert sync failure is logged and retried next cycle; the transaction leaves alerts unchanged | Code review; a stale-data banner for source syncs is Phase 2 | 🟡 Partial |
+| TC-56 | **Stale sync job** | Alert sync failure is logged and retried next cycle; the transaction leaves alerts unchanged. v1.5: a failed data sync is logged as Failed with the error and keeps its cursor; the stale-data banner appears after `SYNC_STALE_AFTER_MINUTES` | Code review; `sync.api.test`, `sync.test` (see TC-69, TC-70) | ✅ Pass |
 | TC-57 | Invalid input | `status=Banana`, `page=0`, `pageSize=1000`, bad JSON, `question=""` → 400 with a clear message | `inventory.api.test`, `app.test`, `ai.api.test` | ✅ Pass |
 | TC-58 | Transfers balance | Each transfer's − and + rows sum to 0, including transfers approved in the app | Reconciliation: 4,390 transfers, 0 unbalanced; `transfers.api.test` | ✅ Pass |
 | TC-62 | Transfer larger than available, or same location | 400 VALIDATION_ERROR; nothing saved | `transfers.api.test`, `transfers.test` | ✅ Pass |
 | TC-63 | Bad import file | Missing columns, unsupported type or file over 2 MB → 400 or refused before upload; a file with any error row cannot be applied | `import.api.test`, `import.test` | ✅ Pass |
 | TC-64 | Notification channel down | A failing email/webhook is stored as Failed with the error; the alert job never stops; the webhook URL is never shown | `notifications.api.test` | ✅ Pass |
+| TC-81 | Bad sync rows (*v1.5*) | Unknown SKU or location, product not stocked there, wrong sign for the type, future timestamp, stock below zero → that row rejected with the reason; the other rows still load | `sync.api.test` | ✅ Pass |
+| TC-82 | Invalid date range (*v1.5*) | From after To, a future date, too far back, or only one date → message, range not applied; API → 400 | `PeriodPicker.test`, `phase2.api.test` | ✅ Pass |
+| TC-83 | Backorder first in, first out (*v1.5*) | New stock covers only some orders → the oldest are fulfilled first; a newer order never jumps an older one for the same item | `backorders.api.test` | ✅ Pass |
+| TC-84 | Product with no recent sales (*v1.5*) | No forecast suggestion; Apply disabled; API → 409 | `forecast.test` (no suggestion); disabled Apply and the 409 by code review | ✅ Pass |
 | TC-59 | Formula / CSV injection | Text starting `= + - @` is neutralised in CSV | `calculations.test` | ✅ Pass |
 
 ## 3. Data reconciliation
@@ -144,7 +165,7 @@ SELECT reference FROM StockMovement WHERE type = 'Transfer' GROUP BY reference H
 | Item counts (status, SKUs, alerts) | **0** | Counts must match exactly |
 | Quantities (units) | **0** | Integers, no rounding |
 | Money totals | ≤ **₹1 per row** and ≤ **0.01%** of the total | Rounding to whole rupees in charts |
-| Future ERP comparisons (Phase 2) | ≤ **0.5%** of units per location, explained line by line | Timing differences between sync runs |
+| ERP comparisons (once the real feed is connected) | ≤ **0.5%** of units per location, explained line by line | Timing differences between sync runs |
 
 ### 3.3 Results: run on 17 Dec 2026 (all locations)
 
@@ -195,6 +216,10 @@ Warehouses hold ₹3,31,12,610 (62.5%) of stock value; stores ₹1,98,43,851 (37
 
 **Conclusion:** 29 / 29 checks (11 headline + 18 locations) reconcile with **0 variance**.
 
+**v1.5 note (18 Dec 2026):** v1.5 adds backorders only; with the sync off no stock figure changed, so these
+results still hold. The PostgreSQL seed gave the same figures (Healthy 1,573 / Low 279 / Out 120 / Over 281).
+A reconciliation against the real ERP is still to do (R-01).
+
 ### 3.4 Reconciliation audit template (for future runs)
 
 | Run date | Run by | Scope (location / SKUs) | Check | Dashboard value | Source value (SQL / ERP) | Variance | Within rule? | Explanation / action |
@@ -237,12 +262,14 @@ Warehouses hold ₹3,31,12,610 (62.5%) of stock value; stores ₹1,98,43,851 (37
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | All automated tests pass (`npm test`) | ✅ 316 / 316 |
+| 1 | All automated tests pass (`npm test`) | ✅ 368 / 368 (and the 262 server tests on PostgreSQL 16.6) |
 | 2 | 0 open P0 and P1 bugs | ✅ |
 | 3 | Reconciliation: all checks within variance rules | ✅ 29 / 29, 0 variance |
 | 4 | Each role (Planner, Manager, OpsHead) completes its key tasks unaided in UAT | ☐ Pending UAT session |
 | 5 | Accessibility: 0 axe violations | ✅ |
-| 6 | KPI formulas signed off by Finance (`02` §7) | ☐ Pending |
+| 6 | KPI formulas signed off by Finance (`02` §7) | ☐ Pending (now incl. the Stockout rate) |
+| 7 | Data sync checked against the real ERP in a test environment (*v1.5*) | ☐ Pending (R-01) |
+| 8 | Production stack run with Docker Compose, incl. a backup restore (*v1.5*) | ☐ Pending (Docker not installed) |
 
 | Name | Role | Decision | Signature | Date |
 |---|---|---|---|---|

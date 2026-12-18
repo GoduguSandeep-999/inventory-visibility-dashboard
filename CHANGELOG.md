@@ -8,7 +8,60 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
 
 ---
 
-## Unreleased · 17 Dec 2026: Stable demo data and a manager for every location
+## 1.5.0 · 18 Dec 2026: Phase 2: live data, forecasting and a production setup
+
+### Added
+- **ERP/WMS data sync** ([D-22](docs/DECISIONS.md#d-22-erpwms-sync-is-off-by-default-and-loads-movements-not-stock-levels)).
+  Stock movements are loaded on a schedule (`SYNC_INTERVAL_MINUTES`, default 15) from a simulated demo
+  feed or a real ERP endpoint (`ERP_URL`, 3 retries with back-off). Every row is checked; good rows are
+  loaded in one transaction with stock, alerts and backorders, rows already loaded are skipped, and bad
+  rows are kept with the reason. **Off by default** (`SYNC_SOURCE=off`), so the demo figures don't move.
+- **Admin → Data sync** page (Planner / Ops Head): source and schedule, last success, run history,
+  rejected rows with the row as sent, and **Sync now**.
+- **Stale-data banner** on every page when the sync is on and has not succeeded for
+  `SYNC_STALE_AFTER_MINUTES` (default 30).
+- **Backorders** (FR-14): customer orders waiting for stock. New **Act → Backorders** page with open
+  units and value, a "Customers waiting" tile on Home, and a count on the product page. Orders are
+  fulfilled automatically, oldest first, as soon as stock covers them; Planners and the Ops Head can also
+  **Fulfil** one by hand. The demo data has 64 open and 25 fulfilled backorders.
+- **Stockout rate KPI** (FR-18): out-of-stock positions ÷ stocked positions, 5.3% in the demo data
+  (0.4% 30 days ago). Home now has 7 KPI cards.
+- **Custom date range** (FR-19): the Home value trend and the product charts take any from–to dates
+  (up to 180 and 90 days back) as well as the 30 / 60 / 90-day presets.
+- **Demand forecast** ([D-23](docs/DECISIONS.md#d-23-forecast-with-a-weekday-seasonal-moving-average)):
+  the product page shows the next 28 days' expected sales and **suggested reorder point and max stock**
+  per location (95% service level). **Apply** writes them (Planner / Ops Head, audited).
+- **Production setup** ([D-24](docs/DECISIONS.md#d-24-postgresql-through-a-generated-schema-sqlite-stays-for-development),
+  [DEPLOYMENT.md](docs/DEPLOYMENT.md)): PostgreSQL 16 through a generated Prisma schema and its own
+  migrations; `Dockerfile` and `docker-compose.yml` (PostgreSQL, app, Caddy with automatic HTTPS,
+  nightly `pg_dump` backups); the API serves the built web app in production.
+- **`GET /api/health`** now checks the database and returns version and uptime (`503` when the database
+  is unreachable).
+- 8 new endpoints (40 documented), 3 new tables, 3 new audit actions (`sync.run`, `backorder.fulfil`,
+  `inventory.applyForecast`). 52 new tests: 368 in all (262 server, 106 web app).
+
+### Changed
+- `GET /dashboard/trends` and `GET /products/:id/movements` accept `from` + `to`, and return the
+  `range` used. `GET /status/freshness` also reports the sync.
+
+### Upgrade
+- Run `npm install`, then `npm run seed` (applies migration `20261218090000_phase2_sync_backorders`
+  and adds the demo backorders). All other demo figures are unchanged.
+- Optional: set `SYNC_SOURCE=simulated` in `server/.env` to watch the sync work.
+- To deploy: follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+### Known issues
+- The HTTP ERP source has been tested against a fake endpoint only; check it with the real ERP before
+  go-live (risk R-01).
+- Forecast lead times are fixed per location type (7 days warehouse, 3 days store) until supplier lead
+  times are recorded.
+- The Docker image and `docker-compose.yml` have not been run yet (Docker needs administrator rights on
+  the build machine). PostgreSQL itself is tested: all 262 server tests pass on PostgreSQL 16.6, the
+  seed gives the same figures, and the production build serves the app from PostgreSQL.
+
+---
+
+## Included in 1.5.0 · 17 Dec 2026: Stable demo data and a manager for every location
 
 ### Fixed
 - **Demo data no longer changes with the day it is generated.** The seed's weekend sales dip used the
