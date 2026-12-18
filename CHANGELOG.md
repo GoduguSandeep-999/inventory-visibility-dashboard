@@ -8,7 +8,7 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
 
 ---
 
-## Unreleased · 17 Dec 2026: Demo data that stays the same on any day
+## Unreleased · 17 Dec 2026: Stable demo data and a manager for every location
 
 ### Fixed
 - **Demo data no longer changes with the day it is generated.** The seed's weekend sales dip used the
@@ -16,6 +16,13 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
   value, alerts, the Sugar example). It now counts weekdays as if today were a Thursday: a reseed on any
   day gives identical stock, movements and alerts, and only the dates move forward
   ([D-06](docs/DECISIONS.md#d-06-seeded-90-day-simulation-not-random-snapshots)).
+
+### Added
+- **A Store Manager for every location.** The seed now creates 20 users: the Inventory Planner, the
+  Operations Head and one manager for each of the 18 locations (Kakashi at Mumbai Central Warehouse,
+  Naruto at Bengaluru, Rock Lee at Guwahati, and so on). Each sees only their own location. The README
+  lists every login; the architecture document has a new access-model section
+  ([D-21](docs/DECISIONS.md#d-21-one-manager-for-every-location)). 3 new tests (316 in all).
 
 ### Changed
 - Demo data regenerated on 17 Dec 2026 (2,253 stock lines, ₹5.30 Cr). Tests, documents, screenshots and

@@ -100,8 +100,9 @@ what I can act on and cannot see other stores' data.
 3. **Given** I am a Planner or the Ops Head, **then** I see all 18 locations and can pick one.
 4. **Given** I am not signed in, **when** any data is requested, **then** the server answers "401" before doing anything else.
 5. *(v1.4)* **Given** I am a Store Manager, **when** I call an action reserved for Planner / Ops Head (approve a transfer, import, notifications, activity log), **then** the server answers "403".
+6. **Given** any of the 18 locations, **then** it has exactly one Store Manager, and when that manager signs in they see exactly their own location's stock (a warehouse manager sees all 180 products there; a store manager sees their store's range).
 
-**Tests:** `inventory.api.test.ts › Manager sees only their own store’s range (150 items), without asking`, `› Manager asking for another location gets 403`, `› Planner sees all 2,253 items across all locations`, `› OpsHead also sees everything` · `calculations.test.ts › forces Managers to their own location`, `› blocks Managers from other locations` · `app.test.ts › API routes require a token (401 before anything else)` · `layout.test.tsx › hides admin items from Managers`, `› hides the admin group and the region filter from Managers` · 403 tests in `transfers`, `import`, `notifications` and `audit` API tests (see US-22 to US-26)
+**Tests:** `auth.api.test.ts › every location has a manager who signs in and sees only that location`, `seedData.test.ts › has one Planner, one Operations Head and one manager for every location (20 users)` · `inventory.api.test.ts › Manager sees only their own store’s range (150 items), without asking`, `› Manager asking for another location gets 403`, `› Planner sees all 2,253 items across all locations`, `› OpsHead also sees everything` · `calculations.test.ts › forces Managers to their own location`, `› blocks Managers from other locations` · `app.test.ts › API routes require a token (401 before anything else)` · `layout.test.tsx › hides admin items from Managers`, `› hides the admin group and the region filter from Managers` · 403 tests in `transfers`, `import`, `notifications` and `audit` API tests (see US-22 to US-26)
 
 ---
 
@@ -586,7 +587,7 @@ which part of the country needs attention.
 | Accessibility (SRS §4) | US-17 | ✅ |
 
 **Result (v1.4):** 26 of 28 stories are built, and every acceptance criterion of those 26 is checked
-by at least one of the 313 automated tests (219 server, 94 client) or by the reconciliation in
+by at least one of the 316 automated tests (222 server, 94 client) or by the reconciliation in
 deliverable 06. The other 2 are Phase 2: US-19 backorders (not started) and US-20 (region filter built,
 custom date range still open). *(v1.0: 17 of 20 stories, 203 tests.)*
 

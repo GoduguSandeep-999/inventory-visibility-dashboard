@@ -292,9 +292,38 @@ export interface SeedUser {
   locationCode?: string;
 }
 
-/** Demo logins (also listed in the README). Demo-only passwords; never reuse them. */
+/** One Store Manager per location: [name, location code]. Each sees only their own location. */
+const LOCATION_MANAGERS: [string, string][] = [
+  ['Kakashi', 'MUM'],
+  ['Sasuke', 'DEL'],
+  ['Sakura', 'HYD'],
+  ['Shikamaru', 'AMD'],
+  ['Itachi', 'LKO'],
+  ['Naruto', 'BLR'],
+  ['Gaara', 'CHE'],
+  ['Ino', 'PUN'],
+  ['Neji', 'KOL'],
+  ['Tsunade', 'JAI'],
+  ['Choji', 'KOC'],
+  ['Jiraiya', 'CHD'],
+  ['Tenten', 'IDR'],
+  ['Temari', 'SUR'],
+  ['Kiba', 'CBE'],
+  ['Shino', 'NAG'],
+  ['Kankuro', 'BBS'],
+  ['Rock Lee', 'GAU'],
+];
+
+/**
+ * Demo logins (also listed in the README). Demo-only passwords; never reuse them.
+ * Two all-location roles, then one manager for each of the 18 locations. A manager's email is
+ * their name without spaces (rocklee@demo.local) and the password is that name followed by @123.
+ */
 export const DEMO_USERS: SeedUser[] = [
   { name: 'Sandeep Reddy', email: 'Sandeep@demo.local', password: 'Sandeep@123', role: 'Planner' },
-  { name: 'Naruto', email: 'Naruto@demo.local', password: 'Naruto@123', role: 'Manager', locationCode: 'BLR' },
   { name: 'Hinata', email: 'Hinata@demo.local', password: 'Hinata@123', role: 'OpsHead' },
+  ...LOCATION_MANAGERS.map(([name, locationCode]): SeedUser => {
+    const login = name.replace(/\s+/g, '');
+    return { name, email: `${login}@demo.local`, password: `${login}@123`, role: 'Manager', locationCode };
+  }),
 ];

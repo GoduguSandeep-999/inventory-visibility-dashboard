@@ -10,7 +10,7 @@ module.exports = async function build() {
   await d.titleSlide({
     title: 'Test Summary and QA Report',
     subtitle: 'Test strategy, test cases, role-based access tests, data reconciliation, defects and acceptance status',
-    notes: 'The testing phase proves the system meets the requirements. Headline: 313 of 313 automated tests pass, 29 of 29 reconciliation checks show zero variance, and there are no open P0 or P1 bugs.',
+    notes: 'The testing phase proves the system meets the requirements. Headline: 316 of 316 automated tests pass, 29 of 29 reconciliation checks show zero variance, and there are no open P0 or P1 bugs.',
   });
 
   await d.docControl({
@@ -23,21 +23,21 @@ module.exports = async function build() {
   d.section('Summary');
   let s = content('Test results at a glance', null, 'Tests re-run and data figures checked on 17 Dec 2026 (v1.4 data). Security first: every role restriction has a test that tries to break it (403 / 404 expected). Numbers proven: dashboard values match independent SQL written separately from the app.');
   d.stats(s, [
-    { value: '313 / 313', label: 'automated tests pass (219 server, 94 client)', color: '2E9E6B' },
+    { value: '316 / 316', label: 'automated tests pass (222 server, 94 client)', color: '2E9E6B' },
     { value: '29 / 29', label: 'reconciliation checks at 0% variance', color: '2E9E6B' },
     { value: '0', label: 'accessibility violations (axe, WCAG 2.2 AA)', color: '2E9E6B' },
     { value: '0', label: 'open P0 / P1 bugs (11 logged, 10 fixed)', color: H.dk2 },
   ], { h: 1.55, valueSize: 32 });
-  // Tests per file, 17 Dec 2026 run: 19 server files (219 tests) and 17 client files (94 tests), one chart each.
+  // Tests per file, 17 Dec 2026 run: 19 server files (222 tests) and 17 client files (94 tests), one chart each.
   const testChart = (labels, values, color, x, w, title) => s.addChart(pres.charts.BAR, [{ name: 'Tests', labels, values }], {
     x, y: 3.4, w, h: 3.45, barDir: 'col', barGapWidthPct: 40, chartColors: [color], showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 8, dataLabelColor: '1A1F3C',
     catAxisLabelColor: MUTED, catAxisLabelFontSize: 8, catAxisLabelRotate: 270, valAxisHidden: true, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
     showTitle: true, title, titleFontSize: 12, titleColor: '1E2761', showLegend: false, ...chartText,
   });
   testChart(
-    ['AI unit', 'OpenAPI', 'calcs', 'stock rules', 'AI API', 'inventory', 'auth', 'alerts', 'import', 'transfers', 'dashboard', 'products', 'analytics', 'seed data', 'app', 'notify', 'POs', 'audit', 'status'],
-    [29, 23, 20, 20, 17, 16, 14, 10, 10, 10, 9, 7, 6, 6, 5, 5, 5, 4, 3],
-    '1E2761', 0.6, 6.55, 'Server tests by file (219 in 19 files)');
+    ['AI unit', 'OpenAPI', 'calcs', 'stock rules', 'AI API', 'inventory', 'auth', 'alerts', 'import', 'transfers', 'dashboard', 'seed data', 'products', 'analytics', 'app', 'notify', 'POs', 'audit', 'status'],
+    [29, 23, 20, 20, 17, 16, 15, 10, 10, 10, 9, 8, 7, 6, 5, 5, 5, 4, 3],
+    '1E2761', 0.6, 6.55, 'Server tests by file (222 in 19 files)');
   testChart(
     ['home pg', 'layout', 'components', 'transfers pg', 'a11y', 'alerts pg', 'AI page', 'login', 'URL params', 'auth', 'format', 'import pg', 'activity', 'POs pg', 'inventory pg', 'notify pg', 'reports'],
     [9, 9, 8, 8, 7, 7, 7, 6, 6, 5, 5, 5, 3, 3, 2, 2, 2],
@@ -91,7 +91,7 @@ module.exports = async function build() {
     ['TC-47', 'Data freshness', '"Data updated N min ago", amber when older than 24 h', 'Pass'],
   ], { colW: [0.9, 3.0, 7.03, 1.2], rowH: 0.35, fontSize: 11, statusCols: [3] });
 
-  s = content('Role-based access tests (12 cases, all pass)', null, 'These protect the most serious risk: a Store Manager seeing another store\'s data. TC-60 and TC-61 were added for the v1.4 features.');
+  s = content('Role-based access tests (13 cases, all pass)', null, 'These protect the most serious risk: a Store Manager seeing another store\'s data. TC-60 and TC-61 were added for the v1.4 features.');
   d.table(s, ['ID', 'Role', 'Attempt', 'Expected', 'Result'], [
     ['TC-30', 'Manager', 'Open inventory', 'Only own location (150 of 2,253 items)', 'Pass'],
     ['TC-31', 'Manager', 'Request ?locationId=1 (another location)', '403 FORBIDDEN', 'Pass'],
@@ -105,7 +105,8 @@ module.exports = async function build() {
     ['TC-39', 'No token or cookie', 'Call any endpoint except login and logout', '401', 'Pass'],
     ['TC-60', 'Manager', 'Approve transfer, import, notifications, activity log', '403; Admin menu hidden; own-store suggestions only, no Approve', 'Pass'],
     ['TC-61', 'Manager', 'PO draft, ageing, regions for another store', 'Own store only; another store returns 403', 'Pass'],
-  ], { colW: [0.9, 1.9, 3.9, 4.23, 1.2], rowH: 0.4, fontSize: 11.5, statusCols: [4] });
+    ['TC-65', 'All 18 managers', 'Sign in as each location\'s manager', 'Each sees exactly their own location\'s stock', 'Pass'],
+  ], { colW: [0.9, 1.9, 3.9, 4.23, 1.2], rowH: 0.37, fontSize: 11, statusCols: [4] });
 
   s = content('Edge cases and negative tests', null, 'Data-quality and boundary cases requested for this project.');
   d.table(s, ['ID', 'Case', 'Expected behaviour', 'Result'], [
@@ -174,7 +175,7 @@ module.exports = async function build() {
   d.section('Acceptance');
   s = content('UAT exit criteria and readiness', null, 'Two items need business action before final acceptance.');
   d.table(s, ['#', 'Criterion', 'Evidence', 'Status'], [
-    ['1', 'All automated tests pass', 'npm test: 313 / 313', 'Met'],
+    ['1', 'All automated tests pass', 'npm test: 316 / 316', 'Met'],
     ['2', '0 open P0 and P1 bugs', 'Defect log above', 'Met'],
     ['3', 'Reconciliation within variance rules', '29 / 29 at 0 variance', 'Met'],
     ['4', 'Accessibility: 0 axe violations', 'a11y.test.tsx + browser audit', 'Met'],

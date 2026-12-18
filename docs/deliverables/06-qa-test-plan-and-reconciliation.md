@@ -5,7 +5,7 @@
 | **Document** | QA Test Plan, Reconciliation & Bug Report (Deliverable 6 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Build tested** | Version 1.4.0, git commit `b86de33` (+ docs) · demo dataset from `npm run seed` |
-| **Result** | ✅ **313 / 313 automated tests pass (219 server, 94 client) · 29 / 29 reconciliation checks at 0% variance (re-run on v1.4 data) · 0 open P0/P1 bugs** |
+| **Result** | ✅ **316 / 316 automated tests pass (222 server, 94 client) · 29 / 29 reconciliation checks at 0% variance (re-run on v1.4 data) · 0 open P0/P1 bugs** |
 
 ---
 
@@ -87,6 +87,7 @@ run against `server/prisma/test.db`, rebuilt before every run, never the dev dat
 | TC-39 | No token or cookie | — | Every endpoint except login and logout → 401 | `app.test`, `auth.api.test`, `import.api.test`, `status.api.test` | ✅ Pass |
 | TC-60 | Admin and act endpoints | Manager | Approve transfer, import, notifications, activity log → 403; Admin menu hidden; transfer suggestions only to or from own store, without Approve | `transfers.api.test`, `import.api.test`, `notifications.api.test`, `audit.api.test`, `transfers.test`, `layout.test` | ✅ Pass |
 | TC-61 | Purchase orders and analytics scope | Manager | PO draft, ageing and regions for own store only; another store → 403 | `purchaseOrders.api.test`, `analytics.api.test` | ✅ Pass |
+| TC-65 | One manager per location | All 18 managers | Each of the 18 location managers signs in and sees exactly their own location's stock (row count equals that location's range) | `auth.api.test`, `seedData.test` | ✅ Pass |
 
 ### 2.3 Edge cases
 
@@ -236,7 +237,7 @@ Warehouses hold ₹3,31,12,610 (62.5%) of stock value; stores ₹1,98,43,851 (37
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | All automated tests pass (`npm test`) | ✅ 313 / 313 |
+| 1 | All automated tests pass (`npm test`) | ✅ 316 / 316 |
 | 2 | 0 open P0 and P1 bugs | ✅ |
 | 3 | Reconciliation: all checks within variance rules | ✅ 29 / 29, 0 variance |
 | 4 | Each role (Planner, Manager, OpsHead) completes its key tasks unaided in UAT | ☐ Pending UAT session |

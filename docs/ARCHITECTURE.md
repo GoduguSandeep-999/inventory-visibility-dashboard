@@ -64,7 +64,7 @@ files, records every action in an activity log and sends alert notifications.
 |---|---|---|---|
 | Web app | React 18, Vite, TanStack Query, Recharts, Tailwind | Login, 10 menu pages in three groups (Overview / Act / Admin) and the product page; region / location filter; charts; downloads | API (same origin, session cookie) |
 | API server | Express 4, Zod, Prisma | 32 documented endpoints under `/api`; auth, role and location scope; business logic | Database, AI provider, mail server, webhook |
-| Database | SQLite via Prisma (8 tables) | Locations, products, stock, movements, alerts, users, activity log, notifications | API only |
+| Database | SQLite via Prisma (8 tables) | Locations, products, stock, movements, alerts, users (20: Planner, Ops Head, one manager per location), activity log, notifications | API only |
 | Alert sync job | `setInterval` in `server/src/index.ts` | Re-checks every item at start-up and every 5 min; sends one notification digest for new alerts | alertService, notificationService |
 | Notification channels (optional) | `nodemailer` (SMTP), HTTPS webhook | Deliver alert digests; without configuration they go to the in-app outbox | External mail server / chat webhook |
 | Excel / CSV | `exceljs` (`utils/xlsx.ts`), `utils/csv.ts` | Inventory and purchase-order downloads; reading uploaded stock files | — |
@@ -159,7 +159,7 @@ erDiagram
     Location ||--o{ StockMovement : records
     Product  ||--o{ StockMovement : records
     InventoryItem ||--o{ Alert : raises
-    Location ||--o{ User : "manages (Managers)"
+    Location ||--o{ User : "managed by (one Manager each)"
     User |o--o{ AuditLog : "acted (userId, kept as text too)"
 
     Location { int id string name string type string city string region }
@@ -197,6 +197,69 @@ An inventory item exists only where a location stocks the product. In the demo d
 warehouses stock all 180 products and each of the 13 stores carries its own range (79–150 products),
 giving 2,253 stock lines across 18 locations (see [DECISIONS.md D-14](DECISIONS.md#d-14-each-store-carries-its-own-range)). A Store Manager who opens a
 product their store doesn't stock gets `404`, the same as any product outside their scope.
+
+### 3.1 Users, roles and locations (access model)
+
+Every location has its own manager. A user is linked to **at most one location**, and products reach a
+user only through what that location stocks; there is no direct user-to-product link.
+
+```mermaid
+flowchart LR
+    subgraph All["All 18 locations (no locationId)"]
+        P["Inventory Planner<br/>Sandeep"]
+        O["Operations Head<br/>Hinata"]
+    end
+    subgraph Managers["Store Managers: one per location (locationId set)"]
+        MW["5 warehouse managers<br/>Kakashi · Sasuke · Sakura<br/>Shikamaru · Itachi"]
+        MS["13 store managers<br/>Naruto · Gaara · Ino · Neji · Tsunade<br/>Choji · Jiraiya · Tenten · Temari<br/>Kiba · Shino · Kankuro · Rock Lee"]
+    end
+    SCOPE{{"resolveLocationScope(user)<br/>on every stock request"}}
+    P --> SCOPE
+    O --> SCOPE
+    MW --> SCOPE
+    MS --> SCOPE
+    SCOPE -- "Planner / Ops Head:<br/>any location or region" --> L18[("18 locations<br/>2,253 stock lines")]
+    SCOPE -- "Manager:<br/>own location only" --> L1[("1 location<br/>79–180 stock lines")]
+    L18 --> PR["Products<br/>(via InventoryItem)"]
+    L1 --> PR
+```
+
+| Role | Users | `locationId` | Sees | Can act |
+|---|---|---|---|---|
+| Inventory Planner | 1 (Sandeep) | empty | All 18 locations; region filter | Everything: resolve alerts, approve transfers, import, notifications, activity log |
+| Operations Head | 1 (Hinata) | empty | All 18 locations; region filter | Same as the Planner |
+| Store Manager | 18, one per location | required | Their own location only (180 products at a warehouse, 79–150 at a store) | View and export, acknowledge alerts; no approvals or Admin pages |
+
+**Managers by location:**
+
+| Location | Manager | Location | Manager |
+|---|---|---|---|
+| Mumbai Central Warehouse | Kakashi | Kolkata Park Street Store | Neji |
+| Delhi North Warehouse | Sasuke | Jaipur MI Road Store | Tsunade |
+| Hyderabad Gachibowli Warehouse | Sakura | Kochi MG Road Store | Choji |
+| Ahmedabad Naroda Warehouse | Shikamaru | Chandigarh Sector 17 Store | Jiraiya |
+| Lucknow Amausi Warehouse | Itachi | Indore Vijay Nagar Store | Tenten |
+| Bengaluru Indiranagar Store | Naruto | Surat Adajan Store | Temari |
+| Chennai T. Nagar Store | Gaara | Coimbatore RS Puram Store | Kiba |
+| Pune Koregaon Park Store | Ino | Nagpur Sitabuldi Store | Shino |
+| | | Bhubaneswar Saheed Nagar Store | Kankuro |
+| | | Guwahati Paltan Bazaar Store | Rock Lee |
+
+How it is enforced:
+
+- **The token carries the scope.** Sign-in puts `role` and `locationId` into the session; nothing the
+  browser sends can change them.
+- **One function decides.** `resolveLocationScope` (`services/accessScope.ts`) forces a Manager to their
+  own `locationId` and returns `403` if they ask for another location
+  ([DECISIONS.md D-09](DECISIONS.md#d-09-role-and-location-scoping-in-one-server-function)). Planners
+  and the Ops Head may pick any location or region.
+- **Actions are role-checked.** `assertMayAct` / `requireRole` keep approvals, import, notifications
+  and the activity log to the Planner and Ops Head.
+- **The seed checks the shape.** `prisma/seed.ts` stops if a location has no manager, two managers,
+  or a manager points at an unknown location; `tests/auth.api.test.ts` signs in as all 18 managers and
+  checks each sees exactly their own location's stock.
+- **Adding a location** means adding it to `LOCATIONS` and its manager to `LOCATION_MANAGERS` in
+  `prisma/seed-data.ts`; no code changes are needed.
 
 ## 4. Request flows
 

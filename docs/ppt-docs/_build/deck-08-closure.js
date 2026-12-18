@@ -24,7 +24,7 @@ module.exports = async function build() {
   d.stats(s, [
     { value: '7 / 7', label: 'charter objectives met', color: '2E9E6B' },
     { value: '18 / 20', label: 'user stories built (PDF added in v1.4; 2 open)' },
-    { value: '313', label: 'automated tests, all passing', color: H.dk2 },
+    { value: '316', label: 'automated tests, all passing', color: H.dk2 },
     { value: '0%', label: 'reconciliation variance (29 checks)', color: '2E9E6B' },
   ], { h: 1.45 });
   text(s, [
@@ -57,7 +57,7 @@ module.exports = async function build() {
   await d.cards(s, [
     { icon: 'FaCalendarCheck', head: 'Schedule', color: '2E9E6B', body: ['Delivered within the planned 4 weeks', 'End of Week 4 used as planned for QA, docs and handover', 'Week 4 amber: AI key and Finance review were outside the team'] },
     { icon: 'FaClipboardCheck', head: 'Scope', color: '3E7CD8', body: ['All in-scope features delivered', 'v1.4 delivered several Phase 2 items early: PDF and Excel export, PO drafts, notifications, audit trail, region filter', 'Still Phase 2: ERP / WMS, hosting, PostgreSQL, forecasting'] },
-    { icon: 'FaMedal', head: 'Quality', color: H.dk2, body: ['313 / 313 tests; 0 accessibility violations', '11 bugs logged, 10 fixed, 0 P0 / P1 open', 'Fresh-machine install verified'] },
+    { icon: 'FaMedal', head: 'Quality', color: H.dk2, body: ['316 / 316 tests; 0 accessibility violations', '11 bugs logged, 10 fixed, 0 P0 / P1 open', 'Fresh-machine install verified'] },
   ], { cols: 3, h: 3.0, bodySize: 13 });
   d.callout(s, 'Budget: no direct cost in the current setup (local hosting, offline AI by default). Claude usage is optional and metered per request, limited to 20 per user per minute.', { y: 4.85, h: 0.8, size: 13.5 });
 

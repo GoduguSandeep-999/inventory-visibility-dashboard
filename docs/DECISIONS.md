@@ -29,6 +29,7 @@ is the fuller "why" behind them.
 | [D-18](#d-18-audit-trail-as-an-append-only-table) | Audit trail as an append-only table | Accepted | 15 Dec 2026 |
 | [D-19](#d-19-notifications-with-an-outbox-fallback) | Notifications with an outbox fallback | Accepted | 15 Dec 2026 |
 | [D-20](#d-20-import-with-preview-then-apply) | Import with preview-then-apply | Accepted | 15 Dec 2026 |
+| [D-21](#d-21-one-manager-for-every-location) | One manager for every location | Accepted | 17 Dec 2026 |
 
 ---
 
@@ -85,7 +86,7 @@ is the fuller "why" behind them.
 - **Context:** a Store Manager must never see another store, even by editing the URL.
 - **Decision:** every stock endpoint calls `resolveLocationScope(user, requestedLocationId)` before querying. Auth is applied by mount order in `routes/index.ts`, so a new route can't forget it.
 - **Rejected:** hiding data in the UI only; per-route checks written each time.
-- **Consequences:** one place to audit. Out-of-scope alerts return 404, not 403, so they look like they don't exist. Tested in 4 test files.
+- **Consequences:** one place to audit. Out-of-scope alerts return 404, not 403, so they look like they don't exist. Tested in 4 test files; since 17 Dec 2026 also for all 18 location managers (D-21).
 
 ### D-10 AI is grounded by construction: the server picks the facts
 - **Context:** an LLM that queries data freely can invent numbers or leak other stores' data.
@@ -152,6 +153,12 @@ is the fuller "why" behind them.
 - **Decision:** `POST /api/import/stock` (CSV or Excel, max 2 MB) runs in two modes. **Preview** checks every row and labels it update / new / unchanged / error, with a message. **Apply** runs only with 0 errors, all-or-nothing in one transaction: one Adjustment movement per changed row with an **IMP-** reference, items created or updated, alerts re-synced, activity logged.
 - **Rejected:** applying valid rows and skipping bad ones (a partial import is hard to spot and undo); overwriting quantities without movements (history and trends would no longer add up).
 - **Consequences:** imports are traceable in movements and the Activity log, and the trend stays consistent with stock. A template is available (`GET /api/import/template.csv`).
+
+### D-21 One manager for every location
+- **Context:** until 17 Dec 2026 the demo had a single Store Manager (Bengaluru), so 17 of the 18 locations had nobody who could sign in and see only their own stock, and the scoping rule was only exercised for one location.
+- **Decision:** the seed creates one Store Manager for each of the 18 locations (5 warehouses and 13 stores), 20 users in all. They keep the existing `Manager` role and are tied to their location by `User.locationId`; managers are listed in `LOCATION_MANAGERS` in `prisma/seed-data.ts`, and the seed stops if a location has no manager, two managers, or a manager points at an unknown location.
+- **Rejected:** a separate Warehouse Manager role (the rights would be identical, so it would add a role without adding a rule); a many-to-many user-to-location table (no one manages more than one location; the Planner and Ops Head already see all); linking users directly to products (access follows the location's range, D-14).
+- **Consequences:** every location can be demonstrated from its own manager's view, with no code change: `resolveLocationScope` (D-09) already handles any `locationId`. A test signs in as all 18 managers and checks each sees exactly their own location's stock. Adding a location now means adding it and its manager to the seed data.
 
 ---
 

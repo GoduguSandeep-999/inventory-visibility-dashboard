@@ -16,7 +16,7 @@ module.exports = async function build() {
   await d.cards(s, [
     { icon: 'FaExclamationTriangle', head: 'Problem', color: 'C0453B', body: 'No single, trusted view of stock across warehouses and stores: stockouts found late, overstock unnoticed, reports built by hand.' },
     { icon: 'FaDesktop', head: 'Solution', color: '3E7CD8', body: 'A secure web dashboard for 18 locations and 180 SKUs: KPIs, inventory explorer, product drill-down, automatic alerts, transfers, purchase-order drafts, stock import, role-based access and a grounded GenAI assistant.' },
-    { icon: 'FaCheckCircle', head: 'Result', color: '2E9E6B', body: '7 / 7 objectives met · 313 / 313 tests pass · 29 / 29 reconciliation checks at 0 variance · 0 accessibility violations.' },
+    { icon: 'FaCheckCircle', head: 'Result', color: '2E9E6B', body: '7 / 7 objectives met · 316 / 316 tests pass · 29 / 29 reconciliation checks at 0 variance · 0 accessibility violations.' },
   ], { cols: 3, h: 2.7, bodySize: 13.5 });
   d.stats(s, [
     { value: '8', label: 'SDLC phase documents' },

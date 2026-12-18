@@ -155,7 +155,7 @@ update or delete endpoint.
 | InventoryItem | 2,253 (900 at warehouses, 1,353 at stores); 120 with zero quantity |
 | StockMovement | 2,14,034 (90 days): 1,94,192 outbound, 8,818 inbound, 8,780 transfer (4,390 transfers, 0 unbalanced), 2,244 adjustment |
 | Alert | 710 (680 active: 468 open, 212 acknowledged; 30 resolved history) |
-| User | 3 |
+| User | 20: 1 Inventory Planner, 1 Operations Head and 18 Store Managers (one per location, each with its `locationId`) |
 | AuditLog | 0 after `npm run seed` (the seed empties it); grows as people use the app |
 | Notification | 0 after `npm run seed` (the seed never sends); grows with each alert digest or test |
 

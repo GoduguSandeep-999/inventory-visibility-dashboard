@@ -31,7 +31,7 @@ secure cookie, not in the page: always use **Sign out** (your name, top right) o
 | Your role | You can see | You can do |
 |---|---|---|
 | **Inventory Planner** | All warehouses and stores; region filter | Everything: resolve alerts, **approve transfers**, purchase orders, reports, **Admin** pages (Import stock, Notifications, Activity log) |
-| **Store Manager** | **Your own store only** | View, export (CSV / Excel), acknowledge alerts (not resolve); see transfer suggestions for your store (not approve); purchase orders and reports for your store. No Admin pages, no region filter |
+| **Store Manager** (every warehouse and store has its own) | **Your own location only** | View, export (CSV / Excel), acknowledge alerts (not resolve); see transfer suggestions for your store (not approve); purchase orders and reports for your store. No Admin pages, no region filter |
 | **Operations Head** | All warehouses and stores; region filter | Same as the Inventory Planner |
 
 ### 1.3 Finding your way around

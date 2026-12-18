@@ -279,7 +279,7 @@ async function iconData(Icon, hex, px = 256) {
     ['locations 18 · products 180 · users 3 ...', 'out'],
   ]);
   text(s, 'Output shortened.', { x: 0.6, y: 4.13, w: 7, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
-  const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,14,034', 'movements', 'over 90 days'], ['3', 'demo users', 'one per role']];
+  const seedStats = [['18', 'locations', '5 warehouses, 13 stores'], ['180', 'products', 'in 6 categories'], ['2,14,034', 'movements', 'over 90 days'], ['20', 'demo users', 'a manager per location']];
   for (const [i, [big, head, sub]] of seedStats.entries()) {
     const x = 7.9 + (i % 2) * 2.48;
     const y = 1.45 + Math.floor(i / 2) * 1.5;
@@ -292,7 +292,7 @@ async function iconData(Icon, hex, px = 256) {
     'Run it again to reset the demo (every alert, transfer and change goes back to the start), and after upgrading to 1.4.',
   ], 0.6, 4.75, 12.1, 0.62, 15);
   await tip(s, 'warn', 'On Windows, stop the app first (Ctrl + C in its window). Otherwise the database file is locked and the seed fails with EPERM.', 0.6, 6.05, 12.15, 0.75);
-  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,253 stock lines, ninety days of movements and three demo users. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo, for example after approving a transfer in a rehearsal. After upgrading from version 1.3 you must run it once, because 1.4 adds two tables, the activity log and the notifications. On Windows, stop the app before seeding, or the file is locked.');
+  s.addNotes('Step four: npm.cmd run seed creates the SQLite database and loads the demo data: eighteen locations (five warehouses that stock all 180 products, and thirteen stores that each carry their own range), 2,253 stock lines, ninety days of movements and twenty demo users: the planner, the operations head and a manager for each location. It takes about a minute. The data is the same on every run, so you can re-run it to reset the demo, for example after approving a transfer in a rehearsal. After upgrading from version 1.3 you must run it once, because 1.4 adds two tables, the activity log and the notifications. On Windows, stop the app before seeding, or the file is locked.');
 
   // ================= 7. Step 5: start =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -333,7 +333,7 @@ async function iconData(Icon, hex, px = 256) {
   text(s, 'Type one of these demo logins, then click Sign in:', { x: 7.3, y: 2.45, w: 5.45, h: 0.5, fontSize: 14 });
   const accounts = [
     ['Inventory Planner', 'sandeep@demo.local', 'Sandeep@123', 'all locations; transfers, import'],
-    ['Store Manager', 'naruto@demo.local', 'Naruto@123', 'Bengaluru Indiranagar Store only'],
+    ['Store Manager', 'naruto@demo.local', 'Naruto@123', 'Bengaluru only; every location has one'],
     ['Operations Head', 'hinata@demo.local', 'Hinata@123', 'all locations; KPIs, activity log'],
   ];
   for (const [i, [role, email, pw, sees]] of accounts.entries()) {
@@ -343,8 +343,8 @@ async function iconData(Icon, hex, px = 256) {
     text(s, sees, { x: 7.55, y: y + 0.52, w: 2.4, h: 0.42, fontSize: 11, color: MUTED });
     text(s, [{ text: email, options: { breakLine: true } }, { text: pw }], { x: 10.0, y: y + 0.12, w: 2.65, h: 0.8, fontSize: 12.5, fontFace: MONO, valign: 'middle' });
   }
-  text(s, 'Demo-only accounts created by the seed. Sign-in is a secure cookie that lasts 8 hours; after upgrading, sign in again.', { x: 7.3, y: 6.4, w: 5.45, h: 0.45, fontSize: 11, italic: true, color: C.accent6 });
-  s.addNotes('Step six: open http://localhost:5173 in any browser. Type one of the three demo logins and click Sign in; they are not shown on the page. You land on Home; clicking the logo always brings you back there. The planner sees every location, approves transfers, imports stock and resolves alerts; the store manager sees only the Bengaluru store, without the region filter or the Admin menu; and the operations head sees every location, the KPIs and the activity log. These are demo-only accounts. Sign-in now uses a secure cookie that lasts eight hours, so after upgrading from version 1.3 everyone signs in once more.');
+  text(s, 'Each of the 18 locations has its own Store Manager (e.g. kakashi@demo.local for Mumbai); all are in the README. Sign-in lasts 8 hours.', { x: 7.3, y: 6.4, w: 5.45, h: 0.45, fontSize: 11, italic: true, color: C.accent6 });
+  s.addNotes('Step six: open http://localhost:5173 in any browser. Type one of the demo logins and click Sign in: the planner, the operations head, or the manager of any of the 18 locations, each listed in the README; they are not shown on the page. You land on Home; clicking the logo always brings you back there. The planner sees every location, approves transfers, imports stock and resolves alerts; the store manager sees only the Bengaluru store, without the region filter or the Admin menu; and the operations head sees every location, the KPIs and the activity log. These are demo-only accounts. Sign-in now uses a secure cookie that lasts eight hours, so after upgrading from version 1.3 everyone signs in once more.');
 
   // ================= 9. Explore =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -473,14 +473,14 @@ async function iconData(Icon, hex, px = 256) {
   s.addText('Check it: tests and other useful commands', { placeholder: 'title' });
   terminal(s, 0.6, 1.45, 6.0, 2.3, [
     ['npm.cmd test', 'cmd'],
-    ['server  Tests  219 passed (219)', 'ok'],
+    ['server  Tests  222 passed (222)', 'ok'],
     ['client  Tests  94 passed (94)', 'ok'],
-  ], 'Run all 313 tests');
+  ], 'Run all 316 tests');
   text(s, 'Tests use their own database, so your demo data is never touched.', { x: 0.6, y: 3.85, w: 6, h: 0.3, fontSize: 11, italic: true, color: C.accent6 });
   const cmds = [
     ['npm.cmd run dev', 'Start the API and web app'],
     ['npm.cmd run seed', 'Reset the demo data (stop the app first)'],
-    ['npm.cmd test', 'Run all 313 automated tests'],
+    ['npm.cmd test', 'Run all 316 automated tests'],
     ['npm.cmd run typecheck', 'TypeScript checks for both projects'],
     ['npm.cmd run build', 'Production build of both projects'],
     ['npm.cmd run db:studio -w server', 'Browse the database tables'],
@@ -497,7 +497,7 @@ async function iconData(Icon, hex, px = 256) {
     'Tests need no running app and no internet.',
     'Typecheck and build are for developers changing the code.',
   ], 0.6, 4.4, 6.0, 0.7, 14.5);
-  s.addNotes('To confirm everything works, run npm.cmd test: all 313 tests should pass, 219 on the server and 94 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
+  s.addNotes('To confirm everything works, run npm.cmd test: all 316 tests should pass, 222 on the server and 94 in the web app. They use a separate test database. The cheat sheet on the right lists the other commands you may need.');
 
   // ================= 14. Troubleshooting =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -533,7 +533,7 @@ async function iconData(Icon, hex, px = 256) {
   const ref = [
     ['First time on a computer', ['npm.cmd install', 'npm.cmd run seed', 'npm.cmd run dev']],
     ['Every time after that', ['npm.cmd run dev', 'then open http://localhost:5173', 'Ctrl + C to stop']],
-    ['Sign in as', ['sandeep@demo.local   Sandeep@123', 'naruto@demo.local    Naruto@123', 'hinata@demo.local    Hinata@123']],
+    ['Sign in as', ['sandeep@demo.local   Sandeep@123', 'naruto@demo.local    Naruto@123', 'hinata@demo.local    Hinata@123', '+17 managers: README']],
   ];
   for (const [i, [head, lines]] of ref.entries()) {
     const x = 0.8 + i * 3.95;

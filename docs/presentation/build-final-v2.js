@@ -353,7 +353,7 @@ async function iconData(Icon, hex, px = 256) {
   s = pres.addSlide({ masterName: 'CONTENT' });
   s.addText('Testing: every rule and every role is checked', { placeholder: 'title' });
   const stats = [
-    ['313 / 313', 'Automated tests passed', '219 server + 94 client'],
+    ['316 / 316', 'Automated tests passed', '222 server + 94 client'],
     ['29 / 29', 'Reconciliation checks', 'dashboard vs SQL, 0 variance'],
     ['0', 'Accessibility violations', 'axe-core, WCAG 2.2 AA'],
     ['10 / 11', 'Bugs fixed', 'the open one is a Wi-Fi setting, not code'],
@@ -384,7 +384,7 @@ async function iconData(Icon, hex, px = 256) {
     text(s, head, { x: x + 1.0, y: 3.98, w: 4.8, h: 0.6, fontSize: 16, bold: true, color: C.text2, valign: 'middle' });
     text(s, items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.3, y: 4.72, w: 5.45, h: 1.95, fontSize: 13, paraSpaceAfter: 6 });
   }
-  s.addNotes('313 automated tests pass: 219 on the server and 94 in the browser app, including the new transfers, purchase orders, import, notifications and activity log, and a check that the OpenAPI document matches the real API. The reconciliation adds 29 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
+  s.addNotes('316 automated tests pass: 222 on the server and 94 in the browser app, including the new transfers, purchase orders, import, notifications and activity log, and a check that the OpenAPI document matches the real API. The reconciliation adds 29 checks against the database, and the accessibility scan finds zero violations. The tests earned their keep: they caught alerts bouncing back within five minutes, a sign-in failure for emails with capital letters, and the AI answering an off-topic question. Of 11 bugs logged, 10 are fixed; the last is a Wi-Fi setting that blocks phones, not a code defect.');
 
   // ================= 10. How I worked =================
   s = pres.addSlide({ masterName: 'CONTENT' });
@@ -460,7 +460,7 @@ async function iconData(Icon, hex, px = 256) {
   text(s, 'Demo accounts (type the email and password; all data is simulated)', { x: 0.8, y: 4.15, w: 11, h: 0.4, fontSize: 17, bold: true, color: ICE });
   const demo = [
     ['Planner', 'sandeep@demo.local', 'all locations, approves transfers'],
-    ['Store Manager', 'naruto@demo.local', 'Bengaluru store only'],
+    ['Store Manager', 'naruto@demo.local', 'Bengaluru; one per location'],
     ['Ops Head', 'hinata@demo.local', 'KPIs, ageing, activity log'],
     ['Product', 'Sugar 1kg', 'move 535 Mumbai → Lucknow'],
   ];

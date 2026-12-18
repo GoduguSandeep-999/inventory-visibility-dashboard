@@ -203,7 +203,7 @@ async function shotData(name, crop = true) {
     [I.boxes, '180', 'products tracked', '6 categories; each store carries its own range'],
     [I.layers, '2,253', 'stock positions', 'on hand, reserved and available per location'],
     [I.rupee, '₹5.30 Cr', 'stock value at cost', '+9.8% vs 30 days ago'],
-    [I.check, '313 / 313', 'automated tests passing', '219 server and 94 client tests'],
+    [I.check, '316 / 316', 'automated tests passing', '222 server and 94 client tests'],
     [I.scale, '0%', 'variance vs the database', '29 of 29 reconciliation checks'],
   ];
   for (let i = 0; i < glance.length; i++) {
@@ -215,7 +215,7 @@ async function shotData(name, crop = true) {
     text(s, lab, { x: x + 0.3, y: y + 1.6, w: 3.4, h: 0.28, fontSize: 13, bold: true, color: H.dk1 });
     text(s, sub, { x: x + 0.3, y: y + 1.88, w: 3.4, h: 0.28, fontSize: 11, color: MUTED });
   }
-  s.addNotes('Eighteen locations, 180 products and 2,253 stock positions are visible in one place. The stock is worth 5.30 crore at cost. 313 automated tests pass, and the dashboard figures match an independent SQL check exactly.');
+  s.addNotes('Eighteen locations, 180 products and 2,253 stock positions are visible in one place. The stock is worth 5.30 crore at cost. 316 automated tests pass, and the dashboard figures match an independent SQL check exactly.');
 
   // 3. Why
   s = content('Overview', 'Why we built it: one trusted view of stock', 'Each team worked from its own spreadsheets, so problems surfaced only after they had cost money.');
@@ -241,7 +241,7 @@ async function shotData(name, crop = true) {
   text(s, 'WHO USES IT', { x: 0.6, y: 5.3, w: 4, h: 0.3, fontSize: 11, bold: true, color: H.accent2, charSpacing: 2 });
   const roles = [
     [I.clipboard, 'Inventory Planner', 'All locations; transfers, imports, purchase orders'],
-    [I.store, 'Store Manager', 'Own store only; acknowledges its alerts'],
+    [I.store, 'Store Manager', 'One per location (18); sees only their own'],
     [I.chart, 'Operations Head', 'All locations; KPIs, stock ageing, activity log'],
   ];
   for (let i = 0; i < roles.length; i++) {
@@ -676,7 +676,7 @@ async function shotData(name, crop = true) {
   // 29. Quality
   s = content('Quality and handover', 'Quality: tested end to end before handover', 'Evidence, not promises: every figure below can be re-run with one command.');
   const q = [
-    [I.check, '313 / 313', 'automated tests pass', '219 server and 94 client tests, on a separate test database'],
+    [I.check, '316 / 316', 'automated tests pass', '222 server and 94 client tests, on a separate test database'],
     [I.scale, '29 / 29', 'reconciliation checks', 'Dashboard vs independent SQL: 11 headline figures and all 18 locations, 0 variance'],
     [I.universal, '0', 'accessibility violations', 'axe-core on every page and dialog (WCAG 2.2 AA); keyboard and screen reader'],
     [I.bug, '10 / 11', 'bugs fixed', '0 open critical or high; the open one is a Wi-Fi setting, not code'],
@@ -741,7 +741,7 @@ async function shotData(name, crop = true) {
   }
   text(s, 'Thank you  ·  Questions?', { x: 0.75, y: 5.35, w: 6.2, h: 0.55, fontSize: 24, bold: true, color: H.accent2, fontFace: THEME.headFontFace });
   text(s, `${AUTHOR}  ·  ${DATE}`, { x: 0.75, y: 6.0, w: 6.2, h: 0.35, fontSize: 13, color: NAVY_SOFT });
-  s.addNotes('To close: the system is built, tested at 313 of 313, reconciled at zero variance and fully documented. Four steps take it to a pilot: live data, a proper server, Finance agreement on the formulas, and richer AI. Thank you; I am happy to take questions or show it live.');
+  s.addNotes('To close: the system is built, tested at 316 of 316, reconciled at zero variance and fully documented. Four steps take it to a pilot: live data, a proper server, Finance agreement on the formulas, and richer AI. Thank you; I am happy to take questions or show it live.');
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { prisma } from '../src/db/prisma';
+import { DEMO_USERS } from '../prisma/seed-data';
 import { app, DEMO_CREDENTIALS, loginAs } from './helpers';
 
 describe('POST /api/auth/login', () => {
@@ -122,5 +123,31 @@ describe('session cookie, logout and sign-in audit', () => {
     await request(app).post('/api/auth/login').send(DEMO_CREDENTIALS.Planner);
     await request(app).post('/api/auth/login').send({ email: DEMO_CREDENTIALS.Planner.email, password: 'wrong' });
     expect(await count()).toBe(before + 1);
+  });
+});
+
+describe('one manager per location', () => {
+  const managers = DEMO_USERS.filter((u) => u.role === 'Manager');
+
+  it('every location has a manager who signs in and sees only that location', async () => {
+    const locations = await prisma.location.findMany();
+    expect(managers).toHaveLength(locations.length);
+    const seen = new Set<number>();
+    for (const manager of managers) {
+      const login = await request(app).post('/api/auth/login').send({ email: manager.email, password: manager.password });
+      expect(login.status, manager.name).toBe(200);
+      const { locationId } = login.body.user as { locationId: number };
+      expect(locationId, manager.name).toEqual(expect.any(Number));
+      seen.add(locationId);
+
+      const res = await request(app)
+        .get('/api/inventory?pageSize=100')
+        .set('Authorization', `Bearer ${String(login.body.token)}`);
+      expect(res.status, manager.name).toBe(200);
+      const expected = await prisma.inventoryItem.count({ where: { locationId } });
+      expect(res.body.total, manager.name).toBe(expected);
+      expect(res.body.items.every((row: { locationId: number }) => row.locationId === locationId), manager.name).toBe(true);
+    }
+    expect(seen.size).toBe(locations.length);
   });
 });

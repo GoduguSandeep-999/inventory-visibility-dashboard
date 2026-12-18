@@ -377,8 +377,14 @@ async function main(): Promise<void> {
   }
 
   // Demo users. bcrypt hashes the password, so the database never stores it in plain text.
+  // Every location must have exactly one manager, and every manager a real location.
+  for (const site of sites) {
+    const managers = DEMO_USERS.filter((u) => u.role === 'Manager' && u.locationCode === site.seed.code);
+    if (managers.length !== 1) throw new Error(`${site.seed.name} needs exactly one manager (has ${managers.length})`);
+  }
   for (const user of DEMO_USERS) {
     const location = user.locationCode ? sites.find((s) => s.seed.code === user.locationCode) : undefined;
+    if (user.locationCode && !location) throw new Error(`Unknown location code ${user.locationCode} for ${user.name}`);
     await prisma.user.create({
       data: {
         name: user.name,

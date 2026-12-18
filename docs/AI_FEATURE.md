@@ -291,7 +291,7 @@ and the AI page shows a note explaining why.
 | `server/src/routes/ai.ts` | `GET /ai/status`, `POST /ai/summary`, `POST /ai/ask` |
 | `client/src/pages/ai/` | Page, safe text renderer, "data used" panel |
 
-Tests (no API key or network needed; 53 of the project's 313 tests):
+Tests (no API key or network needed; 53 of the project's 316 tests):
 
 - `server/tests/ai.test.ts` (29 tests): interpretation (including off-topic), row selection, offline writer
   grounding, prompt contents, the Claude provider through the **real SDK with a fake network**

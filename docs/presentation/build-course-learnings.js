@@ -225,7 +225,7 @@ async function shotData(name, crop = true) {
     [{ text: '2  Requirements', options: { bold: true } }, 'Drafted the SRS: 28 functional and 13 non-functional requirements, KPI dictionary, 28 user stories', 'Must / Should priorities; KPI formulas'],
     [{ text: '3  Design', options: { bold: true } }, 'Drafted the architecture document, Mermaid diagrams, OpenAPI contract and decision log', 'Choosing between options (e.g. SQLite now, PostgreSQL later)'],
     [{ text: '4  Development', options: { bold: true } }, 'Wrote code feature by feature, from v1.0 to v1.4', 'Reviewed each change against the review checklist'],
-    [{ text: '5  Testing', options: { bold: true } }, 'Wrote 313 automated tests, accessibility checks, contract test, reconciliation queries', 'Bugs triaged and fixed: 10 of 11'],
+    [{ text: '5  Testing', options: { bold: true } }, 'Wrote 316 automated tests, accessibility checks, contract test, reconciliation queries', 'Bugs triaged and fixed: 10 of 11'],
     [{ text: '6  Deployment', options: { bold: true } }, 'Wrote the README, handover runbook and setup script', 'Install verified on a fresh computer'],
     [{ text: '7  Maintenance', options: { bold: true } }, 'Kept the changelog and documents current with every release', 'What goes into each release'],
     [{ text: '8  Closure', options: { bold: true } }, 'Drafted the final report, SDLC deck pack and presentations', 'Final review and sign-off'],
@@ -237,14 +237,14 @@ async function shotData(name, crop = true) {
   card(s, 0.6, 1.7, 5.95, 2.45, { shadow: true, name: 'Building card' });
   await iconCircle(s, I.code, 0.85, 1.92, 0.55, H.dk2, 'FFFFFF', 'Building');
   text(s, 'AI to build the product', { x: 1.55, y: 1.95, w: 4.8, h: 0.5, fontSize: 16, bold: true, color: H.dk2, valign: 'middle' });
-  text(s, bullets(['Claude Code drafted documents, code and tests', 'I reviewed every change before committing it', 'Every change must pass 313 tests and the type check']), { x: 0.9, y: 2.6, w: 5.45, h: 1.45, fontSize: 12.5 });
+  text(s, bullets(['Claude Code drafted documents, code and tests', 'I reviewed every change before committing it', 'Every change must pass 316 tests and the type check']), { x: 0.9, y: 2.6, w: 5.45, h: 1.45, fontSize: 12.5 });
   card(s, 6.78, 1.7, 5.95, 2.45, { shadow: true, name: 'In-product card' });
   await iconCircle(s, I.robot, 7.03, 1.92, 0.55, H.accent2, H.dk2, 'In product');
   text(s, 'AI inside the product (AI Insights)', { x: 7.73, y: 1.95, w: 4.9, h: 0.5, fontSize: 16, bold: true, color: H.dk2, valign: 'middle' });
   text(s, bullets(['The server picks and fetches the facts; Claude only words them', 'Every answer shows the data it used', 'Offline assistant if Claude fails; 20 requests a minute per user']), { x: 7.08, y: 2.6, w: 5.45, h: 1.45, fontSize: 12.5 });
   text(s, 'GUARDRAILS', { x: 0.6, y: 4.4, w: 4, h: 0.3, fontSize: 11, bold: true, color: H.accent2, charSpacing: 2 });
   const guards = [
-    [I.check, '313 / 313', 'automated tests on every change'],
+    [I.check, '316 / 316', 'automated tests on every change'],
     [I.scale, '29 / 29', 'reconciliation checks, 0% variance'],
     [I.clipboard, 'Checklist', 'review checklist before each commit'],
     [I.book, '20 decisions', 'recorded with rejected options'],
@@ -375,7 +375,7 @@ async function shotData(name, crop = true) {
     [{ text: 'Data consistency', options: { bold: true } }, 'A transfer changes movements, stock, alerts and the log together', status('One database transaction', H.accent3), status('Sagas and compensating steps', H.accent5)],
     [{ text: 'Scale', options: { bold: true } }, '18 locations, 2,253 stock lines; slowest API 0.22 s', status('Easily enough', H.accent3), status('Independent scaling not needed', H.accent4)],
     [{ text: 'Cost and running it', options: { bold: true } }, 'Must run on a laptop; ₹0 today', status('3 commands to start', H.accent3), status('Containers and orchestration', H.accent5)],
-    [{ text: 'Testing', options: { bold: true } }, '313 tests run in one command', status('Services tested directly', H.accent3), status('Contract tests between services', H.accent4)],
+    [{ text: 'Testing', options: { bold: true } }, '316 tests run in one command', status('Services tested directly', H.accent3), status('Contract tests between services', H.accent4)],
     [{ text: 'Independent releases', options: { bold: true } }, 'Single team; one release train', status('Not needed yet', H.accent4), status('Main benefit', H.accent3)],
   ], { y: 1.7, colW: [2.4, 3.9, 2.85, 2.98], rowH: 0.55 });
   card(s, 0.6, 5.85, 12.13, 0.7, { fill: 'FBF5E6', line: H.accent2, name: 'Conclusion' });
@@ -420,7 +420,7 @@ async function shotData(name, crop = true) {
     ['NFR-10 Accessibility', 'WCAG 2.2 AA', 'axe-core in every page test: 0 violations', met],
     ['NFR-11 Responsiveness', 'Desktop, tablet and phone', 'Checked at 1440, 1100, 768 and 375 px', met],
     ['NFR-12 AI reliability', 'Works with no key or if Claude fails', 'Fallback test with a simulated network failure', met],
-    ['NFR-13 Maintainability', 'Typed, tested, documented', 'Strict TypeScript, 313 tests, OpenAPI', met],
+    ['NFR-13 Maintainability', 'Typed, tested, documented', 'Strict TypeScript, 316 tests, OpenAPI', met],
   ], { y: 1.6, colW: [2.55, 3.4, 5.08, 1.1], rowH: 0.375 });
   s.addNotes('Each NFR in the SRS has a measurable target, and each has a test or measurement. Twelve are met. NFR-02, the source data sync, can only be tested once a live ERP feed exists, which is Phase 2.');
 

@@ -12,7 +12,7 @@ are in the [SRS](deliverables/02-srs-and-kpi-dictionary.md).
 
 | Measure | Result |
 |---|---|
-| Automated tests | **313 / 313 passed** (219 server, 94 client), `npm test` |
+| Automated tests | **316 / 316 passed** (222 server, 94 client), `npm test` |
 | Functional requirements | 17 of 19 built and tested · 1 partly built (FR-19) · 1 Phase 2 (FR-14); plus 10 features added in v1.4, all tested (section 2.1) |
 | Requirements with no test | **0** of the built ones |
 | NFRs | 12 met (NFR-09 now met by the activity log) · 1 not applicable yet (NFR-02) |
@@ -31,20 +31,20 @@ are in the [SRS](deliverables/02-srs-and-kpi-dictionary.md).
 | `stockRules.test.ts` | 20 | `transfers.test.tsx` | 8 |
 | `ai.api.test.ts` | 17 | `a11y.test.tsx` (axe, error boundary) | 7 |
 | `inventory.api.test.ts` (incl. region, Excel export) | 16 | `alerts.test.tsx` | 7 |
-| `auth.api.test.ts` (incl. cookie, logout, sign-in audit) | 14 | `ai.test.tsx` (AI page) | 7 |
+| `auth.api.test.ts` (incl. cookie, logout, sign-in audit, all 18 managers) | 15 | `ai.test.tsx` (AI page) | 7 |
 | `alerts.api.test.ts` | 10 | `LoginPage.test.tsx` | 6 |
 | `import.api.test.ts` | 10 | `inventoryParams.test.ts` | 6 |
 | `transfers.api.test.ts` | 10 | `auth.test.tsx` (cookie session, logout) | 5 |
 | `dashboard.api.test.ts` (incl. `days`, `region`) | 9 | `format.test.ts` | 5 |
 | `products.api.test.ts` | 7 | `import.test.tsx` | 5 |
 | `analytics.api.test.ts` (ageing, regions) | 6 | `activity.test.tsx` | 3 |
-| `seedData.test.ts` (seed catalogue) | 6 | `purchaseOrders.test.tsx` | 3 |
+| `seedData.test.ts` (seed catalogue, demo users) | 8 | `purchaseOrders.test.tsx` | 3 |
 | `app.test.ts` | 5 | `inventory.test.tsx` (region in URL and exports) | 2 |
 | `notifications.api.test.ts` | 5 | `notifications.test.tsx` | 2 |
 | `purchaseOrders.api.test.ts` | 5 | `reports.test.tsx` | 2 |
 | `audit.api.test.ts` | 4 | | |
 | `status.api.test.ts` (data freshness) | 3 | | |
-| **Server total (19 files)** | **219** | **Client total (17 files)** | **94** |
+| **Server total (19 files)** | **222** | **Client total (17 files)** | **94** |
 
 ## 2. Requirements Traceability Matrix (RTM)
 
@@ -113,7 +113,7 @@ calling each endpoint 7 times and taking the median (maximum in brackets).
 | NFR-10 Accessibility | WCAG 2.2 AA | axe: 0 violations on every page, including the six v1.4 pages (checked inside each page test); runs in `npm test` | ✅ Met |
 | NFR-11 Responsiveness | Desktop, tablet, phone | Checked at 1440, 1100, 768 and 375 px | ✅ Met |
 | NFR-12 AI reliability | Works with no key; falls back if LLM fails | `ai.api` fallback test; `createProvider` tests | ✅ Met |
-| NFR-13 Maintainability | Typed, tested, documented | Strict TypeScript; 313 tests; OpenAPI (32 endpoints) + this report | ✅ Met |
+| NFR-13 Maintainability | Typed, tested, documented | Strict TypeScript; 316 tests; OpenAPI (32 endpoints) + this report | ✅ Met |
 
 ## 4. Defects
 
@@ -124,7 +124,7 @@ for capitalised emails). The open item, BUG-11, is an environment limit, not a c
 ## 5. How to reproduce
 
 ```powershell
-npm test                                  # all 313 tests (server + client)
+npm test                                  # all 316 tests (server + client)
 npm run test -w server -- openapi         # only the API contract test
 ```
 

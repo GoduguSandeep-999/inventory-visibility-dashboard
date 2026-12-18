@@ -17,7 +17,7 @@ Each requirement has a **status**: ✅ implemented · 🟡 partly implemented ·
 | Persona | Goals | Pain today | Key screens |
 |---|---|---|---|
 | **Inventory Planner** (e.g. Sandeep) | Keep every location in stock without over-ordering | Finds shortages too late; compiles reports by hand | Home ("Needs action today"), Inventory explorer, Product detail, Transfers, Purchase orders, Import stock, Alerts, AI Insights |
-| **Store Manager** (e.g. Naruto, Bengaluru) | Know what their own store is about to run out of | Can't see own stock status at a glance | Home (own store), Alerts (acknowledge), Transfers (suggestions for own store) |
+| **Store Manager**: one per location, 18 in all (e.g. Naruto, Bengaluru; Kakashi, Mumbai Central Warehouse) | Know what their own store is about to run out of | Can't see own stock status at a glance | Home (own store), Alerts (acknowledge), Transfers (suggestions for own store) |
 | **Operations Head** (e.g. Hinata) | See overall health, trends and cash tied up in stock | No single, trusted set of numbers | Home (KPIs, stock ageing, regions), Reports, Activity log, AI daily summary |
 
 ## 2. Role-Based Access Control (RBAC) matrix
@@ -105,7 +105,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | NFR-10 | Accessibility | WCAG 2.2 AA | ✅ | axe: 0 violations on every page; part of `npm test` |
 | NFR-11 | Responsiveness | Usable on desktop, tablet and phone | ✅ | Checked at 1440, 1100, 768, 375 px |
 | NFR-12 | Reliability: AI | App works with no AI key; LLM failure falls back to the offline assistant | ✅ | Tested |
-| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 313 automated tests (219 server, 94 client); strict TypeScript |
+| NFR-13 | Maintainability | Typed code, tests, documentation | ✅ | 316 automated tests (222 server, 94 client); strict TypeScript |
 
 ## 5. KPI Dictionary
 

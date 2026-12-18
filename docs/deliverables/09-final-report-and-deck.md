@@ -24,7 +24,7 @@ page that lists what needs action today, suggested stock transfers approved in o
 drafts, alert notifications by email or chat webhook, stock import and an activity log.
 
 **Delivered:** 12 feature areas · 3 user roles enforced on the server · 32 documented API endpoints ·
-**313 automated tests, all passing** · **29/29 data-reconciliation checks at 0% variance** ·
+**316 automated tests, all passing** · **29/29 data-reconciliation checks at 0% variance** ·
 **0 accessibility violations** (WCAG 2.2 AA) · full technical and user documentation.
 
 ## 2. Business problem
@@ -78,7 +78,7 @@ Details: `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`.
 
 | Area | Result |
 |---|---|
-| Automated tests | **313 / 313 pass** (219 server, 94 client): rules, KPIs, every API route (incl. transfers, PO drafts, import, notifications, activity log, cookie sign-in), role restrictions, seed data, AI grounding, OpenAPI contract, UI |
+| Automated tests | **316 / 316 pass** (222 server, 94 client): rules, KPIs, every API route (incl. transfers, PO drafts, import, notifications, activity log, cookie sign-in), role restrictions, seed data, AI grounding, OpenAPI contract, UI |
 | Data reconciliation | **29 / 29 checks, 0 variance** (re-run on v1.4 data, 17 Dec 2026): total stock value ₹5,29,56,461, every status count, alert counts and all 18 location values match independent SQL queries |
 | Data integrity | 0 duplicate rows, 0 negative quantities, 4,390 / 4,390 transfers balanced (0 unbalanced) |
 | Accessibility | **0 axe violations** on every page and interaction state; checks run in the test suite |
@@ -147,7 +147,7 @@ reconciling numbers to earn trust, writing for non-technical users.]
 | 5 | **Live demo (3 min)** | See the demo flow below | Switch to the browser | Have screenshots ready as backup if the network fails. |
 | 6 | **How it works** | React app → secure API (httpOnly cookie) → services → database · Alert sync every 5 min, notifications by email / webhook / outbox · Pages load on demand | Architecture diagram (Part 1 §4) | One sentence per box; avoid jargon for leadership. |
 | 7 | **GenAI done responsibly** | Server picks the facts; AI only writes · "Based on N items" evidence · Review-before-acting label · Works offline; LLM optional with fallback | Pipeline: Question → Interpret → Fetch facts → Write → Answer + evidence | The key message: the AI cannot invent numbers it was never given. |
-| 8 | **Quality and trust** | 313 tests passing · 29/29 reconciliation checks, 0 variance · 0 accessibility violations · Fresh-machine install verified | Reconciliation table excerpt; test summary | "Trust is the whole point of a dashboard, so I proved the numbers match the database." |
+| 8 | **Quality and trust** | 316 tests passing · 29/29 reconciliation checks, 0 variance · 0 accessibility violations · Fresh-machine install verified | Reconciliation table excerpt; test summary | "Trust is the whole point of a dashboard, so I proved the numbers match the database." |
 | 9 | **Impact and limitations** | One view of 2,253 stock positions · Reports in seconds (Excel, CSV, PDF) · Transfers suggested before purchases · Limits: simulated data, not deployed (no HTTPS hosting), SQLite not PostgreSQL, KPIs pending sign-off, Claude needs an API key | Before/after table; limitations box | Be honest about limits; it builds credibility. |
 | 10 | **Phase 2 and thank you** | ERP/WMS integration · Deployment with HTTPS + PostgreSQL · Full KPI set · Forecasting | Roadmap timeline | Ask for: Finance KPI review, an API key, an ERP data contact. Then take questions. |
 
@@ -155,7 +155,7 @@ reconciling numbers to earn trust, writing for non-technical users.]
 
 | Time | Action | What to say |
 |---|---|---|
-| 0:00 | Sign in as **Sandeep (Planner)** by typing the demo login | "Three roles; I'm the planner." |
+| 0:00 | Sign in as **Sandeep (Planner)** by typing the demo login | "Three roles, and every one of the 18 locations has its own manager; I'm the planner." |
 | 0:20 | **Home**: KPI cards and their 30-day changes, **Needs action today**, top 5 at-risk list | "120 items out of stock; the most urgent is Potato Chips 100g at Delhi North Warehouse. Today the app suggests 308 transfers before we buy anything." |
 | 0:45 | Open **Sugar 1kg** (#4 on the at-risk list) → **Product page**: days of cover, stock by location | "Overall 19.1 days of cover, but that hides a stock-out at Lucknow Amausi Warehouse, while Mumbai Central Warehouse is 554 above max." |
 | 1:05 | **Transfers**: find the Sugar suggestion (535 units Mumbai Central Warehouse → Lucknow Amausi Warehouse, with the reason) → **Approve transfer** | "One click: both stocks update, the alert closes, and it gets a TRF- reference." |

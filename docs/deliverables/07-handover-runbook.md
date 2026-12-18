@@ -39,7 +39,7 @@ Architecture details: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) · API: [`doc
 npm.cmd install       # installs everything; creates server\.env from server\.env.example
 npm.cmd run seed      # creates the database with demo data (about 1 minute)
 npm.cmd run dev       # API http://localhost:4000, web app http://localhost:5173
-npm.cmd test          # 313 automated tests (219 server, 94 client)
+npm.cmd test          # 316 automated tests (222 server, 94 client)
 ```
 On macOS/Linux use `npm` instead of `npm.cmd`. Full instructions: README "Getting started".
 
@@ -136,7 +136,7 @@ curl -s https://inventory.example.com/api/health             # 6. verify
 | 2. Install | `npm install` (production: `npm ci && npm run build`) | Adds `exceljs` (Excel import/export) and `nodemailer` (email) |
 | 3. Database | Demo / local: **`npm run seed`** (applies migration `20261216090000_audit_and_notifications` and reloads the demo data, about 1 minute). Real data: `npx prisma migrate deploy` | The migration adds the `AuditLog` and `Notification` tables; existing data is kept |
 | 4. Optional settings | Add `SMTP_URL`, `ALERT_EMAIL_FROM`, `ALERT_EMAIL_TO`, `ALERT_WEBHOOK_URL`, `NOTIFY_MIN_SEVERITY` to `server/.env` (§3, §5.1) | Without them notifications go to the in-app outbox |
-| 5. Start and verify | `npm run dev` / `pm2 restart inventory-api`; `/api/health`; sign in; open Home, Transfers, Purchase orders, Import stock, Notifications, Activity log | `npm test` should report 313 passing |
+| 5. Start and verify | `npm run dev` / `pm2 restart inventory-api`; `/api/health`; sign in; open Home, Transfers, Purchase orders, Import stock, Notifications, Activity log | `npm test` should report 316 passing |
 | 6. Tell users | **Everyone signs in again once** | Old browser sessions held the token in the browser, not the new cookie |
 
 Known advisory: `npm audit` reports a **moderate** advisory in `uuid` (pulled in by `exceljs`). It concerns

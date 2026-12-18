@@ -24,7 +24,7 @@ module.exports = async function build() {
     { value: '13', label: 'feature areas delivered (6 added in v1.4)' },
     { value: '32', label: 'documented REST API endpoints' },
     { value: '~14,700', label: 'lines of application code (TypeScript)' },
-    { value: '313', label: 'automated tests, all passing', color: H.dk2 },
+    { value: '316', label: 'automated tests, all passing', color: H.dk2 },
   ], { h: 1.45 });
   d.stats(s, [
     { value: '3', label: 'user roles enforced by the server', color: '7B5CC4' },
@@ -147,7 +147,7 @@ module.exports = async function build() {
       'npm.cmd install  -  install everything, create server/.env',
       'npm.cmd run seed  -  create the database with demo data',
       'npm.cmd run dev  -  API on 4000, web app on 5173',
-      'npm.cmd test  -  313 tests (server, client, accessibility)',
+      'npm.cmd test  -  316 tests (server, client, accessibility)',
       'npm.cmd run build  -  production build of both parts',
     ] });
 
@@ -159,7 +159,7 @@ module.exports = async function build() {
     ],
     exit: [
       'All "Must" user stories implemented',
-      'All automated tests pass (313 / 313)',
+      'All automated tests pass (316 / 316)',
       'Code reviewed against REVIEW_CHECKLIST.md',
       'No secrets in the repository',
       'Production build succeeds (npm run build)',

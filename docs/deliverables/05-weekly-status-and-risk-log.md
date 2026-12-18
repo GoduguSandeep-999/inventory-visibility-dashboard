@@ -99,7 +99,7 @@ PostgreSQL, Finance sign-off and live Claude answers still need accounts or peop
 |---|---|---|
 | Scope | 🟢 | v1.4 features built: Home with "Needs action today", Transfers, Purchase orders, Reports, Import stock, Notifications, Activity log, region filter, Excel export |
 | Schedule | 🟢 | Released as 1.4.0 on 15 Dec 2026; docs and decks (SDLC pack v1.4) refreshed |
-| Quality | 🟢 | 313 / 313 automated tests passing (219 server, 94 client); reconciliation 29 / 29 at 0 variance on the new data |
+| Quality | 🟢 | 316 / 316 automated tests passing (222 server, 94 client); reconciliation 29 / 29 at 0 variance on the new data |
 
 ### Completed
 - **Home page** replaces the dashboard; the logo always returns there. Menu grouped into Overview / Act / Admin by role.
@@ -123,7 +123,7 @@ PostgreSQL, Finance sign-off and live Claude answers still need accounts or peop
 - R-15 (bad stock import): **new**, mitigated by preview-then-apply.
 
 ### Metrics
-Tests: 313 passing · Accessibility violations: 0 · Documented endpoints: 32
+Tests: 316 passing · Accessibility violations: 0 · Documented endpoints: 32
 
 ---
 

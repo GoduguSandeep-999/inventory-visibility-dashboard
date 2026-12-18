@@ -221,14 +221,14 @@ const I = {
   [[0.55, 1.0, C.background1], [0.55, 1.55, C.background1], [0.55, 0.75, C.accent2], [0.55, 1.95, C.background1]].forEach(([bw, bh, col], i) => {
     s.addShape(S.ROUNDED_RECTANGLE, { x: 10.2 + i * 0.52, y: 3.45 - bh, w: 0.32, h: bh, rectRadius: 0.08, fill: { color: col }, line: { type: 'none' }, objectName: `Logo bar ${i + 1}` });
   });
-  const titleStats = [['18', 'locations in one view'], ['2,253', 'stock positions tracked'], ['313', 'automated tests passing'], ['0%', 'variance vs database']];
+  const titleStats = [['18', 'locations in one view'], ['2,253', 'stock positions tracked'], ['316', 'automated tests passing'], ['0%', 'variance vs database']];
   titleStats.forEach(([big, label], i) => {
     const x = 0.8 + i * 3.0;
     s.addShape(S.ROUNDED_RECTANGLE, { x, y: 5.45, w: 2.75, h: 1.25, rectRadius: 0.12, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: `Stat chip ${i + 1}` });
     text(s, big, { x: x + 0.25, y: 5.58, w: 2.3, h: 0.6, fontSize: 30, bold: true, color: C.background1 });
     text(s, label, { x: x + 0.25, y: 6.18, w: 2.4, h: 0.35, fontSize: 13, color: C.background2 });
   });
-  s.addNotes('Good [morning]. This is a complete walkthrough of my internship project, from the business problem to the code, the data, the AI and how it was tested. I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, act on them with one-click transfers and draft purchase orders, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: eighteen locations in one view, 2,253 stock positions, 313 automated tests, and dashboard numbers that match the database exactly.');
+  s.addNotes('Good [morning]. This is a complete walkthrough of my internship project, from the business problem to the code, the data, the AI and how it was tested. I will show how operations teams can see stock across every location in one place, spot shortages and overstock before they cost money, act on them with one-click transfers and draft purchase orders, and get plain-English insight from a GenAI assistant that only uses our own data. These four numbers frame the talk: eighteen locations in one view, 2,253 stock positions, 316 automated tests, and dashboard numbers that match the database exactly.');
 
   // ================= Agenda =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -310,7 +310,7 @@ const I = {
   s.addText('Built for three roles, each seeing exactly what they need', { placeholder: 'title' });
   const roles = [
     [I.clipboard, C.accent1, 'Inventory Planner', 'Plans reorders and keeps every location in stock', 'All locations', ['Export and import stock', 'Approve transfers', 'Resolve alerts, ask AI']],
-    [I.store, C.accent6, 'Store Manager', "Watches their own store's stock day to day", 'Own store only (locked)', ['View and export own store', 'Acknowledge alerts', 'Transfer ideas for own store']],
+    [I.store, C.accent6, 'Store Manager', "Watches their own store's stock day to day", 'Own location only (18 managers)', ['View and export own store', 'Acknowledge alerts', 'Transfer ideas for own store']],
     [I.trend, C.accent2, 'Operations Head', 'Tracks KPIs, trends and cash tied up in stock', 'All locations', ['KPIs, ageing, regions', 'Approve transfers', 'Activity log, AI summary']],
   ];
   for (const [i, [ic, col, name, goal, sees, can]] of roles.entries()) {
@@ -882,9 +882,9 @@ const I = {
 
   // ================= Testing =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
-  s.addText('Testing at every layer: 313 automated tests', { placeholder: 'title' });
+  s.addText('Testing at every layer: 316 automated tests', { placeholder: 'title' });
   const suites = [
-    [I.server, C.accent1, '219', 'server tests', 'Vitest + Supertest: stock rules, KPI maths, alerts, AI, transfers, import, and every endpoint for every role'],
+    [I.server, C.accent1, '222', 'server tests', 'Vitest + Supertest: stock rules, KPI maths, alerts, AI, transfers, import, and every endpoint for every role'],
     [I.monitor, C.accent6, '94', 'client tests', 'Testing Library + axe: Home, transfers, import and other pages, components, filters and accessibility'],
   ];
   for (const [i, [ic, col, big, label, desc]] of suites.entries()) {
@@ -912,13 +912,13 @@ const I = {
     text(s, item, { x: 6.7, y, w: 5.9, h: 0.46, fontSize: 14, valign: 'middle' });
   }
   text(s, [{ text: 'npm run test', options: { fontFace: 'Consolas', bold: true, color: C.text2 } }, { text: '  runs all of them  ·  ', options: { color: MUTED } }, { text: 'npm run typecheck', options: { fontFace: 'Consolas', bold: true, color: C.text2 } }, { text: '  strict TypeScript, 0 errors', options: { color: MUTED } }], { x: 0.6, y: 6.6, w: 12.15, h: 0.3, fontSize: 12, align: 'center' });
-  s.addNotes('Testing happens at every layer. On the server, 219 tests cover the business rules, the KPI maths, alerts and the AI, plus API tests that call every endpoint as every role, including the new transfers, purchase orders, import, notifications, activity log and an OpenAPI contract check. On the client, 94 tests cover the pages, including Home, transfers and import, the components and accessibility. Most importantly, the tests protect the things that would hurt trust: data leaking between stores, wrong status at the boundaries, wrong KPI maths, transfers that do not balance, a bad import being applied, and an AI that makes things up. One command runs them all.');
+  s.addNotes('Testing happens at every layer. On the server, 222 tests cover the business rules, the KPI maths, alerts and the AI, plus API tests that call every endpoint as every role, including the new transfers, purchase orders, import, notifications, activity log and an OpenAPI contract check. On the client, 94 tests cover the pages, including Home, transfers and import, the components and accessibility. Most importantly, the tests protect the things that would hurt trust: data leaking between stores, wrong status at the boundaries, wrong KPI maths, transfers that do not balance, a bad import being applied, and an AI that makes things up. One command runs them all.');
 
   // ================= 11. Quality =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
   s.addText('Proven numbers, tested code', { placeholder: 'title' });
   const qstats = [
-    [I.test, C.accent1, '313/313', 'automated tests passing'],
+    [I.test, C.accent1, '316/316', 'automated tests passing'],
     [I.scale, C.accent3, '29/29', 'reconciliation checks, 0 variance'],
     [I.access, C.accent6, '0', 'accessibility violations (WCAG 2.2 AA)'],
     [I.zap, C.accent2, '−58%', 'smaller first download'],
@@ -945,7 +945,7 @@ const I = {
   card(s, 8.5, 5.25, 4.25, 1.25, { name: 'Fresh install card' });
   s.addImage({ data: await icon(I.rocket, HEX.accent1), x: 8.7, y: 5.47, w: 0.5, h: 0.5, altText: 'Fresh install', objectName: 'Rocket icon' });
   text(s, [{ text: 'Fresh-machine test passed', options: { bold: true, breakLine: true } }, { text: 'install → seed → test → build → run', options: { color: MUTED } }], { x: 9.35, y: 5.35, w: 3.3, h: 1.05, fontSize: 15, valign: 'middle' });
-  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 313 automated tests pass: 219 on the server and 94 in the browser app. I compared what the dashboard reports with independent SQL queries on the database: all 29 checks match with zero variance, including all 18 locations and the manager-only view. Accessibility checks report zero violations, and the first page loads 58 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
+  s.addNotes('A dashboard is only useful if people trust its numbers, so I proved them. 316 automated tests pass: 222 on the server and 94 in the browser app. I compared what the dashboard reports with independent SQL queries on the database: all 29 checks match with zero variance, including all 18 locations and the manager-only view. Accessibility checks report zero violations, and the first page loads 58 percent less code after optimisation. 11 bugs were logged during the build; 10 are fixed and none of the open ones are critical. Finally, a completely fresh copy installed, seeded, tested, built and ran without problems.');
 
   // ================= How to run =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });

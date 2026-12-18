@@ -69,7 +69,7 @@ module.exports = async function build() {
     ['loc', 'item', 'holds  1 : many'], ['prod', 'item', 'stocked as  1 : many'], ['item', 'alert', 'raises  1 : many'],
     ['loc', 'user', 'manages  0..1 : many'], ['prod', 'mov', 'records  1 : many'],
   ]);
-  text(s, 'Demo volumes: 18 locations · 180 products · 2,253 inventory items · 214,034 movements (90 days) · 710 alerts · 3 users. 5 warehouses stock all 180 products; each of 13 stores carries its own range (79 to 150). AuditLog and Notification stand alone (no foreign keys) and start empty.', { x: 0.6, y: 6.2, w: 12.13, h: 0.6, fontSize: 11, color: MUTED, align: 'center' });
+  text(s, 'Demo volumes: 18 locations · 180 products · 2,253 inventory items · 214,034 movements (90 days) · 710 alerts · 20 users (Planner, Ops Head, a manager per location). 5 warehouses stock all 180 products; each of 13 stores carries its own range (79 to 150). AuditLog and Notification stand alone (no foreign keys) and start empty.', { x: 0.6, y: 6.2, w: 12.13, h: 0.6, fontSize: 11, color: MUTED, align: 'center' });
 
   s = content('Data rules and integrity controls', null, 'Controls that stop bad data getting into the numbers.');
   d.table(s, ['Rule', 'Where it is enforced', 'Why'], [
@@ -115,6 +115,21 @@ module.exports = async function build() {
     { icon: 'FaRobot', head: 'AI controls', color: 'C9801F', body: ['Model sees only permitted locations', 'Question treated as data, not instructions', 'Plain-text output; 20 requests / min'] },
   ], { cols: 4, bodySize: 12.5, h: 3.4 });
   d.callout(s, 'Done in v1.4: httpOnly cookie session and an activity log of user actions. Still before production: a shared rate limiter, PostgreSQL instead of SQLite, HTTPS everywhere.', { y: 5.3, h: 0.75, color: 'C0453B' });
+
+  s = content('Access model: a manager for every location', null, 'Users are linked to a location, never to products; one server function turns role + location into what each person sees (D-09, D-21).');
+  d.diagram(s, [
+    { id: 'pl', x: 0.6, y: 1.75, w: 2.9, h: 1.0, head: 'Inventory Planner', sub: 'Sandeep · no location', color: H.dk2 },
+    { id: 'oh', x: 0.6, y: 2.95, w: 2.9, h: 1.0, head: 'Operations Head', sub: 'Hinata · no location', color: H.dk2 },
+    { id: 'mg', x: 0.6, y: 4.15, w: 2.9, h: 1.4, head: 'Store Managers (18)', sub: 'one per location, locationId set\nKakashi (Mumbai WH) · Naruto (Bengaluru)\n… Rock Lee (Guwahati)', color: '7B5CC4', subSize: 9.5 },
+    { id: 'sc', x: 4.5, y: 1.75, w: 2.9, h: 3.8, head: 'resolveLocationScope', sub: 'runs on every stock request\n\nrole + locationId come from\nthe signed session, never\nfrom the browser\n\nanother location → 403', color: T },
+    { id: 'all', x: 8.4, y: 1.75, w: 2.0, h: 1.5, head: 'All 18 locations', sub: 'any location or region\n2,253 stock lines', color: '2E9E6B' },
+    { id: 'own', x: 8.4, y: 4.05, w: 2.0, h: 1.5, head: 'Own location only', sub: '180 lines at a warehouse;\n79–150 at a store', color: '2E9E6B' },
+    { id: 'pr', x: 11.0, y: 1.75, w: 1.73, h: 3.8, head: 'Products', sub: 'reached through\nInventoryItem\n(what the location\nstocks)', color: '3E7CD8', subSize: 10 },
+  ], [
+    ['pl', 'sc'], ['oh', 'sc'], ['mg', 'sc'],
+    ['sc', 'all', 'Planner, Ops Head'], ['sc', 'own', 'Manager'], ['all', 'pr'], ['own', 'pr'],
+  ]);
+  d.callout(s, 'Adding a location = add it and its manager to the seed data; no code change. The seed refuses a location without exactly one manager, and a test signs in as all 18 managers (TC-65).', { y: 5.8, h: 0.6, size: 12 });
 
   s = content('GenAI design: grounded by construction', null, 'The model never decides which numbers to use. The server does, and the answer shows that data.');
   d.flow(s, [

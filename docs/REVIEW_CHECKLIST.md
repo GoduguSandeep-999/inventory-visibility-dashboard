@@ -12,7 +12,7 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 |---|---|---|
 | `npm install` then `npm run dev` from the root starts both client and server | ✅ | Fresh copy: install (`server/.env` created automatically; since v1.4 `npm audit` reports one moderate advisory in `uuid` via `exceljs`, not reachable by this app), then `npm run dev` → API `:4000` and web `:5173` both respond, proxy works, login works |
 | `npm run seed` loads demo data | ✅ | 18 locations, 180 products, 2,253 items, 2,14,034 movements, 680 active alerts (deterministic; reseed takes about 1 minute) |
-| `npm test` passes | ✅ | **313 tests** (219 server + 94 client), 0 failures; typecheck clean; production build clean |
+| `npm test` passes | ✅ | **316 tests** (222 server + 94 client), 0 failures; typecheck clean; production build clean |
 | All 7 feature areas work with seeded data for all 3 roles | ✅ | Browser checks as Planner and Manager on every page; OpsHead verified through login, inventory and AI on the fresh copy; role rules covered by API tests |
 | UI polished and consistent on desktop and mobile | ✅ | Checked at 1280–1440, 1100, 768 (tablet) and 375 (phone): no sideways page scroll anywhere |
 | Architecture explainable from the docs alone | ✅ | `docs/ARCHITECTURE.md` (diagrams, folders, request flow, decisions), `API.md`, `AI_FEATURE.md` |
@@ -46,7 +46,7 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | 6 locations, 5 categories, ~60 products | ✅ | Exceeded: 18 locations (5 warehouses + 13 stores); 6 categories × 30 = 180 products, no name repeated; warehouses stock every product, each store its own range (79–150 products; 2,253 stock lines) |
 | 90 days of stock movements | ✅ | Simulated trading: sales, reorders, transfers, adjustments |
 | Realistic mix of healthy, low, out-of-stock, overstocked | ✅ | 1,573 / 279 / 120 / 281 |
-| One demo login per role, credentials in README | ✅ | |
+| Demo logins in README: Planner, Ops Head and one Store Manager for each of the 18 locations (20 users) | ✅ | Seed refuses a location without exactly one manager; a test signs in as all 18 |
 
 ## 4. Features
 

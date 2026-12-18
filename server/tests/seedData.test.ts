@@ -4,7 +4,7 @@
  * 180 products, and no product name used twice.
  */
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES, LOCATIONS, MIN_STORES_PER_PRODUCT } from '../prisma/seed-data';
+import { CATEGORIES, DEMO_USERS, LOCATIONS, MIN_STORES_PER_PRODUCT } from '../prisma/seed-data';
 
 const products = CATEGORIES.flatMap((c) => c.products.map(([name]) => ({ category: c.name, name })));
 
@@ -47,5 +47,23 @@ describe('seed catalogue', () => {
         expect(demand, name).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('demo users', () => {
+  it('has one Planner, one Operations Head and one manager for every location (20 users)', () => {
+    expect(DEMO_USERS).toHaveLength(20);
+    expect(DEMO_USERS.filter((u) => u.role === 'Planner')).toHaveLength(1);
+    expect(DEMO_USERS.filter((u) => u.role === 'OpsHead')).toHaveLength(1);
+    for (const location of LOCATIONS) {
+      const managers = DEMO_USERS.filter((u) => u.role === 'Manager' && u.locationCode === location.code);
+      expect(managers, location.name).toHaveLength(1);
+    }
+    expect(DEMO_USERS.filter((u) => u.role !== 'Manager').every((u) => u.locationCode === undefined)).toBe(true);
+  });
+
+  it('uses unique names and emails (case-insensitive)', () => {
+    expect(new Set(DEMO_USERS.map((u) => u.name)).size).toBe(DEMO_USERS.length);
+    expect(new Set(DEMO_USERS.map((u) => u.email.toLowerCase())).size).toBe(DEMO_USERS.length);
   });
 });

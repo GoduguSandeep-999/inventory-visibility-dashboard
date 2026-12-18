@@ -92,8 +92,33 @@ see [Troubleshooting](#troubleshooting)).
 | Role | Email | Password | Sees |
 |---|---|---|---|
 | Inventory Planner | `sandeep@demo.local` | `Sandeep@123` | All locations |
-| Store Manager | `naruto@demo.local` | `Naruto@123` | Bengaluru Indiranagar Store only |
 | Operations Head | `hinata@demo.local` | `Hinata@123` | All locations |
+| Store Manager | `naruto@demo.local` | `Naruto@123` | Bengaluru Indiranagar Store only |
+
+**Every location has its own Store Manager** (20 users in all). Each sees only their own location:
+the location filter is locked, there is no region filter and no Admin menu. The email is the
+manager's name without spaces, and the password is that name followed by `@123`.
+
+| Location | Manager | Email | Password |
+|---|---|---|---|
+| Mumbai Central Warehouse | Kakashi | `kakashi@demo.local` | `Kakashi@123` |
+| Delhi North Warehouse | Sasuke | `sasuke@demo.local` | `Sasuke@123` |
+| Hyderabad Gachibowli Warehouse | Sakura | `sakura@demo.local` | `Sakura@123` |
+| Ahmedabad Naroda Warehouse | Shikamaru | `shikamaru@demo.local` | `Shikamaru@123` |
+| Lucknow Amausi Warehouse | Itachi | `itachi@demo.local` | `Itachi@123` |
+| Bengaluru Indiranagar Store | Naruto | `naruto@demo.local` | `Naruto@123` |
+| Chennai T. Nagar Store | Gaara | `gaara@demo.local` | `Gaara@123` |
+| Pune Koregaon Park Store | Ino | `ino@demo.local` | `Ino@123` |
+| Kolkata Park Street Store | Neji | `neji@demo.local` | `Neji@123` |
+| Jaipur MI Road Store | Tsunade | `tsunade@demo.local` | `Tsunade@123` |
+| Kochi MG Road Store | Choji | `choji@demo.local` | `Choji@123` |
+| Chandigarh Sector 17 Store | Jiraiya | `jiraiya@demo.local` | `Jiraiya@123` |
+| Indore Vijay Nagar Store | Tenten | `tenten@demo.local` | `Tenten@123` |
+| Surat Adajan Store | Temari | `temari@demo.local` | `Temari@123` |
+| Coimbatore RS Puram Store | Kiba | `kiba@demo.local` | `Kiba@123` |
+| Nagpur Sitabuldi Store | Shino | `shino@demo.local` | `Shino@123` |
+| Bhubaneswar Saheed Nagar Store | Kankuro | `kankuro@demo.local` | `Kankuro@123` |
+| Guwahati Paltan Bazaar Store | Rock Lee | `rocklee@demo.local` | `RockLee@123` |
 
 These are demo-only accounts created by the seed script.
 
@@ -110,7 +135,7 @@ npm test             # all tests: server (Vitest + Supertest) then client (Vites
 npm run typecheck    # TypeScript checks for both projects
 ```
 
-- **Server (219 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
+- **Server (222 tests):** stock rules, alert generation and cooldown, KPI and planning maths, role
   scoping, CSV escaping, every API route (including transfers, purchase-order drafts, imports, analytics, notifications, the activity log and cookie sign-in), the seed data (unique product names, 5 warehouses and 13 stores), an **OpenAPI contract test** (every route documented in
   [docs/openapi.json](docs/openapi.json), real responses match it), and the AI feature (question interpretation, grounding,
   prompt building, the Claude provider with a fake network, LLM-failure fallback). API tests run
