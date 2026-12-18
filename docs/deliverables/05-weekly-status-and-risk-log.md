@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Weekly Status & Risk Log (Deliverable 5 of 9) |
-| **Author** | [Intern Name] → [Mentor Name] |
+| **Author** | [Intern Name] → Harish |
 | **Cadence** | Every [Friday], before the 1:1 |
 
 Part A is a **blank template** to copy each week. Part B is a **filled-in example (Week 4)** based on

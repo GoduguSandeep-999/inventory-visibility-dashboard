@@ -198,7 +198,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By approving, reviewers confirm the design meets the requirements and may be used as the basis for implementation.',
-    rows: [['[Mentor name]', 'Technical mentor / design reviewer'], ['[Name]', 'Product owner'], ['Sandeep Godugu', 'Author']],
+    rows: [['Harish', 'Technical mentor / design reviewer'], ['Meera', 'Product owner'], ['Sandeep Godugu', 'Author']],
   });
 
   return d.save('03-Design-System-Design.pptx');

@@ -152,7 +152,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By signing, the sponsor accepts the delivered product and documentation and formally closes the internship project. Open items transfer to the named owners.',
-    rows: [['[Manager name]', 'Sponsor'], ['[Mentor name]', 'Technical mentor'], ['[Name]', 'Business owner'], ['Sandeep Godugu', 'Author']],
+    rows: [['[Manager name]', 'Sponsor'], ['Harish', 'Technical mentor'], ['Meera', 'Product owner'], ['Sandeep Godugu', 'Author']],
   });
 
   return d.save('08-Closure-Project-Closure-Report.pptx');

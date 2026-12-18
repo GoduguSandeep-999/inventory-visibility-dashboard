@@ -6,7 +6,7 @@
 | **System** | Inventory Visibility Dashboard |
 | **Author** | Sandeep Godugu |
 | **Version / Date** | 1.4 / 17 Dec 2026 (1.0 of 9 Dec 2026, plus the stories added in v1.4, marked *v1.4*) |
-| **Reviewers** | Product: [Name] · Operations: [Name] |
+| **Reviewers** | Product: Meera · Operations: [Name] |
 
 This document turns the requirements in the [SRS](02-srs-and-kpi-dictionary.md) into user stories
 with testable acceptance criteria. Every story is linked to its requirement (FR-xx) and to the
@@ -595,5 +595,5 @@ custom date range still open). *(v1.0: 17 of 20 stories, 203 tests.)*
 
 | Name | Area | Stories agreed | Signature | Date |
 |---|---|---|---|---|
-| [Name] | Product / Manager | ☐ | | |
+| Meera | Product owner | ☐ | | |
 | [Name] | Operations | ☐ | | |

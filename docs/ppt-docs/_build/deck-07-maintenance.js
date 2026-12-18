@@ -131,7 +131,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By signing, the maintainer accepts operational ownership of the system and the business owner accepts the support model.',
-    rows: [['[Maintainer name]', 'Maintainer'], ['[Name]', 'Business owner'], ['[Manager name]', 'Sponsor'], ['Sandeep Godugu', 'Author (handing over)']],
+    rows: [['[Maintainer name]', 'Maintainer'], ['Meera', 'Product owner'], ['[Manager name]', 'Sponsor'], ['Sandeep Godugu', 'Author (handing over)']],
   });
 
   return d.save('07-Maintenance-Operations-Support.pptx');

@@ -42,7 +42,7 @@ Every figure comes from the project's own documents and a live check on 17 Dec 2
 `docs/deliverables/01`–`09` and `02a`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`,
 `docs/REVIEW_CHECKLIST.md`, the code, and `npm test` (316 tests: 222 server + 94 client, all passing).
 
-**Before submitting:** fill in the reviewer names shown as `[Mentor name]`, `[Manager name]` and `[Name]`
+**Before submitting:** fill in the reviewer names shown as `[Manager name]` and `[Name]` (the mentor, Harish, and the product owner, Meera, are already filled in)
 on the document control and approval slides.
 
 ## Rebuilding the decks

@@ -135,4 +135,4 @@ Reconciliation SQL: deliverable 06 §3.1. Re-run it after reseeding. Since 17 De
 | Name | Role | Decision | Date |
 |---|---|---|---|
 | [Name] | QA / reviewer | ☐ Accept ☐ Accept with conditions ☐ Reject | |
-| [Name] | Product owner | ☐ Accept ☐ Accept with conditions ☐ Reject | |
+| Meera | Product owner | ☐ Accept ☐ Accept with conditions ☐ Reject | |

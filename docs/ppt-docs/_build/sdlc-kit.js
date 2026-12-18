@@ -211,7 +211,7 @@ function createDeck({ phase, docId, docTitle }) {
         ['Document ID', docId], ['Title', docTitle], ['Project', PRODUCT],
         ['SDLC phase', P.n ? `${P.n} of 8: ${P.name}` : 'All phases'],
         ['Version', `${VERSION} (app v1.4.0: transfers, purchase orders, import, notifications, activity log, new Home page)`], ['Date', DATE], ['Prepared by', AUTHOR],
-        ['Reviewed by', '[Mentor name], [Manager name]'], ['Audience', audience],
+        ['Reviewed by', 'Harish, [Manager name]'], ['Audience', audience],
       ];
       s.addTable(rows.map(([k, v], i) => [
         { text: k, options: { bold: true, color: H.dk2, fill: { color: i % 2 ? 'FFFFFF' : ZEBRA } } },

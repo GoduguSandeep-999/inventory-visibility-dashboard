@@ -247,4 +247,4 @@ Warehouses hold ₹3,31,12,610 (62.5%) of stock value; stores ₹1,98,43,851 (37
 | Name | Role | Decision | Signature | Date |
 |---|---|---|---|---|
 | [Name] | QA / Engineering lead | ☐ Accept ☐ Reject | | |
-| [Name] | Business owner | ☐ Accept ☐ Reject | | |
+| Meera | Product owner | ☐ Accept ☐ Reject | | |

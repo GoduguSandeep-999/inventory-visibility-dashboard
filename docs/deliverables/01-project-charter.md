@@ -4,7 +4,7 @@
 |---|---|
 | **Document** | Project Scope / Charter (Deliverable 1 of 9) |
 | **Author** | [Intern Name], Software/Data Engineering Intern |
-| **Mentor / Manager** | [Mentor Name] / [Manager Name] |
+| **Mentor / Manager** | Harish / [Manager Name] |
 | **Version / Date** | 1.0 / [Date] |
 | **Status** | Draft for sign-off |
 
@@ -95,7 +95,8 @@ Two milestones a week.
 | Stakeholder | Role in project | Uses the dashboard as |
 |---|---|---|
 | [Manager Name] | Sponsor; approves scope and final delivery | Operations Head |
-| [Mentor Name] | Technical guidance, code and design reviews | — |
+| Harish | Mentor: technical guidance, code and design reviews | — |
+| Meera | Product owner: priorities, acceptance of each deliverable | Operations Head |
 | Inventory planning team | Requirements, UAT testing, KPI validation | Inventory Planner |
 | Store managers | Requirements for the store view, UAT | Store Manager |
 | Finance | Validates KPI formulas (turnover, stock value) | Report consumer |
@@ -113,6 +114,6 @@ Two milestones a week.
 | Name | Role | Decision | Signature | Date |
 |---|---|---|---|---|
 | [Manager Name] | Sponsor | ☐ Approved ☐ Changes requested | | |
-| [Mentor Name] | Technical mentor | ☐ Approved ☐ Changes requested | | |
-| [Ops / Planning lead] | Business owner | ☐ Approved ☐ Changes requested | | |
+| Harish | Technical mentor | ☐ Approved ☐ Changes requested | | |
+| Meera | Product owner | ☐ Approved ☐ Changes requested | | |
 | [Intern Name] | Author | Submitted | | |

@@ -97,7 +97,7 @@ const I = {
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   pres.title = 'Inventory Visibility Dashboard: Final Presentation';
   pres.subject = 'GenAI internship final presentation';
-  pres.author = '[Your Name]';
+  pres.author = 'Sandeep Godugu';
   const C = pres.SchemeColor;
   const S = pres.shapes;
   const W = 13.333;
@@ -159,7 +159,7 @@ const I = {
   text(s, 'GENAI INTERNSHIP  ·  FINAL PRESENTATION', { x: 0.8, y: 1.0, w: 8, h: 0.4, fontSize: 14, bold: true, color: C.accent2, charSpacing: 2, objectName: 'Eyebrow' });
   s.addText('Inventory Visibility Dashboard', { placeholder: 'title' });
   s.addText('One trusted view of stock across every warehouse and store, with AI that explains it in plain English', { placeholder: 'body' });
-  text(s, '[Your Name]   ·   Mentor: [Mentor Name]   ·   [Date]', { x: 0.8, y: 4.45, w: 8, h: 0.4, fontSize: 14, color: C.background2, objectName: 'Presenter' });
+  text(s, 'Sandeep Godugu   ·   Mentor: Harish   ·   17 December 2026', { x: 0.8, y: 4.45, w: 8, h: 0.4, fontSize: 14, color: C.background2, objectName: 'Presenter' });
   // logo motif: rising bars
   s.addShape(S.ROUNDED_RECTANGLE, { x: 9.9, y: 1.2, w: 2.6, h: 2.6, rectRadius: 0.3, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: 'Logo tile' });
   [[0.55, 1.0, C.background1], [0.55, 1.55, C.background1], [0.55, 0.75, C.accent2], [0.55, 1.95, C.background1]].forEach(([bw, bh, col], i) => {
@@ -557,7 +557,7 @@ const I = {
     s.addImage({ data: await icon(ic, HEX.accent2), x: x + 0.25, y: 5.25, w: 0.5, h: 0.5, altText: label, objectName: 'Ask icon' });
     text(s, label, { x: x + 0.95, y: 4.9, w: 2.65, h: 1.2, fontSize: 16, bold: true, color: C.background1, valign: 'middle' });
   }
-  text(s, '[Your Name]  ·  [email]  ·  Repository: [link]', { x: 0.8, y: 6.55, w: 10, h: 0.4, fontSize: 13, color: C.background2 });
+  text(s, 'Sandeep Godugu  ·  Mentor: Harish  ·  Product owner: Meera', { x: 0.8, y: 6.55, w: 10, h: 0.4, fontSize: 13, color: C.background2 });
   s.addShape(S.ROUNDED_RECTANGLE, { x: 9.9, y: 1.2, w: 2.6, h: 2.6, rectRadius: 0.3, fill: { color: C.background1, transparency: 88 }, line: { type: 'none' }, objectName: 'Closing tile' });
   s.addImage({ data: await icon(I.message, 'FFFFFF'), x: 10.55, y: 1.85, w: 1.3, h: 1.3, altText: 'Questions', objectName: 'Questions icon' });
   s.addNotes('Thank you. Three things would help the next phase: a short Finance review of the KPI formulas, an API key so I can demo the live Claude version, and a contact for the ERP and WMS data. I am happy to take questions.');

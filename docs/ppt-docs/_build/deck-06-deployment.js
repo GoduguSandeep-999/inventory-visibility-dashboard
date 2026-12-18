@@ -144,7 +144,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By approving, reviewers authorise deployment of the tagged release using this procedure, and confirm the rollback plan is acceptable.',
-    rows: [['[Name]', 'IT operations / maintainer'], ['[Manager name]', 'Sponsor'], ['[Mentor name]', 'Technical mentor'], ['Sandeep Godugu', 'Author']],
+    rows: [['[Name]', 'IT operations / maintainer'], ['[Manager name]', 'Sponsor'], ['Harish', 'Technical mentor'], ['Sandeep Godugu', 'Author']],
   });
 
   return d.save('06-Deployment-Release-Plan.pptx');

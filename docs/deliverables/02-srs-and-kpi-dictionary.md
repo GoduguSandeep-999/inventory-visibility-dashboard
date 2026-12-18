@@ -6,7 +6,7 @@
 | **System** | Inventory Visibility Dashboard |
 | **Author** | [Intern Name] |
 | **Version / Date** | 1.4 / 17 Dec 2026 (requirements added in v1.4 are marked *v1.4*) |
-| **Reviewers** | Product: [Name] · Finance: [Name] · Operations: [Name] |
+| **Reviewers** | Product: Meera · Finance: [Name] · Operations: [Name] |
 
 Each requirement has a **status**: ✅ implemented · 🟡 partly implemented · ⏭ Phase 2 (agreed out of scope, see the Charter).
 
@@ -155,4 +155,4 @@ of 1,055.
 |---|---|---|---|---|
 | [Name] | Finance | ☐ | | |
 | [Name] | Operations | ☐ | | |
-| [Name] | Product / Manager | ☐ | | |
+| Meera | Product owner | ☐ | | |

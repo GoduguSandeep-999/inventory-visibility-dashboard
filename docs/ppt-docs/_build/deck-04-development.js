@@ -169,7 +169,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By approving, reviewers confirm the implementation follows the approved design and coding standards and is ready for formal testing.',
-    rows: [['[Mentor name]', 'Technical mentor / code reviewer'], ['[Name]', 'Engineering lead'], ['Sandeep Godugu', 'Developer and author']],
+    rows: [['Harish', 'Technical mentor / code reviewer'], ['[Name]', 'Engineering lead'], ['Sandeep Godugu', 'Developer and author']],
   });
 
   return d.save('04-Development-Implementation-Report.pptx');

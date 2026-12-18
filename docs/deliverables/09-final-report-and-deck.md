@@ -4,7 +4,7 @@
 |---|---|
 | **Document** | Final Project Report & Demo Deck (Deliverable 9 of 9) |
 | **Project** | Inventory Visibility Dashboard (GenAI internship project) |
-| **Author** | [Intern Name] · Mentor: [Mentor Name] · Manager: [Manager Name] |
+| **Author** | [Intern Name] · Mentor: Harish · Manager: [Manager Name] |
 | **Date** | [Presentation date] |
 
 > Updated for **version 1.4.0** (15 Dec 2026). Figures marked *(as of 17 Dec 2026)* come from the live demo dataset. The demo data is the same whatever day it is generated, so running `npm run seed` on presentation day refreshes the dates without changing these figures.

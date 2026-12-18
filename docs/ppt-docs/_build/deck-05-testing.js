@@ -202,7 +202,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By accepting, reviewers confirm the test evidence is sufficient and the release may proceed to deployment, subject to the two pending UAT items.',
-    rows: [['[Name]', 'QA / engineering lead'], ['[Name]', 'Business owner'], ['[Mentor name]', 'Technical mentor'], ['Sandeep Godugu', 'Tester and author']],
+    rows: [['[Name]', 'QA / engineering lead'], ['Meera', 'Product owner'], ['Harish', 'Technical mentor'], ['Sandeep Godugu', 'Tester and author']],
   });
 
   return d.save('05-Testing-Test-Summary-Report.pptx');

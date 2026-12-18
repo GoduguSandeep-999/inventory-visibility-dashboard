@@ -103,7 +103,7 @@ module.exports = async function build() {
   s = content('Stakeholders and responsibilities', null, 'R = responsible, A = accountable, C = consulted, I = informed.');
   d.table(s, ['Stakeholder', 'Role in the project', 'Uses the dashboard as', 'Scope', 'Build', 'Test / UAT', 'Sign-off'], [
     ['[Manager name]', 'Sponsor; approves scope and delivery', 'Operations Head', 'A', 'I', 'I', 'A'],
-    ['[Mentor name]', 'Technical guidance; code and design reviews', '-', 'C', 'C', 'C', 'R'],
+    ['Harish', 'Technical guidance; code and design reviews', '-', 'C', 'C', 'C', 'R'],
     ['Inventory planning team', 'Requirements, UAT, KPI validation', 'Inventory Planner', 'C', 'I', 'R', 'C'],
     ['Store managers', 'Store-view requirements, UAT', 'Store Manager', 'C', 'I', 'R', 'I'],
     ['Finance', 'Validates KPI formulas', 'Report consumer', 'C', 'I', 'C', 'R'],
@@ -143,7 +143,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By approving, reviewers confirm the problem, objectives, scope, milestones and responsibilities above form the baseline for the project.',
-    rows: [['[Manager name]', 'Sponsor'], ['[Mentor name]', 'Technical mentor'], ['[Ops / Planning lead]', 'Business owner'], ['Sandeep Godugu', 'Author']],
+    rows: [['[Manager name]', 'Sponsor'], ['Harish', 'Technical mentor'], ['Meera', 'Product owner'], ['Sandeep Godugu', 'Author']],
   });
 
   return d.save('01-Planning-Project-Charter.pptx');

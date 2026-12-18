@@ -172,7 +172,7 @@ module.exports = async function build() {
 
   await d.signoff({
     statement: 'By approving, reviewers confirm these requirements, KPI formulas and acceptance criteria are the basis for design, build and acceptance testing.',
-    rows: [['[Name]', 'Product owner'], ['[Name]', 'Finance (KPI formulas)'], ['[Name]', 'Operations / planning lead'], ['Sandeep Godugu', 'Author']],
+    rows: [['Meera', 'Product owner'], ['[Name]', 'Finance (KPI formulas)'], ['[Name]', 'Operations / planning lead'], ['Sandeep Godugu', 'Author']],
   });
 
   return d.save('02-Requirements-SRS.pptx');
