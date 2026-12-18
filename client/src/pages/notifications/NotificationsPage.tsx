@@ -178,7 +178,9 @@ function NotificationsContent({ page, setPage }: { page: number; setPage: (page:
       <details className="mt-4 rounded-card border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-card">
         <summary className="cursor-pointer select-none font-medium text-slate-900">How to set up email and chat messages</summary>
         <p className="mt-2">
-          Add these to <code className="rounded bg-slate-100 px-1">server/.env</code> and restart the server:
+          Add these to <code className="rounded bg-slate-100 px-1">server/.env</code> and restart the server. With Docker, add them to the{' '}
+          <code className="rounded bg-slate-100 px-1">.env</code> file next to <code className="rounded bg-slate-100 px-1">docker-compose.yml</code> and run{' '}
+          <code className="rounded bg-slate-100 px-1">docker compose up -d</code>:
         </p>
         <dl className="mt-2 space-y-1.5">
           {[

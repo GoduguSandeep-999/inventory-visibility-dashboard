@@ -193,7 +193,7 @@ function SyncContent() {
               {s ? SOURCE_LABEL[s.source] : '—'}
             </span>
           }
-          hint={s?.enabled ? `Runs every ${s.intervalMinutes} min` : 'Set SYNC_SOURCE in server/.env to switch it on'}
+          hint={s?.enabled ? `Runs every ${s.intervalMinutes} min` : 'Set SYNC_SOURCE in server/.env (or .env with Docker) to switch it on'}
         />
         <StatTile
           label="Last successful sync"
@@ -232,7 +232,9 @@ function SyncContent() {
       <details className="mt-4 rounded-card border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-card">
         <summary className="cursor-pointer select-none font-medium text-slate-900">How to connect the ERP / WMS</summary>
         <p className="mt-2">
-          Set these in <code className="rounded bg-slate-100 px-1">server/.env</code> and restart the server:
+          Set these in <code className="rounded bg-slate-100 px-1">server/.env</code> and restart the server. With Docker, set them in the{' '}
+          <code className="rounded bg-slate-100 px-1">.env</code> file next to <code className="rounded bg-slate-100 px-1">docker-compose.yml</code> and run{' '}
+          <code className="rounded bg-slate-100 px-1">docker compose up -d</code>:
         </p>
         <dl className="mt-2 space-y-1.5">
           {[

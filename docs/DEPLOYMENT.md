@@ -129,6 +129,7 @@ development.
 | `ERP_URL` / `ERP_API_KEY` | empty | For `SYNC_SOURCE=http`: the endpoint (called as `ERP_URL?since=<cursor>`) and an optional bearer token |
 | `SMTP_URL`, `ALERT_EMAIL_FROM`, `ALERT_EMAIL_TO` | empty | Email alert digests ([runbook](deliverables/07-handover-runbook.md)) |
 | `ALERT_WEBHOOK_URL` | empty | Chat webhook for alert digests |
+| `NOTIFY_MIN_SEVERITY` | `High` | Lowest severity of new alerts sent in the digests: `High`, `Medium` or `Low` |
 | `BACKUP_KEEP_DAYS` | `14` | How many days of nightly dumps to keep |
 | `SEED_DEMO_DATA` | `false` | `true` = load the demo data into an **empty** database on start |
 

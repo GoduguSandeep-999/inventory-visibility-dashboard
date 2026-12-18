@@ -12,8 +12,8 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
 
 The Docker Compose stack from 1.5.0 has now been run end to end on a Windows 11 test machine with Docker
 Desktop (Docker Engine 29.10): a fresh install, a backup restore and an upgrade
-([DEPLOYMENT.md](docs/DEPLOYMENT.md)). The fixes below came out of that run. The only app change is the graceful stop;
-the version stays 1.5.0 until the next release.
+([DEPLOYMENT.md](docs/DEPLOYMENT.md)). The fixes below came out of that run. The app changes are the graceful stop and two
+corrected settings hints; the version stays 1.5.0 until the next release.
 
 ### Fixed
 - **Ports 80 and 443 can be moved** (`HTTP_PORT`, `HTTPS_PORT` in `.env`) on a test machine where they
@@ -36,6 +36,10 @@ the version stays 1.5.0 until the next release.
   stops taking new connections, lets running requests finish (up to 8 s; Compose gives it 10 s with
   `stop_grace_period`) and closes its database connections before it exits. The backup loop stops at
   once, after finishing a dump if one is running.
+- **The Data sync and Notifications pages name the right settings file.** They said to set
+  `SYNC_SOURCE` and the alert settings in `server/.env`, which applies only when running with npm;
+  with Docker they go in the `.env` next to `docker-compose.yml`. `NOTIFY_MIN_SEVERITY` is now passed
+  to the Docker app too (it could not be set there).
 - **Restore works from PowerShell too.** The restore in DEPLOYMENT.md now reads the dump inside the
   `backup` container, so the host needs no `gunzip` and the SQL never passes through the host shell.
 
