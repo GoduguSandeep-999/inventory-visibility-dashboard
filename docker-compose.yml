@@ -2,7 +2,7 @@
 # Production-style stack (Phase 2): PostgreSQL + app + HTTPS proxy + nightly backups.
 #   copy deploy/.env.production.example to .env (project root), then fill in the secrets
 #   docker compose up -d --build
-#   open https://localhost   (or https://<SITE_ADDRESS>)
+#   open https://localhost   (or https://<SITE_ADDRESS>; add :<HTTPS_PORT> if you moved the port)
 # Full guide: docs/DEPLOYMENT.md
 # ─────────────────────────────────────────────────────────────
 services:
@@ -25,6 +25,12 @@ services:
     build: .
     image: inventory-visibility-dashboard:1.5.0
     restart: unless-stopped
+    # A small init process runs first and passes Docker's stop signal on to the app, which then finishes
+    # open requests (up to 8 s) and exits. Without it the app ignored the signal and Docker killed it.
+    init: true
+    # How long Docker waits for that before it kills the app. Set here because Docker's default varies
+    # (10 s on most servers, 3 s on the Docker Desktop this was tested on).
+    stop_grace_period: 10s
     depends_on:
       db:
         condition: service_healthy
@@ -32,7 +38,7 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-ivd}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ivd}?schema=public
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
-      CORS_ORIGIN: https://${SITE_ADDRESS:-localhost}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://${SITE_ADDRESS:-localhost}}
       AI_PROVIDER: ${AI_PROVIDER:-mock}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       SYNC_SOURCE: ${SYNC_SOURCE:-off}
@@ -56,9 +62,12 @@ services:
       - app
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      HTTP_PORT: ${HTTP_PORT:-80}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+    # Same port inside and outside, so Caddy's HTTP-to-HTTPS redirect points at the right one.
     ports:
-      - '80:80'
-      - '443:443'
+      - '${HTTP_PORT:-80}:${HTTP_PORT:-80}'
+      - '${HTTPS_PORT:-443}:${HTTPS_PORT:-443}'
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
@@ -67,8 +76,13 @@ services:
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
+    init: true # with the stop handling in backup.sh, `docker compose stop` ends the loop at once
+    # Wait for the app to be healthy, i.e. after it has applied migrations (and loaded the demo data
+    # when asked): otherwise the first-start dump would capture an empty database.
     depends_on:
       db:
+        condition: service_healthy
+      app:
         condition: service_healthy
     environment:
       PGHOST: db

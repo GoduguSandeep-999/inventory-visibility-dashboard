@@ -72,7 +72,7 @@ build on its own are now delivered:
 | Live ERP / WMS integration | ✅ Scheduled data sync of stock movements (every 15 min), off by default; a simulated demo feed or a real `ERP_URL`; bad rows kept with the reason; run history and **Sync now** on Admin → Data sync; a stale-data banner when the sync falls behind | 🟡 The real ERP feed: the HTTP source is tested only against a fake endpoint (risk R-01) |
 | Backorder tracking | ✅ Act → Backorders: open orders oldest first, fulfilled automatically when stock covers them, or by hand (Planner, Ops Head) | — |
 | Forecasting / demand prediction | ✅ 28-day demand forecast on the product page, with suggested reorder point and max stock per location; nothing changes until a Planner presses **Apply** | 🟡 Real supplier lead times (fixed at 7 days warehouse, 3 days store for now) |
-| Production hosting, monitoring and backups | ✅ PostgreSQL 16, `Dockerfile` and `docker-compose.yml` (database, app, HTTPS proxy, nightly backups kept 14 days), `GET /api/health` ([DEPLOYMENT.md](../DEPLOYMENT.md)) | 🟡 A real server and domain; the Docker setup has not been run yet (Docker was not installed on the build machine) |
+| Production hosting, monitoring and backups | ✅ PostgreSQL 16, `Dockerfile` and `docker-compose.yml` (database, app, HTTPS proxy, nightly backups kept 14 days), `GET /api/health` ([DEPLOYMENT.md](../DEPLOYMENT.md)) | 🟡 A real server and domain (the Docker setup is tested on a test machine: fresh install, HTTPS, backup restore, upgrade) |
 
 Also added in v1.5: a **Stockout rate** KPI (7th card on Home) and a **custom date range** for the value
 trend and product charts. Still out of scope: SSO and user administration screens, physical stock counts

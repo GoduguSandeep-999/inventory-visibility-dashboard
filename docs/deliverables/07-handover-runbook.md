@@ -83,8 +83,9 @@ The server validates all variables at start-up and **refuses to start** with a c
 
 > **Tested on 18 Dec 2026 (v1.5.0):** `npm run build` succeeds; `node server/dist/index.js` with
 > `NODE_ENV=production` on **PostgreSQL 16.6** served the web app and the API from one port, and `/api/health`
-> reported the database `ok`. All 262 server tests pass on PostgreSQL. **Not yet run:** the Docker images and
-> `docker-compose.yml` (Docker was not installed on the build machine). The app has not yet been deployed to a
+> reported the database `ok`. All 262 server tests pass on PostgreSQL. The **Docker Compose stack**
+> (§4.0) was then run with Docker Desktop on Windows 11: fresh install, HTTPS through Caddy, sign-in, a backup
+> restore with identical row counts, and an upgrade that kept the data. The app has not yet been deployed to a
 > shared server; the steps below are the procedure for doing so.
 
 ### 4.0 Recommended (v1.5): Docker Compose

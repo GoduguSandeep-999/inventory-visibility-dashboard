@@ -8,6 +8,47 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
 
 ---
 
+## Unreleased · 18 Dec 2026: the Docker stack, run and fixed
+
+The Docker Compose stack from 1.5.0 has now been run end to end on a Windows 11 test machine with Docker
+Desktop (Docker Engine 29.10): a fresh install, a backup restore and an upgrade
+([DEPLOYMENT.md](docs/DEPLOYMENT.md)). The fixes below came out of that run. The only app change is the graceful stop;
+the version stays 1.5.0 until the next release.
+
+### Fixed
+- **Ports 80 and 443 can be moved** (`HTTP_PORT`, `HTTPS_PORT` in `.env`) on a test machine where they
+  are taken; here VMware Workstation held port 443. The HTTP-to-HTTPS redirect now keeps the port (it
+  sent `http://localhost:8080/x` to `https://localhost/x`).
+- **The first backup is no longer empty.** The backup service started with the app and dumped the
+  database before the tables existed (a 371-byte file). It now starts once the app is healthy, and the
+  log shows each dump's size.
+- **Image 1.47 GB → 0.91 GB.** The app's files are no longer re-owned in an extra 459 MB layer. They stay
+  owned by root: the app user can read and run its code but not change it.
+- **No HSTS on `localhost`.** Once Caddy's local certificate is trusted, HSTS would make Chrome use HTTPS
+  on every localhost port for a year, breaking the dev server on `http://localhost:5173`. Real domains
+  still get HSTS.
+- **No instant 503 while the app restarts.** The proxy waits up to 20 s for the app and checks it every
+  10 s (was 30 s).
+- **Stopping is clean.** `docker compose stop` and every upgrade waited for Docker's timeout and then
+  killed the app and the backup loop (exit code 137): the app, as its container's first process with
+  no handler for the stop signal, ignored it, and the backup loop acted on it only after its current
+  30 s sleep. The app now runs under a small init process (`init: true`) that passes the signal on; it
+  stops taking new connections, lets running requests finish (up to 8 s; Compose gives it 10 s with
+  `stop_grace_period`) and closes its database connections before it exits. The backup loop stops at
+  once, after finishing a dump if one is running.
+- **Restore works from PowerShell too.** The restore in DEPLOYMENT.md now reads the dump inside the
+  `backup` container, so the host needs no `gunzip` and the SQL never passes through the host shell.
+
+### Upgrade
+- `git pull`, `docker compose up -d --build`, then `docker compose restart proxy backup` (they read
+  `deploy/Caddyfile` and `deploy/backup.sh` only when they start). The data is kept.
+
+### Known issues
+- No company server or domain yet, so a Let's Encrypt certificate and HSTS on a real domain are set up
+  but not yet seen working.
+
+---
+
 ## 1.5.0 · 18 Dec 2026: Phase 2: live data, forecasting and a production setup
 
 ### Added
@@ -55,9 +96,10 @@ Each release lists **what changed**, **upgrade steps** and **known issues**.
   go-live (risk R-01).
 - Forecast lead times are fixed per location type (7 days warehouse, 3 days store) until supplier lead
   times are recorded.
-- The Docker image and `docker-compose.yml` have not been run yet (Docker needs administrator rights on
-  the build machine). PostgreSQL itself is tested: all 262 server tests pass on PostgreSQL 16.6, the
-  seed gives the same figures, and the production build serves the app from PostgreSQL.
+- The Docker image and `docker-compose.yml` had not been run at release (Docker needed administrator
+  rights on the build machine); they have been since, see Unreleased above. PostgreSQL itself is tested:
+  all 262 server tests pass on PostgreSQL 16.6, the seed gives the same figures, and the production build
+  serves the app from PostgreSQL.
 
 ---
 

@@ -103,7 +103,7 @@ them: [02a-user-stories.md](02a-user-stories.md).
 | FR-31 | **Stale-data banner**: when the sync is on and the last success is older than `SYNC_STALE_AFTER_MINUTES` (default 30), every page shows an amber warning; Planners / Ops Head get a "Check the data sync" link | ✅ | Hidden while the sync is off |
 | FR-32 | **Demand forecast and suggested stock levels**: product page shows 28 days of actual sales and 28 days of forecast, and per location a suggested reorder point and max stock; **Apply** writes them | ✅ | Weekday-seasonal moving average (D-23). Apply is Planner / Ops Head only and audited (`inventory.applyForecast`); nothing changes until Apply |
 | FR-33 | **Health check**: `GET /api/health` (no login) reports the database, version and uptime | ✅ | `200` when ok, `503` when the database is unreachable; used by Docker and uptime monitors |
-| FR-34 | **Production setup**: PostgreSQL, HTTPS, nightly backups, one-command start | 🟡 | PostgreSQL 16 through a generated schema (D-24); `Dockerfile` + `docker-compose.yml` (database, app, Caddy HTTPS proxy, nightly `pg_dump` kept 14 days); [DEPLOYMENT.md](../DEPLOYMENT.md). All server tests pass on PostgreSQL 16.6; the Docker images and Compose file have **not been run** yet |
+| FR-34 | **Production setup**: PostgreSQL, HTTPS, nightly backups, one-command start | ✅ | PostgreSQL 16 through a generated schema (D-24); `Dockerfile` + `docker-compose.yml` (database, app, Caddy HTTPS proxy, nightly `pg_dump` kept 14 days); [DEPLOYMENT.md](../DEPLOYMENT.md). All server tests pass on PostgreSQL 16.6; the Docker stack was run on a test machine (fresh install, HTTPS, backup restore, upgrade). Not yet on a company server |
 
 ## 4. Non-functional requirements
 

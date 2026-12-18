@@ -147,9 +147,9 @@ project.
 - **Stockout rate** KPI: 5.3% (120 of 2,253), 7th card on Home. **Custom date range** on the value trend and product charts.
 - **Demand forecast** on the product page with suggested reorder point and max stock; **Apply** for Planner / Ops Head (audited).
 - **Production setup**: PostgreSQL 16 through a generated schema, `Dockerfile` + `docker-compose.yml` (database, app, Caddy HTTPS, nightly backups), `GET /api/health`. PostgreSQL seed gives identical figures; the production build served the app from PostgreSQL with health `ok`.
+- **Docker stack run end to end** with Docker Desktop on Windows 11: fresh install (every container healthy in about 50 s, demo data with the usual figures, first backup 2.1 MB), HTTPS through Caddy, sign-in, a backup restore with identical row counts, and an upgrade that kept the data. Fixes from the run: movable ports, the redirect keeps the port, first backup no longer empty, image 1.47 → 0.91 GB, no HSTS on localhost, the proxy waits while the app restarts, and the app and backup stop cleanly instead of being killed by Docker (a request in flight at the stop still gets its answer).
 
 ### Not done / not verified
-- **Docker images and `docker-compose.yml` have not been run**: Docker is not installed on the build machine (needs administrator rights).
 - The HTTP ERP source is tested only against a fake endpoint, never the real ERP (R-01).
 - No real production server yet; forecast lead times are constants (7 days warehouse, 3 days store).
 
@@ -158,7 +158,6 @@ project.
 |---|---|---|---|---|
 | No access to the real ERP / WMS | Sync can only be shown with the simulated feed | Test ERP endpoint, its row format and an API key | ERP owner: [Name] | [Date] |
 | No server / domain | Production setup can't go live | Linux server (or cloud account) and a domain | [Manager] | [Date] |
-| Docker needs administrator rights | Docker setup not yet run end to end | Admin rights on the build machine, or a machine with Docker | IT: [Name] | [Date] |
 | KPI formulas (now incl. Stockout rate) not signed off | Numbers may be challenged | Review of the KPI Dictionary (`02` §5) | Finance: [Name] | [Date] |
 | Supplier lead times not recorded | Forecast suggestions use fixed lead times | Lead time per supplier | Purchasing: [Name] | [Date] |
 
@@ -168,7 +167,7 @@ project.
 - R-06 (upstream rate limits): **mitigated**. Incremental batches, 3 retries with back-off honouring `Retry-After`, 5,000 rows a run at most.
 - R-07 (stale data): **mitigated**. Sync-run log and a stale-data banner after 30 minutes.
 - R-08 (SQLite limits): **mitigated**. PostgreSQL 16 ready for production; all server tests pass on it.
-- R-17 (production stack not yet run) and R-18 (fixed forecast lead times): **new**.
+- R-18 (fixed forecast lead times): **new**. R-17 (production stack not yet run): **new, and closed** the same day once Docker was installed: the stack ran end to end, including a backup restore.
 
 ### Metrics
 Tests: 368 passing · Accessibility violations: 0 · Documented endpoints: 40 · Database tables: 11
@@ -197,5 +196,5 @@ Tests: 368 passing · Accessibility violations: 0 · Documented endpoints: 40 ·
 | R-14 | **Third-party package vulnerabilities** | M | M | `npm audit` at install; vulnerable versions of zod and react-router were upgraded in Week 1; v1.4: moderate advisory in `uuid` (via `exceljs`) affects a buffer argument this app never uses; re-check before handover | Intern | Mitigated |
 | R-15 | **Wrong stock file imported** overwrites good stock figures | M | H | Preview every row before applying; apply only with 0 errors, all-or-nothing; each change an Adjustment movement with an IMP- reference; Planner/Ops Head only; recorded in the activity log | Intern | Mitigated |
 | R-16 | **Alert notifications not delivered** (no mail account, webhook down) | M | M | Failures stored as Failed and never stop the alert job; in-app outbox when no channel is set up; test button on the Notifications page | Tech lead | Open (needs SMTP / webhook) |
-| R-17 | **Production stack not yet run**: Docker images and `docker-compose.yml` untested (Docker needs administrator rights on the build machine) | M | M | The pieces it runs are tested separately: PostgreSQL 16.6 (all server tests, seed), the production build serving the app with `/api/health` ok. Run `docker compose up -d --build` and a backup restore on a test machine before go-live ([DEPLOYMENT.md](../DEPLOYMENT.md)) | Tech lead | Open |
+| R-17 | **Production stack not yet run**: Docker images and `docker-compose.yml` untested (Docker needs administrator rights on the build machine) | M | M | The pieces it runs were tested separately first: PostgreSQL 16.6 (all server tests, seed), the production build serving the app with `/api/health` ok. 18 Dec 2026: run with Docker Desktop on a test machine: fresh install, HTTPS, sign-in, a backup restore with identical row counts, an upgrade that kept the data ([DEPLOYMENT.md](../DEPLOYMENT.md)). Repeat the restore on the real server before go-live | Tech lead | Closed (18 Dec 2026) |
 | R-18 | **Forecast suggestions use fixed lead times** (7 days warehouse, 3 days store), so suggested reorder points may be off for slow suppliers | M | M | Nothing changes until a Planner presses Apply; every Apply is audited; record supplier lead times, then use them | Planner + Purchasing | Open |

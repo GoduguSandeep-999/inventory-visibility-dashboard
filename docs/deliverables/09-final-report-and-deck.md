@@ -89,7 +89,7 @@ Details: `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/AI_FEATURE.md`, `docs/DEPL
 | Area | Result |
 |---|---|
 | Automated tests | **368 / 368 pass** (262 server, 106 client): rules, KPIs, every API route (incl. transfers, PO drafts, import, notifications, activity log, cookie sign-in, data sync, backorders, forecast, custom date ranges, health), role restrictions, seed data, AI grounding, OpenAPI contract (40 endpoints), UI |
-| PostgreSQL *(v1.5)* | All 262 server tests pass on PostgreSQL 16.6; the PostgreSQL seed gives identical figures; the production build served the app from PostgreSQL with health `ok`. **The Docker images have not been run yet** (Docker not installed on the build machine) |
+| PostgreSQL and Docker *(v1.5)* | All 262 server tests pass on PostgreSQL 16.6; the PostgreSQL seed gives identical figures; the production build served the app from PostgreSQL with health `ok`. The Docker Compose stack ran on a test machine: fresh install, HTTPS through Caddy, sign-in, a backup restore with identical row counts, an upgrade that kept the data |
 | Data reconciliation | **29 / 29 checks, 0 variance** (re-run on v1.4 data, 17 Dec 2026; unchanged in v1.5): total stock value ₹5,29,56,461, every status count, alert counts and all 18 location values match independent SQL queries |
 | Data integrity | 0 duplicate rows, 0 negative quantities, 4,390 / 4,390 transfers balanced (0 unbalanced) |
 | Accessibility | **0 axe violations** on every page and interaction state, incl. the v1.5 pages; checks run in the test suite |
@@ -124,7 +124,7 @@ Full detail: `06-qa-test-plan-and-reconciliation.md`.
 ## 7. Known limitations
 
 1. **Simulated data:** the ERP/WMS sync is built (v1.5) but off by default and tested only against a simulated feed and a fake HTTP endpoint, never the real ERP (risk R-01).
-2. **Not deployed** to a shared server: the production setup (PostgreSQL, Docker Compose, HTTPS, backups, health check) is built and documented, and the production build is tested on PostgreSQL, but the Docker images and `docker-compose.yml` have **not been run** yet (Docker needs administrator rights on the build machine).
+2. **Not deployed** to a shared server: the production setup (PostgreSQL, Docker Compose, HTTPS, backups, health check) is built, documented and run end to end on a test machine, including a backup restore, but there is no company server or domain yet.
 3. **KPI formulas await Finance sign-off** (KPI Dictionary), now including the stockout rate.
 4. **Forecast lead times are fixed** (7 days warehouse, 3 days store) until supplier lead times are recorded; no yearly seasonality yet (90 days of history).
 5. **Not built yet:** Inventory Accuracy (needs physical counts), importing real customer orders for backorders (demo orders come from the seed), live purchase orders (drafts only), SMS / WhatsApp alerts (email and chat webhook are built). Built in v1.4: days of inventory, slow-stock ageing, region filter, print / PDF report, audit trail, alert notifications. Built in v1.5: stockout rate card, backorders, custom date ranges, forecast.
@@ -141,7 +141,7 @@ Delivered in v1.4 from the earlier roadmap: audit trail, email / chat-webhook al
 | Item (earlier priority) | What was built | Status |
 |---|---|---|
 | ERP/WMS integration (1) | 15-min incremental sync of stock movements, row validation, rejected-row queue, sync log, Data sync page, stale-data banner; off by default | ✅ Built and tested · 🟡 not yet connected to the real ERP |
-| Deployment with HTTPS, backups, monitoring (2) | `Dockerfile`, `docker-compose.yml` (PostgreSQL, app, Caddy HTTPS, nightly `pg_dump` kept 14 days), `GET /api/health`, [DEPLOYMENT.md](../DEPLOYMENT.md) | ✅ Built · 🟡 Docker not yet run; no server yet |
+| Deployment with HTTPS, backups, monitoring (2) | `Dockerfile`, `docker-compose.yml` (PostgreSQL, app, Caddy HTTPS, nightly `pg_dump` kept 14 days), `GET /api/health`, [DEPLOYMENT.md](../DEPLOYMENT.md) | ✅ Built and run on a test machine · 🟡 no server yet |
 | PostgreSQL (3) | Generated PostgreSQL schema and migrations; all server tests pass on 16.6 | ✅ |
 | Stockout Rate card; custom date range (4) | 7th KPI card (5.3%); custom from–to dates on the value trend and product charts | ✅ |
 | Demand forecasting (6) | Weekday-seasonal forecast, suggested reorder point and max stock, Apply | ✅ (fixed lead times) |
@@ -177,7 +177,7 @@ reconciling numbers to earn trust, writing for non-technical users.]
 | 6 | **How it works** | React app → secure API (httpOnly cookie) → services → database (PostgreSQL in production) · Alert sync every 5 min, ERP/WMS sync every 15 min (when on), notifications by email / webhook / outbox · Docker Compose with HTTPS and nightly backups | Architecture diagram (Part 1 §4) | One sentence per box; avoid jargon for leadership. |
 | 7 | **GenAI done responsibly** | Server picks the facts; AI only writes · "Based on N items" evidence · Review-before-acting label · Works offline; LLM optional with fallback | Pipeline: Question → Interpret → Fetch facts → Write → Answer + evidence | The key message: the AI cannot invent numbers it was never given. |
 | 8 | **Quality and trust** | 368 tests passing (server suite also on PostgreSQL) · 29/29 reconciliation checks, 0 variance · 0 accessibility violations · Fresh-machine install verified | Reconciliation table excerpt; test summary | "Trust is the whole point of a dashboard, so I proved the numbers match the database." |
-| 9 | **Impact and limitations** | One view of 2,253 stock positions · Reports in seconds (Excel, CSV, PDF) · Transfers suggested before purchases · Backorders and forecast-based stock levels · Limits: ERP sync not yet on the real ERP, not deployed (Docker setup built but not run), KPIs pending sign-off, Claude needs an API key | Before/after table; limitations box | Be honest about limits; it builds credibility. |
+| 9 | **Impact and limitations** | One view of 2,253 stock positions · Reports in seconds (Excel, CSV, PDF) · Transfers suggested before purchases · Backorders and forecast-based stock levels · Limits: ERP sync not yet on the real ERP, not deployed (Docker stack tested on a test machine, no server yet), KPIs pending sign-off, Claude needs an API key | Before/after table; limitations box | Be honest about limits; it builds credibility. |
 | 10 | **Phase 2 and thank you** | Phase 2 built in v1.5: ERP/WMS sync, backorders, stockout rate, custom dates, forecast, PostgreSQL + Docker · Next: connect the real ERP, go live on a server | Roadmap: done vs open | Ask for: Finance KPI review, an API key, an ERP data contact, a server. Then take questions. |
 
 ### 3-minute live demo flow

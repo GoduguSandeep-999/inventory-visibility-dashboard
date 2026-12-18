@@ -9,7 +9,7 @@ module.exports = async function build() {
   await d.titleSlide({
     title: 'Deployment and Release Plan',
     subtitle: 'Target environment, configuration, release procedure, go-live checklist, backup and rollback',
-    notes: 'The deployment phase moves a tested build into an environment where users can reach it. Release 1.5.0 adds a production setup: PostgreSQL 16 and a Docker Compose stack with HTTPS and nightly backups. The production build and the server tests on PostgreSQL are verified; the Docker stack is written but has not been run, because Docker is not installed on the build machine, and no server is provisioned yet. So this is the agreed procedure.',
+    notes: 'The deployment phase moves a tested build into an environment where users can reach it. Release 1.5.0 adds a production setup: PostgreSQL 16 and a Docker Compose stack with HTTPS and nightly backups. The production build and the server tests on PostgreSQL are verified, and on 18 Dec 2026 the Docker stack was run end to end on a test machine with Docker Desktop, including a backup restore. No company server is provisioned yet, so this is the agreed procedure.',
   });
 
   await d.docControl({
@@ -22,14 +22,14 @@ module.exports = async function build() {
   d.section('Readiness');
   let s = content('Deployment status', null, 'An honest picture of where deployment stands today.');
   await d.cards(s, [
-    { icon: 'FaCheckCircle', head: 'Done and verified', color: '2E9E6B', body: ['Release v1.5.0: npm run build succeeds', '/api/health reports database, version, uptime', 'All 262 server tests and the seed pass on PostgreSQL 16.6', 'Production build run on PostgreSQL by hand', 'Fresh-machine test on Windows (npm.cmd)'] },
-    { icon: 'FaHourglassHalf', head: 'Written, not yet run', color: 'C9801F', body: ['Docker Compose stack: app, PostgreSQL, Caddy HTTPS, nightly backups (Docker not installed here)', 'Company server and domain name', 'Secrets in .env on the server', 'Uptime monitor on /api/health'] },
+    { icon: 'FaCheckCircle', head: 'Done and verified', color: '2E9E6B', body: ['Release v1.5.0: npm run build succeeds', '/api/health reports database, version, uptime', 'All 262 server tests and the seed pass on PostgreSQL 16.6', 'Production build run on PostgreSQL by hand', 'Fresh-machine test on Windows (npm.cmd)', 'Docker stack run on a test machine; backup restore tested (18 Dec 2026)'] },
+    { icon: 'FaHourglassHalf', head: 'Waiting for a server', color: 'C9801F', body: ['Company server and domain name', 'Secrets in .env on the server', 'Uptime monitor on /api/health'] },
     { icon: 'FaForward', head: 'Still open', color: '6B7A99', body: ['ERP / WMS sync against the real ERP (R-01)', 'Live Claude answers (API key)', 'Shared rate limiter for several servers'] },
   ], { cols: 3, h: 3.3, bodySize: 12.5 });
   d.callout(s, 'Bottom line: the release and its production setup are ready. What remains is to run the Docker stack on a company server (domain, certificate, secrets) with IT operations, and to test the sync with the real ERP.', { y: 5.15, h: 0.8, size: 13.5, color: H.dk2 });
 
   d.section('Architecture');
-  s = content('Target deployment architecture (v1.5)', null, 'docker-compose.yml starts four containers. Caddy terminates HTTPS and gets the certificate; the app container applies migrations on start, then runs the API, which also serves the built web app and runs the alert job and, if switched on, the ERP sync. PostgreSQL keeps its data in a volume; the backup container dumps it every night. The stack is written and reviewed but has not yet been run, because Docker is not installed on the build machine.');
+  s = content('Target deployment architecture (v1.5)', null, 'docker-compose.yml starts four containers. Caddy terminates HTTPS and gets the certificate; the app container applies migrations on start, then runs the API, which also serves the built web app and runs the alert job and, if switched on, the ERP sync. PostgreSQL keeps its data in a volume; the backup container dumps it every night. On 18 Dec 2026 the stack was run end to end on a test machine with Docker Desktop: all four containers came up healthy, the migration applied on first start, HTTPS through Caddy worked with a local certificate, and a backup dump was restored into an empty database with identical row counts. Small fixes from that run: the proxy ports can be changed with HTTP_PORT and HTTPS_PORT when 80 and 443 are taken (a real server keeps 80 and 443, which certificates need), the backup container waits for the app so the first dump is not empty, the image is about 460 MB smaller, and the app and the backup now stop cleanly when stopped or upgraded (requests in progress finish first). It has not yet run on a company server.');
   d.diagram(s, [
     { id: 'u', x: 0.6, y: 1.9, w: 2.2, h: 1.3, head: 'Users', sub: 'Browser on desktop,\ntablet or phone', color: '3E7CD8' },
     { id: 'n', x: 3.6, y: 1.9, w: 2.6, h: 1.3, head: 'proxy: Caddy 2', sub: 'HTTPS 443 (80 redirects)\ncertificate, HSTS', color: H.dk2 },
@@ -58,7 +58,7 @@ module.exports = async function build() {
   d.callout(s, 'The server validates every variable at start-up and refuses to start, naming the variable, if one is missing or invalid. Notification and sync variables are optional: without them, alerts go to the in-app outbox and the sync stays off.', { y: 6.3, h: 0.55, size: 11.5 });
 
   d.section('Release procedure');
-  s = content('First deployment: step by step', null, 'With the Docker setup from v1.5 (DEPLOYMENT.md). Needs a Linux server with Docker Engine 24+ and the Compose plugin, a domain pointing at it, and ports 80 and 443 open. Not yet run: Docker is not installed on the build machine.');
+  s = content('First deployment: step by step', null, 'With the Docker setup from v1.5 (DEPLOYMENT.md). Needs a Linux server with Docker Engine 24+ and the Compose plugin, a domain pointing at it, and ports 80 and 443 open. Not yet done on a company server. On 18 Dec 2026 the same stack was started on a Windows 11 test machine with Docker Desktop (Docker Engine 29.10), using localhost and Caddy\'s local certificate; port 443 was taken there (VMware), so HTTP_PORT and HTTPS_PORT moved the proxy to 8080 and 8443.');
   d.flow(s, [
     { head: 'Prepare', body: ['Server with Docker 24+ and Compose', 'DNS A record; ports 80, 443'] },
     { head: 'Get code', body: ['git clone <repo>', 'git checkout v1.5.0'] },
@@ -115,7 +115,7 @@ module.exports = async function build() {
       'Docker (v1.5): the backup container runs pg_dump nightly, about 02:00',
       'Dumps kept 14 days in the backups volume; copy them off the server',
       'Restore: stop app, recreate the database, psql < dump (DEPLOYMENT.md)',
-      'Test a restore at least once before go-live (not yet done)',
+      'Restore tested on a test machine (18 Dec 2026); test it again on the server before go-live',
     ] },
     { head: 'Rolling back a bad release', icon: 'FaUndo', color: 'C0453B', size: 15, items: [
       'git checkout <previous tag>, then npm ci and npm run build',

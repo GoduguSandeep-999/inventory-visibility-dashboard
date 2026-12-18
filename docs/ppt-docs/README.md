@@ -16,12 +16,12 @@ An "SDLC phase tracker" in the top-right corner of every slide shows where the d
 | 00 | All | SDLC Document Pack Overview (cover and index) | [00-SDLC-Document-Pack-Overview.pptx](00-SDLC-Document-Pack-Overview.pptx) | 5 |
 | 01 | Planning | Project Charter and Project Plan | [01-Planning-Project-Charter.pptx](01-Planning-Project-Charter.pptx) | 11 |
 | 02 | Requirements | Software Requirements Specification | [02-Requirements-SRS.pptx](02-Requirements-SRS.pptx) | 12 |
-| 03 | Design | System and Solution Design | [03-Design-System-Design.pptx](03-Design-System-Design.pptx) | 14 |
+| 03 | Design | System and Solution Design | [03-Design-System-Design.pptx](03-Design-System-Design.pptx) | 15 |
 | 04 | Development | Implementation Report | [04-Development-Implementation-Report.pptx](04-Development-Implementation-Report.pptx) | 13 |
-| 05 | Testing | Test Summary and QA Report | [05-Testing-Test-Summary-Report.pptx](05-Testing-Test-Summary-Report.pptx) | 12 |
+| 05 | Testing | Test Summary and QA Report | [05-Testing-Test-Summary-Report.pptx](05-Testing-Test-Summary-Report.pptx) | 13 |
 | 06 | Deployment | Deployment and Release Plan | [06-Deployment-Release-Plan.pptx](06-Deployment-Release-Plan.pptx) | 11 |
 | 07 | Maintenance | Operations, Support and Handover | [07-Maintenance-Operations-Support.pptx](07-Maintenance-Operations-Support.pptx) | 11 |
-| 08 | Closure | Project Closure Report | [08-Closure-Project-Closure-Report.pptx](08-Closure-Project-Closure-Report.pptx) | 13 |
+| 08 | Closure | Project Closure Report | [08-Closure-Project-Closure-Report.pptx](08-Closure-Project-Closure-Report.pptx) | 14 |
 
 ## What each document covers
 

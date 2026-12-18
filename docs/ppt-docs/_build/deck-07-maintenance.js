@@ -20,7 +20,7 @@ module.exports = async function build() {
   });
 
   d.section('System overview');
-  let s = content('System at a glance', null, 'Four running parts; the scheduled jobs live inside the API process. In v1.5 the production setup changed to PostgreSQL 16 and a Docker Compose stack (Caddy for HTTPS, nightly backups), written but not yet run on a server. On a developer machine it still runs with npm and SQLite.');
+  let s = content('System at a glance', null, 'Four running parts; the scheduled jobs live inside the API process. In v1.5 the production setup changed to PostgreSQL 16 and a Docker Compose stack (Caddy for HTTPS, nightly backups), run and tested on a test machine on 18 Dec 2026 but not yet on a company server. On a developer machine it still runs with npm and SQLite.');
   d.table(s, ['Part', 'Technology', 'Runs as', 'Port'], [
     ['Web app', 'React + Vite, built to client/dist', 'Served by the app behind Caddy (HTTPS)', '80 / 443'],
     ['API', 'Node.js and Express (server/dist/index.js)', 'app container (Docker) or npm start', '4000'],
@@ -91,7 +91,7 @@ module.exports = async function build() {
   s = content('Known limitations and maintenance backlog', null, 'Agreed limitations of release 1.5.0, ordered by value. Phase 2 (v1.5) delivered the sync, PostgreSQL, the Docker setup, forecasting and the custom date range, so the rows that remain are about checking those with real systems, plus older items.');
   d.table(s, ['#', 'Limitation today', 'Planned change', 'Type'], [
     ['1', 'Sync built (v1.5) but tested only against a simulated feed and a fake HTTP ERP', 'Test with the real ERP in a test environment (R-01)', 'Adaptive'],
-    ['2', 'Docker stack (v1.5) written but not run; no shared server', 'Run it on a company server; test a restore', 'Adaptive'],
+    ['2', 'Docker stack (v1.5) tested on a test machine; no shared server', 'Run it on a company server; test a restore there', 'Adaptive'],
     ['3', 'In-memory rate limiter (one server only)', 'Shared limiter if more than one app server', 'Preventive'],
     ['4', 'Forecast lead times fixed per location type (7 / 3 days)', 'Record supplier lead times and use them', 'Perfective'],
     ['5', 'AI uses keyword routing; no follow-up memory', 'Let the model pick from a fixed intent list', 'Perfective'],

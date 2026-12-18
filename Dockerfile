@@ -40,7 +40,10 @@ COPY --from=build /app/server/src server/src
 COPY --from=build /app/server/prisma server/prisma
 COPY --from=build /app/client/dist client/dist
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh && chown -R node:node /app
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# The app's files stay owned by root: the app user can read and run them but not change them, and the
+# image does not carry a second, re-owned copy of node_modules (about 460 MB). At run time the app
+# writes only to /tmp and its home directory (npm and tsx caches).
 USER node
 WORKDIR /app/server
 EXPOSE 4000

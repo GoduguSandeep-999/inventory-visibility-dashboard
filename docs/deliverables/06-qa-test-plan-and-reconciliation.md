@@ -5,7 +5,7 @@
 | **Document** | QA Test Plan, Reconciliation & Bug Report (Deliverable 6 of 9) |
 | **Author / Date** | [Intern Name] / [Date] |
 | **Build tested** | Version 1.5.0 (18 Dec 2026) · demo dataset from `npm run seed`; server suite also on PostgreSQL 16.6 *(v1.4.0 was tested at git commit `b86de33`)* |
-| **Result** | ✅ **368 / 368 automated tests pass (262 server, 106 client); the 262 server tests also pass on PostgreSQL 16.6 · 29 / 29 reconciliation checks at 0% variance (v1.4 data, unchanged in v1.5) · 0 open P0/P1 bugs** · Docker images not yet run (see TC-78) |
+| **Result** | ✅ **368 / 368 automated tests pass (262 server, 106 client); the 262 server tests also pass on PostgreSQL 16.6 · 29 / 29 reconciliation checks at 0% variance (v1.4 data, unchanged in v1.5) · 0 open P0/P1 bugs** · Docker Compose stack run, incl. a backup restore (TC-78) |
 
 ---
 
@@ -84,7 +84,7 @@ also adds 89 backorders (64 open, 25 fulfilled); the data sync is off, so no oth
 | TC-75 | Apply suggested levels (*v1.5*) | Planner | Press Apply on one location | Reorder point and max stock saved; toast shows before → after; alerts re-checked; activity log row `inventory.applyForecast`; nothing changes before Apply | `forecast.test`, Manual | ✅ Pass |
 | TC-76 | Fulfil a backorder (*v1.5*) | Planner, stock covers the order | Click Fulfil | Outbound movement `BO-<id>`, stock down by the quantity, status Fulfilled, audit row `backorder.fulfil`; short stock → 409 | `backorders.api.test`, `backorders.test` | ✅ Pass |
 | TC-77 | Health check (*v1.5*) | No sign-in | `GET /api/health` | `200`, `"status": "ok"`, version 1.5.0, database `ok`, uptime; `503` when the database is unreachable | `phase2.api.test` (200 case); health `ok` on PostgreSQL checked by hand; the 503 path by code review only | ✅ Pass |
-| TC-78 | Production run on PostgreSQL (*v1.5*) | PostgreSQL 16.6 | `TEST_DATABASE_URL=… npm test -w server`; `npm run seed:pg`; production build with `NODE_ENV=production` | All 262 server tests pass; seed figures identical (2,253 stock lines, 2,14,034 movements, 680 active alerts, 64 open + 25 fulfilled backorders, 20 users; Healthy 1,573 / Low 279 / Out 120 / Over 281); app and API served from one port, health `ok`. **Docker images and `docker-compose.yml` not run** (Docker not installed) | Manual | ✅ Pass (Docker: not run) |
+| TC-78 | Production run on PostgreSQL and Docker Compose (*v1.5*) | PostgreSQL 16.6; Docker Desktop on Windows 11 | `TEST_DATABASE_URL=… npm test -w server`; `npm run seed:pg`; production build with `NODE_ENV=production`; `docker compose up -d --build` on empty volumes, then the restore and upgrade steps in `DEPLOYMENT.md` §6–7 | All 262 server tests pass; seed figures identical (2,253 stock lines, 2,14,034 movements, 680 active alerts, 64 open + 25 fulfilled backorders, 20 users; Healthy 1,573 / Low 279 / Out 120 / Over 281); app and API served from one port, health `ok`. Docker: every container healthy in about 50 s with the same figures, HTTPS through Caddy with the redirect, sign-in, first backup 2.1 MB, restore with identical row counts, upgrade kept the data | Manual | ✅ Pass |
 
 ### 2.2 Role-based access (RBAC)
 
@@ -269,7 +269,7 @@ A reconciliation against the real ERP is still to do (R-01).
 | 5 | Accessibility: 0 axe violations | ✅ |
 | 6 | KPI formulas signed off by Finance (`02` §7) | ☐ Pending (now incl. the Stockout rate) |
 | 7 | Data sync checked against the real ERP in a test environment (*v1.5*) | ☐ Pending (R-01) |
-| 8 | Production stack run with Docker Compose, incl. a backup restore (*v1.5*) | ☐ Pending (Docker not installed) |
+| 8 | Production stack run with Docker Compose, incl. a backup restore (*v1.5*) | ✅ On a test machine, 18 Dec 2026 (TC-78); repeat on the real server |
 
 | Name | Role | Decision | Signature | Date |
 |---|---|---|---|---|

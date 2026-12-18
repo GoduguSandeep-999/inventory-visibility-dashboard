@@ -177,7 +177,7 @@ module.exports = async function build() {
   d.callout(s, 'No P0 bugs were found. Both P1 bugs were fixed and covered by new tests. The one open item is a network setting, not a code defect.', { x: 8.5, y: 5.2, w: 4.23, h: 1.4, size: 12 });
 
   d.section('Acceptance');
-  s = content('UAT exit criteria and readiness', null, 'Four items need action before final acceptance: UAT and the Finance KPI review, plus two added in v1.5: checking the data sync against the real ERP (risk R-01) and running the Docker production stack, which has not been run because Docker is not installed on the build machine.');
+  s = content('UAT exit criteria and readiness', null, 'Three items need action before final acceptance: UAT, the Finance KPI review and, added in v1.5, checking the data sync against the real ERP (risk R-01). The other v1.5 item is done: on 18 Dec 2026 the Docker production stack was run with Docker Desktop on a test machine, and a backup was restored into an empty database with identical row counts. A company server is still needed before go-live.');
   d.table(s, ['#', 'Criterion', 'Evidence', 'Status'], [
     ['1', 'All automated tests pass', 'npm test: 368 / 368; server tests also on PostgreSQL 16.6', 'Met'],
     ['2', '0 open P0 and P1 bugs', 'Defect log above', 'Met'],
@@ -186,9 +186,9 @@ module.exports = async function build() {
     ['5', 'Each role completes key tasks unaided in UAT', 'UAT session with planner, manager, ops head', 'Pending'],
     ['6', 'KPI formulas signed off by Finance', 'KPI dictionary review (IVD-SDLC-02), incl. stockout rate', 'Pending'],
     ['7', 'Data sync checked against the real ERP (v1.5)', 'Test environment with the ERP team (risk R-01)', 'Pending'],
-    ['8', 'Production stack run, incl. a backup restore (v1.5)', 'docker compose up on a server (Docker not installed yet)', 'Pending'],
+    ['8', 'Production stack run, incl. a backup restore (v1.5)', 'Docker Desktop on a test machine; restore tested (18 Dec 2026)', 'Done'],
   ], { colW: [0.6, 4.6, 5.33, 1.6], rowH: 0.45, fontSize: 12.5, statusCols: [3] });
-  d.callout(s, 'Recommendation: accept for a demo / pilot now; complete UAT, the Finance KPI review, the real-ERP sync test and a Docker run before real users rely on the numbers.', { y: 6.05, h: 0.7, size: 13, color: H.dk2 });
+  d.callout(s, 'Recommendation: accept for a demo / pilot now; complete UAT, the Finance KPI review and the real-ERP sync test, and set up a company server, before real users rely on the numbers.', { y: 6.05, h: 0.7, size: 13, color: H.dk2 });
 
   await d.criteria({
     entry: [
@@ -207,7 +207,7 @@ module.exports = async function build() {
   });
 
   await d.signoff({
-    statement: 'By accepting, reviewers confirm the test evidence is sufficient and the release may proceed to deployment, subject to the four pending items.',
+    statement: 'By accepting, reviewers confirm the test evidence is sufficient and the release may proceed to deployment, subject to the three pending items.',
     rows: [['[Name]', 'QA / engineering lead'], ['Meera', 'Product owner'], ['Harish', 'Technical mentor'], ['Sandeep Godugu', 'Tester and author']],
   });
 

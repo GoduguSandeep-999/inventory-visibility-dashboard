@@ -135,14 +135,14 @@ Legend: ✅ done and verified · ⚠️ done, with a noted limitation
 | **Custom date range** (FR-19) | ✅ | `phase2.api` tests (from / to, same values as the presets, 400 on a bad range); `PeriodPicker` tests (3); browser check |
 | **Demand forecast** and **Apply** suggested levels (Planner / Ops Head, audited) | ✅ | Forecast tests (6): maths, packs of 5, no sales = no suggestion, Manager scope, Manager 403 on Apply, audit row; browser check of the chart and Apply |
 | **PostgreSQL** | ✅ | All 262 server tests pass on PostgreSQL 16.6; the PostgreSQL seed gives identical figures (Healthy 1,573 / Low 279 / Out 120 / Over 281); production build served the app from PostgreSQL |
-| **Docker** (`Dockerfile`, `docker-compose.yml`: db, app, Caddy HTTPS, nightly backups) | ⚠️ | Written and documented in `DEPLOYMENT.md`, but **not run**: Docker is not installed on the build machine (needs administrator rights) |
+| **Docker** (`Dockerfile`, `docker-compose.yml`: db, app, Caddy HTTPS, nightly backups) | ✅ | Run on 18 Dec 2026 with Docker Desktop (Windows 11): fresh install (every container healthy in about 50 s, demo data with the usual figures, first backup 2.1 MB), HTTPS through Caddy with the redirect, sign-in, a backup restore (every row count identical) and an upgrade that kept the data. Fixes from the run: CHANGELOG, Unreleased |
 | **`GET /api/health`** with database check, version, uptime | ✅ | `phase2.api` test (200, version, database `ok`); `ok` on PostgreSQL in the production build |
 | Performance of the new reads (NFR-04) | ✅ | Product forecast 34 ms, backorders 4 ms, custom-range trend 0.21 s |
 | Accessibility of the new pages | ✅ | axe: 0 violations on the Backorders and Data sync pages and the stale-data banner |
 
 ## Known limitations (by design for a training project)
 
-- ⚠️ No hosting with HTTPS yet: the production setup (Docker Compose with Caddy HTTPS) is built (v1.5) but not run, and there is no server yet. The session cookie gets its `Secure` flag only in production, which needs HTTPS.
+- ⚠️ No hosting yet: the production setup (Docker Compose with Caddy HTTPS) is built (v1.5) and tested on a test machine, but there is no server or domain yet. The session cookie gets its `Secure` flag only in production, which needs HTTPS (seen working through Caddy on the test machine).
 - ⚠️ The ERP/WMS sync is built (v1.5) but has only been tested against a simulated feed and a fake HTTP endpoint; it must be checked against the real ERP before go-live.
 - ⚠️ Forecast lead times are fixed (7 days warehouse, 3 days store) until supplier lead times are recorded.
 - ⚠️ SQLite in development; PostgreSQL 16 for production since v1.5 (tested with the full server suite).

@@ -59,7 +59,7 @@ module.exports = async function build() {
       'Alert notifications by email or chat webhook: built in v1.4',
       'Demand forecasting: built in v1.5',
       'Single sign-on and user administration screens: still open',
-      'Production hosting and backups: Docker setup in v1.5, not yet run',
+      'Production hosting and backups: Docker stack run and tested on a test machine (18 Dec 2026); no company server yet',
     ] });
 
   s = content('Deliverables', null, 'Six deliverable groups map onto the nine project documents and this SDLC pack.');

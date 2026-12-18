@@ -1,7 +1,7 @@
 # Test Report: Requirements Traceability (RTM) and NFR Results
 
 **Product:** Inventory Visibility Dashboard · **Version tested:** 1.5.0 (see [CHANGELOG](../CHANGELOG.md))
-**Run date:** 18 Dec 2026 · **Environment:** Windows 11, Node.js, SQLite seeded demo data, and the server suite again on PostgreSQL 16.6 (180 products, 18 locations: 5 warehouses stock every product, each of 13 stores its own range = 2,253 stock lines)
+**Run date:** 18 Dec 2026 · **Environment:** Windows 11, Node.js, SQLite seeded demo data (180 products, 18 locations: 5 warehouses stock every product, each of 13 stores its own range = 2,253 stock lines); the server suite again on PostgreSQL 16.6; the Docker Compose stack on Docker Desktop
 
 This report answers two questions: *is every requirement tested?* (the RTM) and *does the system
 meet its non-functional targets?* (NFR results). Test cases, the SQL reconciliation and the bug
@@ -103,7 +103,7 @@ reconciliation, not an automated test.
 | FR-31 Stale-data banner | US-30 | `components/layout/StaleDataBanner.tsx`, `/status/freshness` sync fields | `sync.api`: freshness reports the last successful sync, no banner while the sync is off; `sync.test` (3): banner with the time and link for Planners, no link for Managers, hidden when fresh or off; stale banner checked in the browser with a 2-minute threshold | ✅ Pass |
 | Stockout rate KPI (KPI dictionary) | US-03 | `kpiCalculations.stockoutRate`, `dashboardService.getKpis` | `phase2.api`: rate = out-of-stock ÷ stocked positions, matches the inventory API; `DashboardPage.test`: 7th card | ✅ Pass |
 | FR-32 Demand forecast and suggested levels | US-31 | `services/forecast.ts`, `forecastService.ts`, `ForecastChart.tsx`, product page | `forecast` (6): level and weekday pattern (zero error on a perfect pattern), reorder point and max stock maths in packs of 5, no sales = no suggestion, every location gets 28 days of actuals + 28 ahead, Manager scope and 404, apply = Manager 403 / Planner writes the levels + audit row; Apply checked in the browser | ✅ Pass |
-| FR-33, FR-34 Health check and production setup (PostgreSQL, Docker) | – | `prisma/postgres/`, `Dockerfile`, `docker-compose.yml`, `deploy/`, `GET /api/health` | All 262 server tests on PostgreSQL 16.6; seed gives identical figures; production build served from PostgreSQL; `phase2.api`: health 200 with version and database `ok`. Docker images not run (Docker not installed on the test machine) | ✅ Pass (Docker: not run) |
+| FR-33, FR-34 Health check and production setup (PostgreSQL, Docker) | – | `prisma/postgres/`, `Dockerfile`, `docker-compose.yml`, `deploy/`, `GET /api/health` | All 262 server tests on PostgreSQL 16.6; seed gives identical figures; production build served from PostgreSQL; `phase2.api`: health 200 with version and database `ok`. Docker Compose stack on Docker Desktop: fresh install with the demo data, HTTPS through Caddy, sign-in, backup restore with identical row counts, upgrade keeping the data (deliverable 06, TC-78) | ✅ Pass |
 
 **Coverage result:** every requirement (FR-01 to FR-19, RBAC), every v1.4 feature and every v1.5
 feature has at least one automated test. No built requirement relies on manual testing alone.

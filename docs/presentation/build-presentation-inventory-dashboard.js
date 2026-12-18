@@ -741,7 +741,7 @@ async function shotData(name, crop = true) {
   }
   text(s, 'Thank you  ·  Questions?', { x: 0.75, y: 5.35, w: 6.2, h: 0.55, fontSize: 24, bold: true, color: H.accent2, fontFace: THEME.headFontFace });
   text(s, `${AUTHOR}  ·  ${DATE}`, { x: 0.75, y: 6.0, w: 6.2, h: 0.35, fontSize: 13, color: NAVY_SOFT });
-  s.addNotes('To close: the system is built, tested at 368 of 368, reconciled at zero variance and fully documented, and release 1.5 delivered Phase 2: data sync, backorders, forecasting and a production setup on PostgreSQL. Four steps take it to a pilot: connect the sync to the real ERP feed, which so far is tested only on a simulated feed; run the Docker stack, which has not been run yet, on a company server; Finance agreement on the formulas; and richer AI with real supplier lead times. Thank you; I am happy to take questions or show it live.');
+  s.addNotes('To close: the system is built, tested at 368 of 368, reconciled at zero variance and fully documented, and release 1.5 delivered Phase 2: data sync, backorders, forecasting and a production setup on PostgreSQL. Four steps take it to a pilot: connect the sync to the real ERP feed, which so far is tested only on a simulated feed; run the Docker stack, already tested on a test machine, on a company server; Finance agreement on the formulas; and richer AI with real supplier lead times. Thank you; I am happy to take questions or show it live.');
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

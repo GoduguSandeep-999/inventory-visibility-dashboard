@@ -282,7 +282,7 @@ const I = {
       ['ERP / WMS data sync, off by default', I.check, HEX.accent3],
       ['Backorders and a 28-day demand forecast', I.check, HEX.accent3],
       ['PostgreSQL 16 and a Docker Compose setup', I.check, HEX.accent3],
-      ['Open: real ERP feed, Docker run, a server', I.ban, MUTED],
+      ['Open: real ERP feed, a production server', I.ban, MUTED],
       ['Out of scope: sending orders to suppliers', I.ban, MUTED],
     ]],
   ];
@@ -311,7 +311,7 @@ const I = {
     s.addImage({ data: await icon(ic, HEX.accent1), x: x + 0.2, y: 5.97, w: 0.42, h: 0.42, altText: label, objectName: 'Criterion icon' });
     text(s, label, { x: x + 0.78, y: 5.7, w: 1.95, h: 0.95, fontSize: 13, bold: true, valign: 'middle' });
   }
-  s.addNotes('The goals were agreed at the start in the project charter. In scope: one view across eighteen locations, automatic alerts, three roles enforced by the server, an AI assistant grounded in our data, and CSV export. Version 1.4 went further: one-click transfers, draft purchase orders, Excel and PDF output, stock import, email or chat notifications and a region filter. Release 1.5 then delivered Phase 2: an ERP and WMS data sync that is off by default, backorders, a 28-day demand forecast, PostgreSQL and a Docker Compose setup. Still open: the sync has only been tested against a simulated feed, not the real ERP; the Docker stack has not been run yet and there is no production server; and sending orders to suppliers stays out of scope, the app only drafts them. Success was defined in measurable terms: dashboard numbers must match the database exactly, the app must be accessible, the AI must never invent numbers, and a new developer must be able to run it in three commands.');
+  s.addNotes('The goals were agreed at the start in the project charter. In scope: one view across eighteen locations, automatic alerts, three roles enforced by the server, an AI assistant grounded in our data, and CSV export. Version 1.4 went further: one-click transfers, draft purchase orders, Excel and PDF output, stock import, email or chat notifications and a region filter. Release 1.5 then delivered Phase 2: an ERP and WMS data sync that is off by default, backorders, a 28-day demand forecast, PostgreSQL and a Docker Compose setup. Still open: the sync has only been tested against a simulated feed, not the real ERP; the Docker stack has been run and tested on a test machine, but there is no production server yet; and sending orders to suppliers stays out of scope, the app only drafts them. Success was defined in measurable terms: dashboard numbers must match the database exactly, the app must be accessible, the AI must never invent numbers, and a new developer must be able to run it in three commands.');
 
   // ================= 3. Users =================
   s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: SEC });
@@ -1117,8 +1117,8 @@ const I = {
   }
   card(s, 0.6, 6.05, 12.15, 0.65, { fill: C.text1, transparency: 94, noLine: true, noShadow: true, name: 'Limits box' });
   s.addImage({ data: await icon(I.info, MUTED), x: 0.8, y: 6.19, w: 0.37, h: 0.37, altText: 'Limitations', objectName: 'Info icon' });
-  text(s, [{ text: 'Known limits today: ', options: { bold: true } }, { text: 'real ERP feed not connected · Docker stack not yet run, no server · KPI formulas awaiting Finance' }], { x: 1.35, y: 6.05, w: 11.2, h: 0.65, fontSize: 14, valign: 'middle' });
-  s.addNotes('Today the system gives one view of 2,253 stock positions, reports in one click as CSV, Excel or a printable PDF, alerts without manual checking, with high-severity ones sent by email or chat, and a path from alert to action: one-click transfers, draft purchase orders and an activity log of who did what. Email alerts, the audit trail, ageing reports and the region filter were on the roadmap and are now done. Release 1.5 delivered Phase 2: the ERP and WMS data sync, backorders, a demand forecast, PostgreSQL and a Docker setup with HTTPS and backups. To be transparent about what is still open: the sync has only been tested against a simulated feed and a fake endpoint, not the real ERP; the Docker stack is written but has not been run, and there is no production server yet; and the KPI formulas still need Finance sign-off. So the next step is to connect the real ERP feed, then run the stack on a company server.');
+  text(s, [{ text: 'Known limits today: ', options: { bold: true } }, { text: 'real ERP feed not connected · no production server yet (Docker stack tested) · KPI formulas awaiting Finance' }], { x: 1.35, y: 6.05, w: 11.2, h: 0.65, fontSize: 14, valign: 'middle' });
+  s.addNotes('Today the system gives one view of 2,253 stock positions, reports in one click as CSV, Excel or a printable PDF, alerts without manual checking, with high-severity ones sent by email or chat, and a path from alert to action: one-click transfers, draft purchase orders and an activity log of who did what. Email alerts, the audit trail, ageing reports and the region filter were on the roadmap and are now done. Release 1.5 delivered Phase 2: the ERP and WMS data sync, backorders, a demand forecast, PostgreSQL and a Docker setup with HTTPS and backups. To be transparent about what is still open: the sync has only been tested against a simulated feed and a fake endpoint, not the real ERP; the Docker stack has been run and tested on a test machine, but there is no production server yet; and the KPI formulas still need Finance sign-off. So the next step is to connect the real ERP feed, then run the stack on a company server.');
 
   // ================= 14. Thank you =================
   s = pres.addSlide({ masterName: 'TITLE_DARK', sectionTitle: SEC });

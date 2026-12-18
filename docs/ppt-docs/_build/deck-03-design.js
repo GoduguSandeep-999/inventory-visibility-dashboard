@@ -120,7 +120,7 @@ module.exports = async function build() {
     { icon: 'FaFilter', head: 'Input and output', color: '1F8FA0', body: ['Zod on every query and body', 'Body size cap; helmet headers; CORS', 'CSV formula injection neutralised'] },
     { icon: 'FaRobot', head: 'AI controls', color: 'C9801F', body: ['Model sees only permitted locations', 'Question treated as data, not instructions', 'Plain-text output; 20 requests / min'] },
   ], { cols: 4, bodySize: 12.5, h: 3.4 });
-  d.callout(s, 'Done in v1.4: httpOnly cookie session and an activity log. Done in v1.5: PostgreSQL and HTTPS (Caddy) in the Docker setup, not yet run on a server. Still before production: a shared rate limiter and running that stack on a company server.', { y: 5.3, h: 0.75, color: 'C0453B' });
+  d.callout(s, 'Done in v1.4: httpOnly cookie session and an activity log. Done in v1.5: PostgreSQL and HTTPS (Caddy) in the Docker setup, run and tested on a test machine (18 Dec 2026). Still before production: a shared rate limiter and running that stack on a company server.', { y: 5.3, h: 0.75, color: 'C0453B' });
 
   s = content('Access model: a manager for every location', null, 'Users are linked to a location, never to products; one server function turns role + location into what each person sees (D-09, D-21).');
   d.diagram(s, [

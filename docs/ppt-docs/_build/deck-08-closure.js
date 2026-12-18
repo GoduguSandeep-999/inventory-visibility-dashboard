@@ -121,7 +121,7 @@ module.exports = async function build() {
     { icon: 'FaServer', head: 'Production setup', color: H.dk2, body: ['PostgreSQL 16 (generated schema)', 'Docker Compose: app, Caddy HTTPS, nightly backups', '/api/health'] },
     { icon: 'FaVial', head: 'Tested', color: '2E9E6B', body: ['368 / 368 tests (262 + 106)', 'Server tests pass on PostgreSQL 16.6', '40 endpoints; 11 tables'] },
   ], { cols: 3, h: 4.1, bodySize: 12 });
-  d.callout(s, 'Still open: the real ERP feed is not connected (R-01) · the Docker stack is not yet run (Docker not installed) and there is no production server · Finance review of the KPI formulas · forecast lead times fixed per location type.', { y: 5.95, h: 0.8, size: 12, color: 'C9801F' });
+  d.callout(s, 'Still open: the real ERP feed is not connected (R-01) · no production server yet (Docker stack tested on a test machine, 18 Dec 2026) · Finance review of the KPI formulas · forecast lead times fixed per location type.', { y: 5.95, h: 0.8, size: 12, color: 'C9801F' });
 
   s = content('Phase 2 roadmap: still open', null, 'Ordered by business value. Effort: S small, M medium, L large. Items delivered in v1.4 and v1.5 have been removed from the list; the first two finish work that v1.5 built but could not test against real systems.');
   d.table(s, ['Priority', 'Item', 'Value', 'Effort'], [
