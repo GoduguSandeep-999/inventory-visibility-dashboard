@@ -228,7 +228,8 @@ Everything someone needs to run this without us, kept in the repo next to the co
 | Need | Document |
 |---|---|
 | **README**: what it is, how to run it | This file |
-| **Architecture**: HLD, LLD, design decisions | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagram, folders, data model, request flow), [docs/AI_FEATURE.md](docs/AI_FEATURE.md) (AI pipeline, prompt, grounding) |
+| **Requirements**: PRD, user stories, NFRs | [docs/Required Docs/](docs/Required%20Docs/README.md): [PRD](docs/Required%20Docs/01-PRD.md), [User Stories](docs/Required%20Docs/02-User-Stories.md), [NFR](docs/Required%20Docs/05-NFR.md) |
+| **Architecture**: HLD, LLD, design decisions | [HLD](docs/Required%20Docs/03-HLD.md) and [LLD](docs/Required%20Docs/04-LLD.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagram, folders, data model, request flow), [docs/AI_FEATURE.md](docs/AI_FEATURE.md) (AI pipeline, prompt, grounding) |
 | **API spec**: endpoints, errors | [docs/openapi.json](docs/openapi.json) (OpenAPI 3.1, import into Postman or Swagger UI), [docs/API.md](docs/API.md) (guide with real examples) |
 | **Deployment**: PostgreSQL, Docker, HTTPS, backups | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | **Runbook**: deploy, monitor, roll back | [docs/deliverables/07-handover-runbook.md](docs/deliverables/07-handover-runbook.md) |

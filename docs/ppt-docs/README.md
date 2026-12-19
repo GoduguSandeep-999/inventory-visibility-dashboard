@@ -48,7 +48,9 @@ on the document control and approval slides.
 ## Rebuilding the decks
 
 The decks are generated from the scripts in [`_build/`](_build): `sdlc-kit.js` holds the shared theme,
-layouts and slide types; `deck-NN-*.js` holds the content of each document.
+layouts and slide types; `deck-NN-*.js` holds the content of each document. The five Required Docs decks
+(saved in [`docs/Required Docs`](../Required%20Docs/README.md)) use the same kit through `rd-common.js`;
+their content is in `rd-0N-*.js`.
 
 ```powershell
 # in a folder that has pptxgenjs, sharp, react@18, react-dom@18 and react-icons installed:
@@ -56,4 +58,6 @@ $env:NODE_PATH = "<that folder>\node_modules"
 $env:PPTX_SKILL = "<pptx skill folder>"      # provides scripts/apply_theme.js
 node docs/ppt-docs/_build/build-all.js       # all decks
 node docs/ppt-docs/_build/build-all.js 05    # one deck
+node docs/ppt-docs/_build/build-required-docs.js     # the five Required Docs decks
+node docs/ppt-docs/_build/build-required-docs.js 3   # one of them (3 = HLD)
 ```

@@ -43,6 +43,16 @@ corrected settings hints; the version stays 1.5.0 until the next release.
 - **Restore works from PowerShell too.** The restore in DEPLOYMENT.md now reads the dump inside the
   `backup` container, so the host needs no `gunzip` and the SQL never passes through the host shell.
 
+### Added (documentation)
+- **Required Docs pack** in [`docs/Required Docs/`](docs/Required%20Docs/README.md): a PRD, a User Stories
+  document with a backlog of stories not built yet, a High-Level Design, a Low-Level Design and a
+  Non-Functional Requirements document. Each is drawn from the code and the existing deliverables and has
+  a sign-off table. The NFR document proposes NFR-14 to NFR-27 (HTTPS, sign-in protection, availability,
+  backups, capacity, monitoring, browsers, privacy and others) next to the agreed NFR-01 to NFR-13.
+- **A deck for each Required Doc** (`01-PRD.pptx` to `05-NFR.pptx`, 12 to 16 slides each) next to the
+  documents, in the SDLC deck pack's style, built by `docs/ppt-docs/_build/build-required-docs.js`.
+  The deck kit's process-step headers now keep the step number clear of the chevron's notch.
+
 ### Upgrade
 - `git pull`, `docker compose up -d --build`, then `docker compose restart proxy backup` (they read
   `deploy/Caddyfile` and `deploy/backup.sh` only when they start). The data is kept.

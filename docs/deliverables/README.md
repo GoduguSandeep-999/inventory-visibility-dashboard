@@ -20,6 +20,10 @@ from its actual code, data and test results.
 
 The same material as one presentation-ready deck per SDLC phase, with document control, entry and exit criteria and an approval slide: [`docs/ppt-docs/`](../ppt-docs/README.md).
 
+## Required Docs pack
+
+A PRD, User Stories, a High-Level Design, a Low-Level Design and the Non-Functional Requirements in one folder, drawn from these deliverables and the code: [`docs/Required Docs/`](../Required%20Docs/README.md).
+
 ## Before you submit
 
 - [ ] Replace the placeholders: `[Intern Name]`, `[Manager Name]`, `[Date]`, `[support contact]`, dashboard address.

@@ -94,7 +94,15 @@ async function shotData(file, w, h) {
   return shotCache.get(k);
 }
 
-function createDeck({ phase, docId, docTitle }) {
+// The options after docTitle are for decks outside the SDLC pack (the Required Docs decks); their
+// defaults keep every SDLC pack deck exactly as before.
+function createDeck({
+  phase, docId, docTitle,
+  version = VERSION, date = DATE,
+  versionNote = '(app v1.5.0, Phase 2: data sync, backorders, forecast, PostgreSQL and Docker setup)',
+  reviewedBy = 'Harish, [Manager name]',
+  kicker: defaultKicker, coverKicker, outDir = OUT_DIR,
+}) {
   const P = PHASES.find((p) => p.n === phase) || { n: 0, name: 'Overview', color: '3E7CD8' };
   const pres = new pptxgen();
   pres.layout = 'LAYOUT_WIDE'; // 13.333 x 7.5 in
@@ -105,7 +113,7 @@ function createDeck({ phase, docId, docTitle }) {
   pres.company = 'Inventory Visibility Dashboard project';
   const C = pres.SchemeColor;
   const S = pres.shapes;
-  const FOOT = `${PRODUCT}  ·  ${docId}  ${docTitle}  ·  v${VERSION}  ·  ${DATE}`;
+  const FOOT = `${PRODUCT}  ·  ${docId}  ${docTitle}  ·  v${version}  ·  ${date}`;
 
   pres.defineSlideMaster({
     title: 'TITLE_DARK',
@@ -166,7 +174,7 @@ function createDeck({ phase, docId, docTitle }) {
   const content = (title, kicker, notes) => {
     const s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: currentSection });
     s.addText(title, { placeholder: 'title' });
-    text(s, (kicker ?? (P.n ? `PHASE ${P.n} · ${P.name.toUpperCase()}` : 'SDLC DOCUMENT PACK')), {
+    text(s, (kicker ?? defaultKicker ?? (P.n ? `PHASE ${P.n} · ${P.name.toUpperCase()}` : 'SDLC DOCUMENT PACK')), {
       x: 0.6, y: 0.26, w: 8, h: 0.26, fontSize: 11, bold: true, color: P.color, charSpacing: 2,
     });
     tracker(s);
@@ -186,14 +194,14 @@ function createDeck({ phase, docId, docTitle }) {
       const s = pres.addSlide({ masterName: 'TITLE_DARK', sectionTitle: currentSection });
       s.addText(title, { placeholder: 'title' });
       s.addText(subtitle, { placeholder: 'body' });
-      text(s, P.n ? `SDLC PHASE ${P.n} · ${P.name.toUpperCase()}` : 'SDLC DOCUMENT PACK', {
+      text(s, coverKicker ?? (P.n ? `SDLC PHASE ${P.n} · ${P.name.toUpperCase()}` : 'SDLC DOCUMENT PACK'), {
         x: 0.8, y: 1.85, w: 8, h: 0.4, fontSize: 14, bold: true, color: P.n === 8 ? ICE : P.color, charSpacing: 3,
       });
       text(s, PRODUCT, { x: 0.8, y: 0.55, w: 8, h: 0.4, fontSize: 16, bold: true, color: 'FFFFFF' });
       tracker(s, true, 10.2, 0.6);
       s.addShape(S.LINE, { x: 0.8, y: 5.45, w: 11.7, h: 0, line: { color: '4A5590', width: 1 }, objectName: 'Divider' });
       const meta = [
-        ['Prepared by', AUTHOR], ['Document ID', docId], ['Version', VERSION], ['Date', DATE],
+        ['Prepared by', AUTHOR], ['Document ID', docId], ['Version', version], ['Date', date],
       ];
       meta.forEach(([k, v], i) => {
         text(s, k.toUpperCase(), { x: 0.8 + i * 2.95, y: 5.65, w: 2.8, h: 0.25, fontSize: 10, color: '8F9BC9', charSpacing: 1 });
@@ -210,8 +218,8 @@ function createDeck({ phase, docId, docTitle }) {
       const rows = [
         ['Document ID', docId], ['Title', docTitle], ['Project', PRODUCT],
         ['SDLC phase', P.n ? `${P.n} of 8: ${P.name}` : 'All phases'],
-        ['Version', `${VERSION} (app v1.5.0, Phase 2: data sync, backorders, forecast, PostgreSQL and Docker setup)`], ['Date', DATE], ['Prepared by', AUTHOR],
-        ['Reviewed by', 'Harish, [Manager name]'], ['Audience', audience],
+        ['Version', `${version} ${versionNote}`], ['Date', date], ['Prepared by', AUTHOR],
+        ['Reviewed by', reviewedBy], ['Audience', audience],
       ];
       s.addTable(rows.map(([k, v], i) => [
         { text: k, options: { bold: true, color: H.dk2, fill: { color: i % 2 ? 'FFFFFF' : ZEBRA } } },
@@ -298,8 +306,10 @@ function createDeck({ phase, docId, docTitle }) {
         s.addShape(i === 0 ? S.PENTAGON : S.CHEVRON, {
           x: cx, y, w: cw, h: headH, fill: { color: i % 2 ? P.color : H.dk2 }, line: { type: 'none' }, objectName: `Step ${i + 1}`,
         });
+        // A chevron's notch is half its height deep; start the label past it so the step number stays on the fill.
+        const pad = i === 0 ? 0.15 : headH * 0.5 + 0.08;
         text(s, [{ text: `${i + 1}  `, options: { bold: true, color: ICE } }, { text: st.head, options: { bold: true, color: 'FFFFFF' } }], {
-          x: cx + (i === 0 ? 0.15 : 0.32), y, w: cw - 0.5, h: headH, fontSize: n > 6 ? 11 : 13, valign: 'middle',
+          x: cx + pad, y, w: cw - pad - headH * 0.5, h: headH, fontSize: n > 6 ? 11 : 13, valign: 'middle',
         });
         if (st.body) {
           card(s, cx, y + headH + 0.2, cw, bodyH, { name: `Step ${i + 1} detail`, noShadow: true, fill: ZEBRA });
@@ -392,12 +402,12 @@ function createDeck({ phase, docId, docTitle }) {
       const body = rows.map(([n, r]) => [n, r, '[ ] Approved    [ ] Changes requested', '', '']);
       api.table(s, ['Name', 'Role', 'Decision', 'Signature', 'Date'], body,
         { y: 2.35, colW: [2.6, 2.8, 3.43, 1.9, 1.4], rowH: 0.62, fontSize: 12 });
-      api.callout(s, `Prepared by ${AUTHOR} on ${DATE}. Comments and change requests are recorded against version ${VERSION} and answered in the next version.`, { y: 6.2 });
+      api.callout(s, `Prepared by ${AUTHOR} on ${date}. Comments and change requests are recorded against version ${version} and answered in the next version.`, { y: 6.2 });
       return s;
     },
 
     async save(fileName) {
-      const out = path.join(OUT_DIR, fileName);
+      const out = path.join(outDir, fileName);
       await pres.writeFile({ fileName: out });
       await applyTheme(out, THEME);
       return out;
